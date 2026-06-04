@@ -1,0 +1,110 @@
+@import "tailwindcss";
+@plugin "tailwindcss-animate";
+
+@theme {
+    --spacing-cap: 4vw;
+    --spacing-menu: 4vw;
+
+    --shadow-default: 0vw 0.1vw 0.4vw 0vw rgba(0, 0, 0, 0.15);
+    --shadow-card-default: -0.1vw 1.3vw 1.9vw -0.6vw rgba(0, 0, 0, 0.25);
+    --shadow-active: -0.2vw 1.2vw 1.8vw -0.8vw rgba(0, 0, 0, 0.4);
+    --shadow-default-light: 0 0.9vh 1.2vw 0.1vw #61D7FF4D, 0 0.3vh 0.4vw -0.02vw #61D7FF4D;
+
+    --color-primary: #FFFFFF;
+    --color-background: #FBFBFE;
+    /*--color-background: #F9F9FB;*/
+    --color-accent: #2B3DFF;
+    --color-hint: #848EA9;
+    --color-text: #000000;
+    --color-fire: #FF6900;
+    --color-scrollbar: rgba(0, 0, 0, 0.15);
+    --color-error: var(--color-red-500);
+
+    --font-default: 'Poppins', 'Geologica', sans-serif;  
+    
+    --color-primary-900: #021324;
+    --color-primary-800: #02203F;
+    --color-primary-700: #01244A;
+    --color-primary-600: #022E5B;
+    --color-primary-500: #1C3666;
+    --color-primary-400: #325390;
+    --color-primary-300: #5B81C8;
+    --color-primary-200: #3FC0EB;
+    --color-primary-100: #A9D6E5;
+
+    --color-primary-negative-900: #61D7FF;
+    --color-primary-negative-800: #72DCFF;
+    --color-primary-negative-700: #8AE2FF;
+    --color-primary-negative-600: #A9D6E5;
+    --color-primary-negative-500: #C1E9F7;
+    --color-primary-negative-400: #D9F6FF;
+    --color-primary-negative-300: #001B38;
+    --color-primary-negative-200: #05284E;
+    --color-primary-negative-100: #092F59;
+
+    --animate-shake: shake 0.4s ease-in-out;
+    @keyframes shake {
+        0%,
+        100% {
+            transform: translateX(0);
+        }
+        20%,
+        60% {
+            transform: translateX(-0.3vw);
+        }
+        40%,
+        80% {
+            transform: translateX(0.3vw);
+        }
+    }
+}
+
+@utility linear-style {
+    @apply flex items-center justify-center rounded-[0.8vw] text-white font-default select-none border-white/20 border-[0.2vh] bg-gradient-to-br from-white/13 to-white/6 hover:from-white/15 hover:to-white/8
+}
+
+@utility card-style {
+    @apply shadow-default bg-primary rounded-[1.5vw] border-[0.25vh] border-white/8 hover:shadow-active transition-shadow duration-400;
+}
+
+@utility purple-pink-gradient {
+    background-image: linear-gradient(to bottom right, rgba(168, 85, 247, 0.7), rgba(236, 72, 153, 0.6), rgba(251, 113, 133, 0.5));
+}
+
+@utility purple-pink-shadow {
+    box-shadow: 0 10px 15px -3px rgb(168 85 247 / 0.3), 0 4px 6px -4px rgb(168 85 247 / 0.3);
+}
+
+@utility bg-simple {
+    background: rgba(97, 215, 255, 0.1);
+    color: #61D7FF;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    position: relative;
+}
+
+@utility bg-space {
+    background:
+        radial-gradient(ellipse at 30% 30%, rgba(97, 215, 255, 0.25), transparent 50%),
+        radial-gradient(ellipse at 70% 70%, rgba(138, 226, 255, 0.2), transparent 50%),
+        linear-gradient(to bottom right, rgba(114, 220, 255, 0.1), rgba(97, 215, 255, 0.15));
+    color: #61D7FF;
+}
+
+@utility bg-space-pink {
+    background:
+        radial-gradient(ellipse at 25% 25%, rgba(168, 85, 247, 0.28), transparent 55%),
+        radial-gradient(ellipse at 75% 75%, rgba(251, 113, 133, 0.22), transparent 55%),
+        linear-gradient(to bottom right, rgba(236, 72, 153, 0.12), rgba(168, 85, 247, 0.18));
+    border: 0.1vh solid rgba(236, 72, 153, 0.4);
+}
+
+@utility scrollbar-hide {
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    scrollbar-width: none;
+
+    -ms-overflow-style: none;
+}

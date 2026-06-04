@@ -1,0 +1,31 @@
+import { defineConfig } from 'vite'
+import tailwindcss from '@tailwindcss/vite'
+import react from '@vitejs/plugin-react'
+import path from 'path'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react()
+    , tailwindcss()
+  ],
+  server: {
+    port: 3000,
+  },
+  resolve: {
+    alias: {
+      '@hooks': path.resolve(__dirname, 'src/hooks'),
+      '@components': path.resolve(__dirname, 'src/components'),
+      '@utils': path.resolve(__dirname, 'src/utils'),
+      '@pages': path.resolve(__dirname, 'src/pages'),
+      '@services': path.resolve(__dirname, 'src/services'),
+      '@assets': path.resolve(__dirname, 'src/assets'),
+      '@styles': path.resolve(__dirname, 'src/styles'),
+      '@model': path.resolve(__dirname, 'src/model'),
+      '@constants': path.resolve(__dirname, 'src/constants'),
+      '@routes': path.resolve(__dirname, 'src/routes'),
+      '@layout': path.resolve(__dirname, 'src/layout'),
+      '@app-types': path.resolve(__dirname, 'src/types'),
+      '@app': path.resolve(__dirname, 'src/app'),
+    },
+  },
+})

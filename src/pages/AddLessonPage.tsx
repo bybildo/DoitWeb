@@ -1,0 +1,116 @@
+import AddCardsList from "@components/AddCardsList";
+import ArrowShortIcon from "@components/icons/arrowShort";
+import ArrowSwapIcon from "@components/icons/arrowSwap";
+import EarthIcon from "@components/icons/earth";
+import ImportIcon from "@components/icons/import";
+import PlanetIcon from "@components/icons/planet";
+import TagIcon from "@components/icons/tag";
+
+import DropdownDefault from "@components/ui/DropdownDefault";
+import SimpleButton from "@components/ui/SimpleButton";
+import TextAreaDefault from "@components/ui/TextAreaDefault";
+import TextInputDefault from "@components/ui/TextInputDefault";
+import TooltipDefault from "@components/ui/TooltipDefault";
+import { maxTitleLength, maxDescriptionLength } from "@constants/length";
+import { useAddCardsBuiler } from "@hooks/useAddCardsBuiler";
+
+import { useState } from "react";
+import { useTranslation } from "react-i18next"
+
+export default function AddLessonPage({ className = "" }) {
+    const { t } = useTranslation();
+    const [title, setTitle] = useState("");
+    const [description, setDescription] = useState("");
+
+    const { cards, updateCard, swapCards, deleteCard, addCard } = useAddCardsBuiler();
+    const sectionStyle = "flex flex-col rounded-[1.6cqw] bg-primary shadow-default py-[2.5cqw] px-[3.5cqw]";
+
+    return (
+        <div className={`@container flex flex-col items-center py-[1vw] ${className}`}>
+            <div className="@container w-[clamp(30vw,55rem,90vw)]">
+                <div className="flex flex-col gap-[3cqw] text-text">
+                    <div className={`gap-[0.2cqw] ${sectionStyle}`}>
+                        <div className="flex flex-row justify-between items-center">
+                            <p className="select-none font-default font-semibold text-[2.4cqw]">{t("AddLesson.Title")}</p>
+                            <SimpleButton className={`rounded-[0.8cqw]! px-[1.5cqw]! h-[4.5cqw] text-[1.8cqw]! gap-[1cqw]`}>
+                                <PlanetIcon className="w-[2cqw] h-[2cqw]" />
+                                <p className="text-[1.4cqw] font-semibold" >{t("AddLesson.Privacy.Private")}</p>
+                                <ArrowShortIcon className="w-auto h-[3.7cqw] rotate-270" />
+                            </SimpleButton>
+                        </div>
+                        <p className="select-none text-hint font-default font-normal text-[1.5cqw]">{t("AddLesson.TitlePlaceholder")}</p>
+                    </div>
+
+                    <div className={`gap-[2.5cqw] ${sectionStyle}`}>
+                        <div className="flex flex-col gap-[0.7cqw]">
+                            <p className="select-none text-text font-default font-semibold text-[1.8cqw]">{t("AddLesson.LessonSettings.Title")}</p>
+                            <div className="flex flex-row gap-[1.7cqw]">
+                                <TextInputDefault className="rounded-[0.8cqw]! w-full p-[1.2cqw] h-[4.5cqw] text-[1.5cqw]!"
+                                    type="outline" placeholder={t("AddLesson.LessonSettings.TitlePlaceholder")}
+                                    value={title} onChange={setTitle}>
+                                    <p className={`select-none font-default text-[1.4cqw] 
+                                        ${title.length > maxTitleLength ? 'text-error animate-shake font-medium' : 'text-hint'}`}>
+                                        {title.length}/{maxTitleLength}
+                                    </p>
+                                </TextInputDefault>
+                                <SimpleButton className={`rounded-[0.8cqw]! px-[1.2cqw]! h-auto gap-[0.8cqw]!`} type="outline">
+                                    <TagIcon className="w-auto h-[2.4cqw]" />
+                                    <p className="text-[1.4cqw] font-semibold whitespace-nowrap">{t("AddLesson.LessonSettings.Tags")}</p>
+                                </SimpleButton>
+                            </div>
+                        </div>
+                        <div className="flex flex-col gap-[0.7cqw]">
+                            <p className="select-none text-text font-default font-semibold text-[1.8cqw]">{t("AddLesson.LessonSettings.Description")}</p>
+                            <TextAreaDefault className="rounded-[0.8cqw]! text-[1.5cqw]! px-[1.2cqw]" placeholder={t("AddLesson.LessonSettings.DescriptionPlaceholder")}
+                                value={description} onChange={setDescription} leading="2.4cqw" minRows={3} paddingV="1.2cqw" type="outline" >
+                                <p className={`select-none font-default text-[1.4cqw]
+                                    ${description.length > maxDescriptionLength ? 'text-error animate-shake font-medium' : 'text-hint'}`}>
+                                    {description.length}/{maxDescriptionLength}
+                                </p>
+                            </TextAreaDefault>
+                        </div>
+                        <div className="flex flex-row justify-between items-center">
+                            <DropdownDefault className="w-[25cqw]! h-[4.5cqw]! text-[1.5cqw]!" type="outline"
+                                buttonClassName="rounded-[0.8cqw]! px-[1.2cqw]!"
+                                maxVisibleItems={3} items={["Topic", "Topic2", "Topic3", "Topic4"]} >
+                                {/* <EarthIcon className="h-[3cqw] w-auto mr-[1cqw] text-accent" /> */}
+                            </DropdownDefault>
+                            <div className="flex flex-row gap-[1.7cqw]">
+                                <DropdownDefault className="w-auto! h-[4.5cqw]! text-[1.5cqw]!" type="outline"
+                                    buttonClassName="rounded-[0.8cqw]! px-[1.2cqw]! gap-[1cqw]!"
+                                    maxVisibleItems={3} items={["English", "Topic2Topic2Topic2Topic2", "Topic3", "Topic4"]} >
+                                    <p className="text-hint mr-[0.5cqw]">{t("AddLesson.LessonSettings.From")}:</p>
+                                </DropdownDefault>
+                                <DropdownDefault className="w-auto! h-[4.5cqw]! text-[1.5cqw]!" type="outline"
+                                    buttonClassName="rounded-[0.8cqw]! px-[1.2cqw]! gap-[1cqw]!"
+                                    maxVisibleItems={3} items={["Ukrainian", "Topic2", "Topic3", "Topic4"]} >
+                                    <p className="text-hint mr-[0.5cqw]">{t("AddLesson.LessonSettings.To")}:</p>
+                                </DropdownDefault>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className={`flex flex-col gap-[3cqw]`}>
+
+                        <div className="flex flex-row justify-between items-center">
+                            <div className="flex flex-row items-center gap-[2cqw]">
+                                <p className="select-none text-hint text-[1.5cqw]" >{cards.length - 1} {t("AddLesson.CardManagement.Cards")}</p>
+                                <SimpleButton className={`rounded-[0.8cqw]! px-[1.2cqw]! h-[4.5cqw] gap-[0.8cqw]!`} type="outline">
+                                    <ImportIcon className="w-auto h-[2.8cqw]" />
+                                    <p className="text-[1.4cqw] font-semibold whitespace-nowrap" >{t("AddLesson.CardManagement.Import")}</p>
+                                </SimpleButton>
+                            </div>
+                            <SimpleButton className={`rounded-[0.8cqw]! px-[1.2cqw]! h-[4.5cqw] gap-[0.8cqw]!`} type="outline"
+                                onClick={swapCards}>
+                                <ArrowSwapIcon className="w-auto h-[1.7cqw]" />
+                                <p className="text-[1.4cqw] font-semibold whitespace-nowrap" >{t("AddLesson.CardManagement.Swap")}</p>
+                            </SimpleButton>
+                        </div>
+                    </div>
+
+                    <AddCardsList cards={cards} updateCard={updateCard} deleteCard={deleteCard} addCard={addCard} />
+                </div>
+            </div >
+        </div >
+    )
+}

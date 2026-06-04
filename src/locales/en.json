@@ -1,0 +1,53 @@
+{
+    "UI":{
+        "NoResults": "No results found"
+    },
+    "Cap": {
+        "TextInput": "Search for lessons or topics..."
+    },
+    "Menu": {
+        "AddLesson": "Add Lesson",
+        "Home": "Home",
+        "Lessons": "My Lessons",
+        "Folders": "Folders",
+        "Achievements": "Achievements",
+        "Settings": "Settings"
+    },
+    "AddLesson": {
+        "Cap": {
+            "Back": "Back",
+            "Draft": "Save Draft",
+            "Save": "Save Lesson"
+        },
+        "Title": "Create a lesson",
+        "TitlePlaceholder": "Create a new study set to start leaning",
+        "Privacy": {
+            "Public": "Public",
+            "Private": "Private"
+        },
+        "LessonSettings": {
+            "Title": "Lesson title",
+            "TitlePlaceholder": "Enter a title for you lesson",
+            "Description": "Lesson description",
+            "DescriptionPlaceholder": "Add a short description of what this lesson about...",
+            "Tags": "Add tags",
+            "From": "From",
+            "To": "To"
+        },
+        "CardManagement": {
+            "Import": "Import",
+            "Cards": "Cards",
+            "Swap": "Swap"
+        },
+        "Card": {
+            "TermPlaceholder": "Term",
+            "DefinitionPlaceholder": "Definition"
+        },
+        "Tooltip": {
+            "Topic": "Lesson topic",
+            "AutoTranslate": "Auto-translate definitions",
+            "Publicity": "Privacy",
+            "Swap": "Swap terms and definitions"
+        }
+    }
+}
