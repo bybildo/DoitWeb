@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { maxCardLength } from '@constants/length';
+import { MAX_CARD_LENGTH } from '@constants/length';
 import type { CardInBuilder } from '@app-types/CardInBuilder';
 import { v4 as guid } from 'uuid';
 
@@ -23,7 +23,7 @@ export function useAddCardsBuiler() {
 
             const isLastCard = index === prevcards.length - 1;
             const hasContent = value.trim() !== '';
-            const canAddMore = prevcards.length < maxCardLength;
+            const canAddMore = prevcards.length < MAX_CARD_LENGTH;
 
             if (isLastCard && hasContent && canAddMore) {
                 updatedcards.push({ id: guid(), term: '', definition: '', position: 'End' });

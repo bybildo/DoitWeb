@@ -11,7 +11,7 @@ import SimpleButton from "@components/ui/SimpleButton";
 import TextAreaDefault from "@components/ui/TextAreaDefault";
 import TextInputDefault from "@components/ui/TextInputDefault";
 import TooltipDefault from "@components/ui/TooltipDefault";
-import { maxTitleLength, maxDescriptionLength } from "@constants/length";
+import { MAX_TITLE_LENGTH, MAX_DESCRIPTION_LENGTH } from "@constants/length";
 import { useAddCardsBuiler } from "@hooks/useAddCardsBuiler";
 
 import { useState } from "react";
@@ -49,8 +49,8 @@ export default function AddLessonPage({ className = "" }) {
                                     type="outline" placeholder={t("AddLesson.LessonSettings.TitlePlaceholder")}
                                     value={title} onChange={setTitle}>
                                     <p className={`select-none font-default text-[1.4cqw] 
-                                        ${title.length > maxTitleLength ? 'text-error animate-shake font-medium' : 'text-hint'}`}>
-                                        {title.length}/{maxTitleLength}
+                                        ${title.length > MAX_TITLE_LENGTH ? 'text-error animate-shake font-medium' : 'text-hint'}`}>
+                                        {title.length}/{MAX_TITLE_LENGTH}
                                     </p>
                                 </TextInputDefault>
                                 <SimpleButton className={`rounded-[0.8cqw]! px-[1.2cqw]! h-auto gap-[0.8cqw]!`} type="outline">
@@ -64,8 +64,8 @@ export default function AddLessonPage({ className = "" }) {
                             <TextAreaDefault className="rounded-[0.8cqw]! text-[1.5cqw]! px-[1.2cqw]" placeholder={t("AddLesson.LessonSettings.DescriptionPlaceholder")}
                                 value={description} onChange={setDescription} leading="2.4cqw" minRows={3} paddingV="1.2cqw" type="outline" >
                                 <p className={`select-none font-default text-[1.4cqw]
-                                    ${description.length > maxDescriptionLength ? 'text-error animate-shake font-medium' : 'text-hint'}`}>
-                                    {description.length}/{maxDescriptionLength}
+                                    ${description.length > MAX_DESCRIPTION_LENGTH ? 'text-error animate-shake font-medium' : 'text-hint'}`}>
+                                    {description.length}/{MAX_DESCRIPTION_LENGTH}
                                 </p>
                             </TextAreaDefault>
                         </div>
