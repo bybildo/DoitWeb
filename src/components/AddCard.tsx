@@ -20,7 +20,7 @@ type props = {
 }
 
 const textAreaStyle = `shadow-none! border-0! border-hint border-b-[0.13cqw]! rounded-none! w-full text-[1.5cqw]! 
-    -translate-y-[0.6cqw]! outline-none! focus-within:border-text/90 transition-colors duration-200! resize-none!`;
+    -translate-y-[0.6cqw]! outline-none! focus-within:border-text/80 transition-colors duration-200! resize-none!`;
 
 const AddCard = memo(({ index, cardsLength, card, updateCard, deleteCard, termRef, defRef, syncHeights, focusNext }: props) => {
     useLayoutEffect(() => {
@@ -84,12 +84,12 @@ const AddCard = memo(({ index, cardsLength, card, updateCard, deleteCard, termRe
                             onChange={(value) => updateCard(index, 'term', value)}
                             placeholder={t("AddLesson.Card.TermPlaceholder")}
                             onKeyDown={onKeyDown} />
-                        <p className={`absolute text-error text-[1.5cqw] w-full text-end transition-[opacity, colors] duration-100
+                        <p className={`select-none absolute text-error text-[1.5cqw] w-full text-end transition-[opacity,colors] duration-100
                         ${(card.term?.length ?? 0) > MAX_LETTER_IN_CARD_LENGTH - 50 ? "opacity-100" : "opacity-0"}
                         ${(card.term?.length ?? 0) > MAX_LETTER_IN_CARD_LENGTH ? "text-error font-medium animate-shake" : "text-hint"}`}>
                             {card.term?.length}/{MAX_LETTER_IN_CARD_LENGTH}</p>
                     </div>
-                    <div className="w-[40%]!">
+                    <div className="relative w-[40%]!">
                         <TextAreaDefault
                             ref={defRef}
                             className={textAreaStyle}
@@ -99,6 +99,10 @@ const AddCard = memo(({ index, cardsLength, card, updateCard, deleteCard, termRe
                             onChange={(value) => updateCard(index, 'definition', value)}
                             placeholder={t("AddLesson.Card.DefinitionPlaceholder")}
                             onKeyDown={onKeyDown} />
+                        <p className={`select-none absolute text-error text-[1.5cqw] w-full text-end transition-[opacity,colors] duration-100
+                        ${(card.definition?.length ?? 0) > MAX_LETTER_IN_CARD_LENGTH - 50 ? "opacity-100" : "opacity-0"}
+                        ${(card.definition?.length ?? 0) > MAX_LETTER_IN_CARD_LENGTH ? "text-error font-medium animate-shake" : "text-hint"}`}>
+                            {card.definition?.length}/{MAX_LETTER_IN_CARD_LENGTH}</p>
                     </div>
                 </div>
             </div>
