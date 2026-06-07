@@ -1,7 +1,6 @@
 import AddCardsList from "@components/AddCardsList";
 import ArrowShortIcon from "@components/icons/arrowShort";
 import ArrowSwapIcon from "@components/icons/arrowSwap";
-import EarthIcon from "@components/icons/earth";
 import ImportIcon from "@components/icons/import";
 import PlanetIcon from "@components/icons/planet";
 import TagIcon from "@components/icons/tag";
@@ -12,17 +11,15 @@ import TextAreaDefault from "@components/ui/TextAreaDefault";
 import TextInputDefault from "@components/ui/TextInputDefault";
 import TooltipDefault from "@components/ui/TooltipDefault";
 import { MAX_TITLE_LENGTH, MAX_DESCRIPTION_LENGTH } from "@constants/length";
-import { useAddCardsBuiler } from "@hooks/useAddCardsBuiler";
 
-import { useState } from "react";
 import { useTranslation } from "react-i18next"
+import { useAddLessonBuild } from "@contexts/AddLessonContext";
 
 export default function AddLessonPage({ className = "" }) {
     const { t } = useTranslation();
-    const [title, setTitle] = useState("");
-    const [description, setDescription] = useState("");
 
-    const { cards, updateCard, swapCards, deleteCard, addCard } = useAddCardsBuiler();
+    const { title, setTitle, description, setDescription, cards, updateCard, swapCards, deleteCard, addCard } = useAddLessonBuild();
+    
     const sectionStyle = "flex flex-col rounded-[1.6cqw] bg-primary shadow-default py-[2.5cqw] px-[3.5cqw]";
 
     return (

@@ -35,7 +35,7 @@ const AddCard = memo(({ index, cardsLength, card, updateCard, deleteCard, setTer
     }, [syncHeights, index]); // Додав index
 
     const onKeyDown = useCallback((e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-        if (e.altKey || e.key === "Tab") {
+        if (e.altKey  || e.key === "Tab") {
             e.preventDefault();
         }
 
