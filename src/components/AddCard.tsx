@@ -13,49 +13,51 @@ type props = {
     updateCard: (index: number, key: keyof CardInBuilder, value: string) => void;
     deleteCard: (idToDelete: string) => void;
 
-    termRef: (el: HTMLTextAreaElement | null) => void;
-    defRef: (el: HTMLTextAreaElement | null) => void;
-    syncHeights: () => void;
-    focusNext: (direction: "up" | "down" | "left" | "right" | "next" | "addNext") => void;
+    setTermRef: (index: number, el: HTMLTextAreaElement | null) => void;
+    setDefRef: (index: number, el: HTMLTextAreaElement | null) => void;
+    syncHeights: (index: number) => void;
+    focusNext: (index: number, direction: "up" | "down" | "left" | "right" | "next" | "addNext") => void;
 }
 
 const textAreaStyle = `shadow-none! border-0! border-hint border-b-[0.13cqw]! rounded-none! w-full text-[1.5cqw]! 
     -translate-y-[0.6cqw]! outline-none! focus-within:border-text/80 transition-colors duration-200! resize-none!`;
 
-const AddCard = memo(({ index, cardsLength, card, updateCard, deleteCard, termRef, defRef, syncHeights, focusNext }: props) => {
-    useLayoutEffect(() => {
-        syncHeights();
-    }, [card.term, card.definition, syncHeights]);
+const AddCard = memo(({ index, cardsLength, card, updateCard, deleteCard, setTermRef, setDefRef, syncHeights, focusNext }: props) => {
 
     useLayoutEffect(() => {
-        window.addEventListener('resize', syncHeights);
-        return () => window.removeEventListener('resize', syncHeights);
-    }, [syncHeights]);
+        syncHeights(index);
+    }, [card.term, card.definition, syncHeights, index]);
 
-    function onKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
-        if (e.altKey || e.key === "Tab") e.preventDefault();
+    useLayoutEffect(() => {
+        const handler = () => syncHeights(index);
+        window.addEventListener("resize", handler);
+        return () => window.removeEventListener("resize", handler);
+    }, [syncHeights, index]); // Додав index
+
+    const onKeyDown = useCallback((e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+        if (e.altKey || e.key === "Tab") {
+            e.preventDefault();
+        }
 
         if (e.altKey || e.ctrlKey || e.metaKey) {
-            console.log(e.key);
-            if (e.key === "ArrowUp")
-                focusNext("up");
-            if (e.key === "ArrowDown")
-                focusNext("down");
-            if (e.key === "ArrowLeft")
-                focusNext("left");
-            if (e.key === "ArrowRight")
-                focusNext("right");
+            if (e.key === "ArrowUp") focusNext(index, "up");
+            if (e.key === "ArrowDown") focusNext(index, "down");
+            if (e.key === "ArrowLeft") focusNext(index, "left");
+            if (e.key === "ArrowRight") focusNext(index, "right");
+
             if (e.key === "Tab" || e.key === "Enter") {
-                e.preventDefault
-                focusNext("addNext");
-            }
-        }
-        else
-            if (e.key === "Tab" || (e.key === "Enter" && !e.shiftKey)) {
                 e.preventDefault();
-                focusNext("next");
+                focusNext(index, "addNext");
             }
-    }
+        } else if (e.key === "Tab" || (e.key === "Enter" && !e.shiftKey)) {
+            e.preventDefault();
+            focusNext(index, "next");
+        }
+    }, [focusNext, index]);
+
+    const handleDelete = useCallback(() => {
+        deleteCard(card.id);
+    }, [card.id, deleteCard]);
 
     return (
         <div className="relative flex flex-col w-full py-[4.4cqw] bg-primary shadow-default focus-within:shadow-default/25 rounded-[2cqw]!">
@@ -68,7 +70,7 @@ const AddCard = memo(({ index, cardsLength, card, updateCard, deleteCard, termRe
                 </div>
                 <div className="flex flex-row z-2 bg-accent/5 gap-[0.8cqw] text-accent items-center h-[3.9cqw] 
                         rounded-[0.8cqw, 0.8cqw, 0, 0] px-[2.2cqw] border-[0.2cqw] border-accent/15
-                        rounded-tr-[2cqw] rounded-bl-[1.5cqw]" onClick={() => deleteCard(card.id)}>
+                        rounded-tr-[2cqw] rounded-bl-[1.5cqw]" onClick={handleDelete}>
                     <TrashIcon className="overflow-visible w-auto h-[1.7cqw]" />
                 </div>
             </div>}
@@ -76,7 +78,7 @@ const AddCard = memo(({ index, cardsLength, card, updateCard, deleteCard, termRe
                 <div className="flex flex-row justify-evenly">
                     <div className="relative w-[40%]!">
                         <TextAreaDefault
-                            ref={termRef}
+                            ref={(el) => setTermRef(index, el)}
                             className={textAreaStyle}
                             leading="2.4cqw"
                             value={card.term}
@@ -91,7 +93,7 @@ const AddCard = memo(({ index, cardsLength, card, updateCard, deleteCard, termRe
                     </div>
                     <div className="relative w-[40%]!">
                         <TextAreaDefault
-                            ref={defRef}
+                            ref={(el) => setDefRef(index, el)}
                             className={textAreaStyle}
                             leading="2.4cqw"
                             paddingV="0.3cqw"

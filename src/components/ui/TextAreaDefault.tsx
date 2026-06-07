@@ -49,7 +49,7 @@ const TextAreaDefault = forwardRef<HTMLTextAreaElement, Props>(
   ) => {
     const localRef = useRef<HTMLTextAreaElement>(null);
 
-    useImperativeHandle(ref, () => localRef.current!);
+    useImperativeHandle(ref, () => localRef.current as HTMLTextAreaElement);
 
     const adjustHeight = useCallback(() => {
       if (isSynced) return;

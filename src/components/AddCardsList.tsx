@@ -13,13 +13,13 @@ export default function AddCardsList({ cards, updateCard, deleteCard, addCard }:
     const termRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
     const defRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
 
-    const setTermRef = (index: number) => (el: HTMLTextAreaElement | null) => {
+    const setTermRef = useCallback((index: number, el: HTMLTextAreaElement | null) => {
         termRefs.current[index] = el;
-    };
+    }, []);
 
-    const setDefRef = (index: number) => (el: HTMLTextAreaElement | null) => {
+    const setDefRef = useCallback((index: number, el: HTMLTextAreaElement | null) => {
         defRefs.current[index] = el;
-    };
+    }, []);
 
     const syncHeights = useCallback((index: number) => {
         const term = termRefs.current[index];
@@ -30,16 +30,13 @@ export default function AddCardsList({ cards, updateCard, deleteCard, addCard }:
         term.style.height = "0px";
         def.style.height = "0px";
 
-        const maxHeight = Math.max(
-            term.scrollHeight,
-            def.scrollHeight
-        );
+        const maxHeight = Math.max(term.scrollHeight, def.scrollHeight);
 
         term.style.height = `${maxHeight}px`;
         def.style.height = `${maxHeight}px`;
     }, []);
 
-    const focusNext = (index: number, direction: "up" | "down" | "left" | "right" | "next" | "addNext") => {
+    const focusNext = useCallback((index: number, direction: "up" | "down" | "left" | "right" | "next" | "addNext") => {
         switch (direction) {
             case "up":
                 if (termRefs.current[index] === document.activeElement)
@@ -64,31 +61,32 @@ export default function AddCardsList({ cards, updateCard, deleteCard, addCard }:
             case "next":
                 if (termRefs.current[index] === document.activeElement) {
                     defRefs.current[index]?.focus();
-                }
-                else {
-                    if (direction === "addNext" && index === cards.length - 1)
+                } else {
+                    if (direction === "addNext" && index === cards.length - 1) {
                         addCard();
+                    }
                     setTimeout(() => {
                         termRefs.current[index + 1]?.focus();
                     }, 0);
                 }
                 break;
         }
-    };
+    }, [addCard, cards.length]);
 
     return (
         <div className="flex flex-col gap-[2.5cqw]">
             {cards.map((card, index) => (
                 <AddCard
+                    key={card.id}
                     index={index}
                     cardsLength={cards.length}
                     card={card}
                     updateCard={updateCard}
                     deleteCard={deleteCard}
-                    termRef={setTermRef(index)}
-                    defRef={setDefRef(index)}
-                    syncHeights={() => syncHeights(index)}
-                    focusNext={(direction: "up" | "down" | "left" | "right" | "next" | "addNext") => focusNext(index, direction)}
+                    setTermRef={setTermRef}
+                    setDefRef={setDefRef}
+                    syncHeights={syncHeights}
+                    focusNext={focusNext}
                 />
             ))}
         </div>
