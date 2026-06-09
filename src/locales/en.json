@@ -1,5 +1,5 @@
 {
-    "UI":{
+    "UI": {
         "NoResults": "No results found"
     },
     "Cap": {
@@ -14,6 +14,16 @@
         "Settings": "Settings"
     },
     "AddLesson": {
+        "Errors": {
+            "TitleBlank": "Title cannot be blank",
+            "TitleTooLong": "Title is too long",
+            "DescriptionTooLong": "Description is too long",
+            "CardsBlank": "Cards cannot be blank",
+            "CardsTooMany": "Cards are too many",
+            "CardsTooLong": "Cards are too long",
+            "CardsNotField": "Cards field is invalid",
+            "NotFieldAndTooLongCards": "Cards field is invalid and too long"
+        },
         "Cap": {
             "Back": "Back",
             "Draft": "Save Draft",

@@ -14,12 +14,13 @@ import { MAX_TITLE_LENGTH, MAX_DESCRIPTION_LENGTH } from "@constants/length";
 
 import { useTranslation } from "react-i18next"
 import { useAddLessonBuild } from "@contexts/AddLessonContext";
+import { useEffect, useState } from "react";
+import { getAddLessonError } from "@utils/errorHelper";
 
 export default function AddLessonPage({ className = "" }) {
     const { t } = useTranslation();
+    const { title, setTitle, description, errors, setDescription, cards, updateCard, swapCards, deleteCard, addCard } = useAddLessonBuild();
 
-    const { title, setTitle, description, setDescription, cards, updateCard, swapCards, deleteCard, addCard } = useAddLessonBuild();
-    
     const sectionStyle = "flex flex-col rounded-[1.6cqw] bg-primary shadow-default py-[2.5cqw] px-[3.5cqw]";
 
     return (
@@ -42,7 +43,8 @@ export default function AddLessonPage({ className = "" }) {
                         <div className="flex flex-col gap-[0.7cqw]">
                             <p className="select-none text-text font-default font-semibold text-[1.8cqw]">{t("AddLesson.LessonSettings.Title")}</p>
                             <div className="flex flex-row gap-[1.7cqw]">
-                                <TextInputDefault className="rounded-[0.8cqw]! w-full p-[1.2cqw] h-[4.5cqw] text-[1.5cqw]!"
+                                <TextInputDefault className={`rounded-[0.8cqw]! w-full p-[1.2cqw] h-[4.5cqw] text-[1.5cqw]! 
+                                ${errors?.titleError ? "outline-error/50!" : ""}`}
                                     type="outline" placeholder={t("AddLesson.LessonSettings.TitlePlaceholder")}
                                     value={title} onChange={setTitle}>
                                     <p className={`select-none font-default text-[1.4cqw] 
@@ -55,16 +57,23 @@ export default function AddLessonPage({ className = "" }) {
                                     <p className="text-[1.4cqw] font-semibold whitespace-nowrap">{t("AddLesson.LessonSettings.Tags")}</p>
                                 </SimpleButton>
                             </div>
+                            <div className={`${errors?.titleError ? "max-h-[10cqw]" : "max-h-0"} transition-[max-height] duration-300 overflow-hidden`}>
+                                <p className="select-none text-error font-medium text-[1.5cqw] leading-[1.5cqw]">{getAddLessonError(errors?.titleError)}</p>
+                            </div>
                         </div>
                         <div className="flex flex-col gap-[0.7cqw]">
                             <p className="select-none text-text font-default font-semibold text-[1.8cqw]">{t("AddLesson.LessonSettings.Description")}</p>
-                            <TextAreaDefault className="rounded-[0.8cqw]! text-[1.5cqw]! px-[1.2cqw]" placeholder={t("AddLesson.LessonSettings.DescriptionPlaceholder")}
+                            <TextAreaDefault className={`rounded-[0.8cqw]! text-[1.5cqw]! px-[1.2cqw] ${errors?.descriptionError ? "outline-error/50!" : ""}`}
+                                placeholder={t("AddLesson.LessonSettings.DescriptionPlaceholder")}
                                 value={description} onChange={setDescription} leading="2.4cqw" minRows={3} paddingV="1.2cqw" type="outline" >
                                 <p className={`select-none font-default text-[1.4cqw]
                                     ${description.length > MAX_DESCRIPTION_LENGTH ? 'text-error animate-shake font-medium' : 'text-hint'}`}>
                                     {description.length}/{MAX_DESCRIPTION_LENGTH}
                                 </p>
                             </TextAreaDefault>
+                            <div className={`${errors?.descriptionError ? "max-h-[10cqw]" : "max-h-0"} leading-[1.5cqw] transition-[max-height] duration-200 overflow-hidden`}>
+                                <p className="select-none text-error font-medium text-[1.5cqw]">{getAddLessonError(errors?.descriptionError)}</p>
+                            </div>
                         </div>
                         <div className="flex flex-row justify-between items-center">
                             <DropdownDefault className="w-[25cqw]! h-[4.5cqw]! text-[1.5cqw]!" type="outline"
@@ -88,7 +97,6 @@ export default function AddLessonPage({ className = "" }) {
                     </div>
 
                     <div className={`flex flex-col gap-[3cqw]`}>
-
                         <div className="flex flex-row justify-between items-center">
                             <div className="flex flex-row items-center gap-[2cqw]">
                                 <p className="select-none text-hint text-[1.5cqw]" >{cards.length - 1} {t("AddLesson.CardManagement.Cards")}</p>
@@ -96,6 +104,9 @@ export default function AddLessonPage({ className = "" }) {
                                     <ImportIcon className="w-auto h-[2.8cqw]" />
                                     <p className="text-[1.4cqw] font-semibold whitespace-nowrap" >{t("AddLesson.CardManagement.Import")}</p>
                                 </SimpleButton>
+                            </div>
+                            <div className={`${errors?.cardsError ? "max-h-[10cqw]" : "max-h-0"} leading-[1.5cqw] transition-[max-height] duration-200 overflow-hidden`}>
+                                <p className="select-none text-error font-medium text-[1.5cqw]">{getAddLessonError(errors?.cardsError)}</p>
                             </div>
                             <SimpleButton className={`rounded-[0.8cqw]! px-[1.2cqw]! h-[4.5cqw] gap-[0.8cqw]!`} type="outline"
                                 onClick={swapCards}>
