@@ -1,5 +1,5 @@
 import type { CardInBuilder } from "@app-types/CardInBuilder";
-import { memo, useCallback, useLayoutEffect, useRef } from "react";
+import { memo, useCallback, useLayoutEffect } from "react";
 import TextAreaDefault from "./ui/TextAreaDefault";
 import MoveIcon from "./icons/move";
 import TrashIcon from "./icons/trash";
@@ -7,11 +7,11 @@ import { t } from "i18next";
 import { MAX_LETTER_IN_CARD_LENGTH } from "@constants/length";
 
 type props = {
-    className?: string;
+    hasError?: boolean;
     index: number;
     cardsLength: number;
     card: CardInBuilder;
-    updateCard: (index: number, key: keyof CardInBuilder, value: string) => void;
+    updateCard: (id: string, key: keyof CardInBuilder, value: string) => void;
     deleteCard: (idToDelete: string) => void;
 
     setTermRef: (index: number, el: HTMLTextAreaElement | null) => void;
@@ -23,7 +23,7 @@ type props = {
 const textAreaStyle = `shadow-none! border-0! border-hint border-b-[0.13cqw]! rounded-none! w-full text-[1.5cqw]! 
     -translate-y-[0.6cqw]! outline-none! focus-within:border-text/80 transition-colors duration-200! resize-none!`;
 
-const AddCard = memo(({ className, index, cardsLength, card, updateCard, deleteCard, setTermRef, setDefRef, syncHeights, focusNext }: props) => {
+const AddCard = memo(({ index, hasError = false, cardsLength, card, updateCard, deleteCard, setTermRef, setDefRef, syncHeights, focusNext }: props) => {
 
     useLayoutEffect(() => {
         syncHeights(index);
@@ -33,10 +33,10 @@ const AddCard = memo(({ className, index, cardsLength, card, updateCard, deleteC
         const handler = () => syncHeights(index);
         window.addEventListener("resize", handler);
         return () => window.removeEventListener("resize", handler);
-    }, [syncHeights, index]); // Додав index
+    }, [syncHeights, index]);
 
     const onKeyDown = useCallback((e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-        if (e.altKey  || e.key === "Tab") {
+        if (e.altKey || e.key === "Tab") {
             e.preventDefault();
         }
 
@@ -61,7 +61,9 @@ const AddCard = memo(({ className, index, cardsLength, card, updateCard, deleteC
     }, [card.id, deleteCard]);
 
     return (
-        <div className={`relative flex flex-col w-full py-[4.4cqw] bg-primary transition-[box-shadow] duration-100 shadow-default rounded-[2cqw]! ${className}`}>
+        <div className={`relative flex flex-col w-full py-[4.4cqw] bg-primary transition-[box-shadow,colors] 
+            ${hasError ? "shadow-error/50 focus-within:shadow-error/75 " : "focus-within:shadow-default/25"}
+            duration-300 shadow-default rounded-[2cqw]!`}>
             {card.position != "End" && cardsLength != 1 && <div className="flex flex-row justify-between absolute w-full top-0">
                 <div className="flex flex-row z-2 bg-accent/5 gap-[0.8cqw] text-accent items-center h-[3.9cqw] 
                         rounded-[0.8cqw, 0.8cqw, 0, 0] px-[2.2cqw] border-b-[0.2cqw] border-r-[0.2cqw] border-accent/15
@@ -84,7 +86,7 @@ const AddCard = memo(({ className, index, cardsLength, card, updateCard, deleteC
                             leading="2.4cqw"
                             value={card.term}
                             paddingV="0.2cqw"
-                            onChange={(value) => updateCard(index, 'term', value)}
+                            onChange={(value) => updateCard(card.id, 'term', value)}
                             placeholder={t("AddLesson.Card.TermPlaceholder")}
                             onKeyDown={onKeyDown} />
                         <p className={`select-none absolute text-error text-[1.5cqw] w-full text-end transition-[opacity,colors] duration-100
@@ -99,7 +101,7 @@ const AddCard = memo(({ className, index, cardsLength, card, updateCard, deleteC
                             leading="2.4cqw"
                             paddingV="0.3cqw"
                             value={card.definition}
-                            onChange={(value) => updateCard(index, 'definition', value)}
+                            onChange={(value) => updateCard(card.id, 'definition', value)}
                             placeholder={t("AddLesson.Card.DefinitionPlaceholder")}
                             onKeyDown={onKeyDown} />
                         <p className={`select-none absolute text-error text-[1.5cqw] w-full text-end transition-[opacity,colors] duration-100

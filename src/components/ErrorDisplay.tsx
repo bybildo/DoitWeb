@@ -84,7 +84,7 @@ function ErrorToast({ className, error, zIndex, timeout, onRemove, translateFunc
                         transition-[scale,translate] duration-[250ms] ease-out
                         ${expanded
                         ? "scale-100 translate-y-0"
-                        : "scale-[0.7] -translate-y-[3vw]"}
+                        : "scale-[0.7] -translate-y-[7vh]"}
                         ${className ?? ""}`}>
                     <CrossIcon className="w-auto h-[1.1cqw] self-center text-error " />
                     <p className="h-full font-default">

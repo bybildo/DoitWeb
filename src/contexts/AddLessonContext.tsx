@@ -8,8 +8,6 @@ import { AddLessonManager } from "@infrastructure/AddLessonManager";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { v4 as uuid } from "uuid";
 
-const AddLessonContext = createContext<any>(null);
-
 export function AddLessonProvider({ children }: any) {
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
@@ -40,7 +38,7 @@ export function AddLessonProvider({ children }: any) {
     useEffect(() => {
         setAllErrors(prev => {
             if (errors?.allErrors) {
-                const errorItems : ErrorItem[] = errors.allErrors.map(msg => ({
+                const errorItems: ErrorItem[] = errors.allErrors.map(msg => ({
                     id: uuid(),
                     message: msg
                 }));
@@ -55,10 +53,40 @@ export function AddLessonProvider({ children }: any) {
     }, []);
 
     return (
-        <AddLessonContext.Provider value={{ title, setTitle, description, saveLesson, setDescription, cards, updateCard, deleteCard, addCard, errors, allErrors, removeError }}>
+        <AddLessonContext.Provider value={{ title, setTitle, description, saveLesson, setDescription, cards, updateCard, deleteCard, addCard, errors, setErrors, allErrors, removeError }}>
             {children}
         </AddLessonContext.Provider>
     );
 }
+const AddLessonContext = createContext<AddLessonContextType | null>(null);
 
-export const useAddLessonBuild = () => useContext(AddLessonContext);
+type AddLessonContextType = {
+    title: string;
+    setTitle: (v: string) => void;
+
+    description: string;
+    setDescription: (v: string) => void;
+
+    cards: CardInBuilder[];
+    updateCard: any;
+    deleteCard: any;
+    addCard: any;
+
+    errors: LessonValidationErrors | undefined;
+    setErrors: React.Dispatch<React.SetStateAction<LessonValidationErrors | undefined>>;
+
+    allErrors: ErrorItem[];
+    removeError: (id: string) => void;
+
+    saveLesson: () => Promise<boolean>;
+};
+
+export const useAddLessonBuild = () => {
+    const ctx = useContext(AddLessonContext);
+
+    if (!ctx) {
+        throw new Error("useAddLessonBuild must be used within AddLessonProvider");
+    }
+
+    return ctx;
+};

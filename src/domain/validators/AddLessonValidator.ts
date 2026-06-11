@@ -35,7 +35,7 @@ export function validateLesson(title: string, description: string, cards: CardIn
         lessonValidationErrors.titleError = 'TitleBlank';
 
     if (title.length > MAX_TITLE_LENGTH)
-        lessonValidationErrors.descriptionError = 'TitleTooLong';
+        lessonValidationErrors.titleError = 'TitleTooLong';
 
     if (description.length > MAX_DESCRIPTION_LENGTH)
         lessonValidationErrors.descriptionError = 'DescriptionTooLong';

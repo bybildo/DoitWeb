@@ -1,19 +1,23 @@
 import type { CardInBuilder } from "@app-types/CardInBuilder";
 import AddCard from "./AddCard"
-import { useCallback, useRef } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import { useAddLessonBuild } from "@contexts/AddLessonContext";
 
 type props = {
     cards: CardInBuilder[];
-    updateCard: (index: number, key: keyof CardInBuilder, value: string) => void;
+    updateCard: (id: string, key: keyof CardInBuilder, value: string) => void;
     deleteCard: (idToDelete: string) => void;
     addCard: () => void;
 }
 
 export default function AddCardsList({ cards, updateCard, deleteCard, addCard }: props) {
-    const { errors } = useAddLessonBuild();
+    const { errors, setErrors } = useAddLessonBuild();
     const termRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
     const defRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
+
+    const errorSet = useMemo(() => {
+        return new Set(errors?.problemCards?.cardIds ?? []);
+    }, [errors?.problemCards?.cardIds]);
 
     const setTermRef = useCallback((index: number, el: HTMLTextAreaElement | null) => {
         termRefs.current[index] = el;
@@ -75,17 +79,35 @@ export default function AddCardsList({ cards, updateCard, deleteCard, addCard }:
         }
     }, [addCard, cards.length]);
 
+    const removeError = useCallback((id: string) => {
+        setErrors(prev => {
+            if (!prev?.problemCards?.cardIds.includes(id)) return prev;
+
+            return {
+                ...prev,
+                problemCards: {
+                    ...prev.problemCards,
+                    cardIds: prev.problemCards.cardIds.filter(cardId => cardId !== id),
+                },
+            };
+        });
+    }, [setErrors]);
+
+    const handleUpdateCard = useCallback((id: string, key: keyof CardInBuilder, value: string) => {
+        updateCard(id, key, value);
+        removeError(id);
+    }, [updateCard, removeError]);
+
     return (
         <div className="flex flex-col gap-[2.5cqw]">
             {cards.map((card, index) => (
                 <AddCard
-                    className={errors?.problemCards?.cardIds?.includes(card.id) ?
-                        "shadow-error/50 focus-within:shadow-error/75 " : "focus-within:shadow-default/25"}
                     key={card.id}
+                    hasError={errorSet.has(card.id)}
                     index={index}
                     cardsLength={cards.length}
                     card={card}
-                    updateCard={updateCard}
+                    updateCard={handleUpdateCard}
                     deleteCard={deleteCard}
                     setTermRef={setTermRef}
                     setDefRef={setDefRef}
