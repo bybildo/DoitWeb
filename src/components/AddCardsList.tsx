@@ -1,6 +1,7 @@
 import type { CardInBuilder } from "@app-types/CardInBuilder";
 import AddCard from "./AddCard"
 import { useCallback, useRef } from "react";
+import { useAddLessonBuild } from "@contexts/AddLessonContext";
 
 type props = {
     cards: CardInBuilder[];
@@ -10,6 +11,7 @@ type props = {
 }
 
 export default function AddCardsList({ cards, updateCard, deleteCard, addCard }: props) {
+    const { errors } = useAddLessonBuild();
     const termRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
     const defRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
 
@@ -77,6 +79,8 @@ export default function AddCardsList({ cards, updateCard, deleteCard, addCard }:
         <div className="flex flex-col gap-[2.5cqw]">
             {cards.map((card, index) => (
                 <AddCard
+                    className={errors?.problemCards?.cardIds?.includes(card.id) ?
+                        "shadow-error/50 focus-within:shadow-error/75 " : "focus-within:shadow-default/25"}
                     key={card.id}
                     index={index}
                     cardsLength={cards.length}

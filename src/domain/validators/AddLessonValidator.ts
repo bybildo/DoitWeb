@@ -29,7 +29,7 @@ function validateSizedCards(cards: CardInBuilder[]): CardFieldError {
 }
 
 export function validateLesson(title: string, description: string, cards: CardInBuilder[]): LessonValidationResult {
-    const lessonValidationErrors: LessonValidationErrors = { titleError: undefined, descriptionError: undefined, cardsError: undefined, problemCards: undefined };
+    const lessonValidationErrors: LessonValidationErrors = { allErrors: undefined, titleError: undefined, descriptionError: undefined, cardsError: undefined, problemCards: undefined };
 
     if (title.trim() == '')
         lessonValidationErrors.titleError = 'TitleBlank';
@@ -66,9 +66,10 @@ export function validateLesson(title: string, description: string, cards: CardIn
     if (hasLessonErrors(lessonValidationErrors)) {
         return {
             ok: false, errors: {
+                allErrors: getAllErrors(lessonValidationErrors),
                 titleError: lessonValidationErrors.titleError,
                 descriptionError: lessonValidationErrors.descriptionError,
-                cardsError: lessonValidationErrors.cardsError, 
+                cardsError: lessonValidationErrors.cardsError,
                 problemCards: mergedCards
             }
         };
@@ -81,4 +82,12 @@ function hasLessonErrors(errors: LessonValidationErrors): boolean {
     return errors.titleError !== undefined
         || errors.descriptionError !== undefined
         || errors.cardsError !== undefined;
+}
+
+function getAllErrors(lessonValidationErrors: LessonValidationErrors): string[] {
+    var messages: string[] = [];
+    if (lessonValidationErrors.titleError !== undefined) messages.push(lessonValidationErrors.titleError);
+    if (lessonValidationErrors.descriptionError !== undefined) messages.push(lessonValidationErrors.descriptionError);
+    if (lessonValidationErrors.cardsError !== undefined) messages.push(lessonValidationErrors.cardsError);
+    return messages;
 }

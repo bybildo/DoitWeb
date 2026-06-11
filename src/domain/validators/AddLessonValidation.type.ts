@@ -4,6 +4,7 @@ export type CardFieldError = {
 };
 
 export type LessonValidationErrors = {
+    allErrors: string[] | undefined;
     titleError: string | undefined;
     descriptionError: string | undefined;
     cardsError: string | undefined;
@@ -11,3 +12,4 @@ export type LessonValidationErrors = {
 };
 
 export type LessonValidationResult = { ok: true } | { ok: false; errors: LessonValidationErrors };
+    

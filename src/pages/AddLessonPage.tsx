@@ -14,7 +14,6 @@ import { MAX_TITLE_LENGTH, MAX_DESCRIPTION_LENGTH } from "@constants/length";
 
 import { useTranslation } from "react-i18next"
 import { useAddLessonBuild } from "@contexts/AddLessonContext";
-import { useEffect, useState } from "react";
 import { getAddLessonError } from "@utils/errorHelper";
 
 export default function AddLessonPage({ className = "" }) {
@@ -105,9 +104,6 @@ export default function AddLessonPage({ className = "" }) {
                                     <p className="text-[1.4cqw] font-semibold whitespace-nowrap" >{t("AddLesson.CardManagement.Import")}</p>
                                 </SimpleButton>
                             </div>
-                            <div className={`${errors?.cardsError ? "max-h-[10cqw]" : "max-h-0"} leading-[1.5cqw] transition-[max-height] duration-200 overflow-hidden`}>
-                                <p className="select-none text-error font-medium text-[1.5cqw]">{getAddLessonError(errors?.cardsError)}</p>
-                            </div>
                             <SimpleButton className={`rounded-[0.8cqw]! px-[1.2cqw]! h-[4.5cqw] gap-[0.8cqw]!`} type="outline"
                                 onClick={swapCards}>
                                 <ArrowSwapIcon className="w-auto h-[1.7cqw]" />
@@ -117,8 +113,8 @@ export default function AddLessonPage({ className = "" }) {
                     </div>
 
                     <AddCardsList cards={cards} updateCard={updateCard} deleteCard={deleteCard} addCard={addCard} />
-                </div>
-            </div >
-        </div >
+                    </div>
+            </div>
+        </div>
     )
 }
