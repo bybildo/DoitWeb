@@ -1,6 +1,6 @@
 import type { CardInBuilder } from "@app-types/CardInBuilder";
 import type { ErrorItem } from "@app-types/errorItem";
-import Lesson from "@domain/models/Lesson";
+import addLessonRequest from "@domain/dtos/requests/addLessonRequest";
 import type { LessonValidationErrors } from "@domain/validators/AddLessonValidation.type";
 import { validateLesson } from "@domain/validators/AddLessonValidator";
 import { useAddCardsBuiler } from "@hooks/useAddCardsBuiler";
@@ -26,7 +26,7 @@ export function AddLessonProvider({ children }: any) {
         }
 
         setErrors(undefined);
-        await addLessonManager.save(new Lesson(title, description, normlizedCards));
+        await addLessonManager.saveLesson(new addLessonRequest(title, description, "topic", "languageFrom", "languageTo", normlizedCards));
         return true;
     };
 
