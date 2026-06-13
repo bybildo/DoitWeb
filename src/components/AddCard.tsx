@@ -20,7 +20,7 @@ type props = {
     focusNext: (index: number, direction: "up" | "down" | "left" | "right" | "next" | "addNext") => void;
 }
 
-const textAreaStyle = `shadow-none! border-0! border-hint border-b-[0.13cqw]! rounded-none! w-full text-[1.5cqw]! 
+const textAreaStyle = `shadow-none! border-0! border-hint border-b-[0.13cqw]! rounded-none! w-full text-addLesson-default! 
     -translate-y-[0.6cqw]! outline-none! focus-within:border-text/80 transition-colors duration-200! resize-none!`;
 
 const AddCard = memo(({ index, hasError = false, cardsLength, card, updateCard, deleteCard, setTermRef, setDefRef, syncHeights, focusNext }: props) => {
@@ -69,7 +69,7 @@ const AddCard = memo(({ index, hasError = false, cardsLength, card, updateCard, 
                         rounded-[0.8cqw, 0.8cqw, 0, 0] px-[2.2cqw] border-b-[0.2cqw] border-r-[0.2cqw] border-accent/15
                         rounded-tl-[2cqw] rounded-br-[1.5cqw]">
                     <MoveIcon className="w-auto h-[1.4cqw]" />
-                    <p className="text-[1.4cqw] font-semibold select-none">{index + 1}</p>
+                    <p className="text-addLesson-small font-semibold select-none">{index + 1}</p>
                 </div>
                 <div className="flex flex-row z-2 bg-accent/5 gap-[0.8cqw] text-accent items-center h-[3.9cqw] 
                         rounded-[0.8cqw, 0.8cqw, 0, 0] px-[2.2cqw] border-l-[0.2cqw] border-b-[0.2cqw] border-accent/15
@@ -89,7 +89,7 @@ const AddCard = memo(({ index, hasError = false, cardsLength, card, updateCard, 
                             onChange={(value) => updateCard(card.id, 'term', value)}
                             placeholder={t("AddLesson.Card.TermPlaceholder")}
                             onKeyDown={onKeyDown} />
-                        <p className={`select-none absolute text-error text-[1.5cqw] w-full text-end transition-[opacity,colors] duration-100
+                        <p className={`select-none absolute text-error text-addLesson-default w-full text-end transition-[opacity,colors] duration-100
                         ${(card.term?.length ?? 0) > MAX_LETTER_IN_CARD_LENGTH - 50 ? "opacity-100" : "opacity-0"}
                         ${(card.term?.length ?? 0) > MAX_LETTER_IN_CARD_LENGTH ? "text-error font-medium animate-shake" : "text-hint"}`}>
                             {card.term?.length}/{MAX_LETTER_IN_CARD_LENGTH}</p>
@@ -104,7 +104,7 @@ const AddCard = memo(({ index, hasError = false, cardsLength, card, updateCard, 
                             onChange={(value) => updateCard(card.id, 'definition', value)}
                             placeholder={t("AddLesson.Card.DefinitionPlaceholder")}
                             onKeyDown={onKeyDown} />
-                        <p className={`select-none absolute text-error text-[1.5cqw] w-full text-end transition-[opacity,colors] duration-100
+                        <p className={`select-none absolute text-error text-addLesson-default w-full text-end transition-[opacity,colors] duration-100
                         ${(card.definition?.length ?? 0) > MAX_LETTER_IN_CARD_LENGTH - 50 ? "opacity-100" : "opacity-0"}
                         ${(card.definition?.length ?? 0) > MAX_LETTER_IN_CARD_LENGTH ? "text-error font-medium animate-shake" : "text-hint"}`}>
                             {card.definition?.length}/{MAX_LETTER_IN_CARD_LENGTH}</p>

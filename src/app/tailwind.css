@@ -20,8 +20,8 @@
     --color-scrollbar: rgba(0, 0, 0, 0.15);
     --color-error: var(--color-red-500);
 
-    --font-default: 'Poppins', 'Geologica', sans-serif;  
-    
+    --font-default: 'Poppins', 'Geologica', sans-serif;
+
     --color-primary-900: #021324;
     --color-primary-800: #02203F;
     --color-primary-700: #01244A;
@@ -42,16 +42,43 @@
     --color-primary-negative-200: #05284E;
     --color-primary-negative-100: #092F59;
 
+    --text-addLesson-small: 1.4cqw;
+    --text-addLesson-default: 1.5cqw;
+    --text-addLesson-title: 1.8cqw;
+    --text-addLesson-header: 2.4cqw;
+
+    --spacing-cardSpacing-small: 10px;
+    --spacing-cardSpacing-medium: 25px;
+    --spacing-cardSpacing-large: 30px;
+    --spacing-homeGap-small: 8px;
+    --spacing-homeGap-regular: 10px;
+    --spacing-homeGap-medium: 20px;
+    --spacing-homeGap-large: 30px;
+    --radius-small: 8px;
+    --radius-large: 15px;
+
+    --text-home-small: 12px;
+    --text-home-default: 14px;
+    --text-home-title: 18px;
+    --text-home-header: 24px;
+
+
+
+
     --animate-shake: shake 0.4s ease-in-out;
+
     @keyframes shake {
+
         0%,
         100% {
             transform: translateX(0);
         }
+
         20%,
         60% {
             transform: translateX(-0.3vw);
         }
+
         40%,
         80% {
             transform: translateX(0.3vw);
@@ -64,7 +91,7 @@
 }
 
 @utility card-style {
-    @apply shadow-default bg-primary rounded-[1.5vw] border-[0.25vh] border-white/8 hover:shadow-active transition-shadow duration-400;
+    @apply flex flex-col p-cardSpacing-medium text-text shadow-default bg-primary rounded-large;
 }
 
 @utility purple-pink-gradient {

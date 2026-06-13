@@ -11,7 +11,7 @@ import { v4 as uuid } from "uuid";
 export function AddLessonProvider({ children }: any) {
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
-    const { cards, updateCard, deleteCard, addCard } = useAddCardsBuiler();
+    const { cards, updateCard, deleteCard, addCard, swapCards} = useAddCardsBuiler();
     const [errors, setErrors] = useState<LessonValidationErrors>();
     const [allErrors, setAllErrors] = useState<ErrorItem[]>([]);
 
@@ -53,7 +53,7 @@ export function AddLessonProvider({ children }: any) {
     }, []);
 
     return (
-        <AddLessonContext.Provider value={{ title, setTitle, description, saveLesson, setDescription, cards, updateCard, deleteCard, addCard, errors, setErrors, allErrors, removeError }}>
+        <AddLessonContext.Provider value={{ title, setTitle, description, saveLesson, setDescription, cards, updateCard, deleteCard, addCard, errors, setErrors, allErrors, removeError, swapCards }}>
             {children}
         </AddLessonContext.Provider>
     );
@@ -70,6 +70,7 @@ type AddLessonContextType = {
     cards: CardInBuilder[];
     updateCard: any;
     deleteCard: any;
+    swapCards: any;
     addCard: any;
 
     errors: LessonValidationErrors | undefined;
