@@ -1,19 +1,17 @@
-import type Lesson from "@domain/models/Lesson";
-import type LessonOnList from "@domain/models/LessonOnList";
-import { AddLessonManager } from "@infrastructure/AddLessonManager";
 import { useEffect, useState } from "react";
+import {getLessonsShortList} from "@api/lessonsApi";
+import type { LessonsShortListResponse } from "@api/dtos";
 
 export function useLessonLoader() {
-    const lessonManager = new AddLessonManager();
     const [isLoading, setLoading] = useState(true);
     const [errorMessages, setErrorMessages] = useState<string[]>([]);
-    const [userLessonsList, setUserLessons] = useState<LessonOnList[]>([]);
+    const [userLessonsList, setUserLessons] = useState<LessonsShortListResponse[]>([]);
 
     useEffect(() => {
         async function LoadLessonsList() {
             setLoading(true);
             try {
-                const userlessons = await lessonManager.loadLessonsList();
+                const userlessons = await getLessonsShortList("123e4567-e89b-12d3-a456-426614174000");
                 setUserLessons(userlessons);
             } catch (error : any) {
                 setErrorMessages(prev => [...prev, error.message]);

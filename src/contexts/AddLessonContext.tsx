@@ -1,10 +1,9 @@
 import type { CardInBuilder } from "@app-types/CardInBuilder";
 import type { ErrorItem } from "@app-types/errorItem";
-import addLessonRequest from "@domain/dtos/requests/addLessonRequest";
 import type { LessonValidationErrors } from "@domain/validators/AddLessonValidation.type";
+import type { AddLessonRequest, CardRequest } from "api/dtos";
 import { validateLesson } from "@domain/validators/AddLessonValidator";
 import { useAddCardsBuiler } from "@hooks/useAddCardsBuiler";
-import { AddLessonManager } from "@infrastructure/AddLessonManager";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { v4 as uuid } from "uuid";
 
@@ -15,7 +14,6 @@ export function AddLessonProvider({ children }: any) {
     const [errors, setErrors] = useState<LessonValidationErrors>();
     const [allErrors, setAllErrors] = useState<ErrorItem[]>([]);
 
-    const addLessonManager = new AddLessonManager();
     const saveLesson = async (): Promise<boolean> => {
         const normlizedCards = cardNormlize(cards);
         const lessonValidationResult = validateLesson(title, description, normlizedCards);
@@ -26,13 +24,29 @@ export function AddLessonProvider({ children }: any) {
         }
 
         setErrors(undefined);
-        await addLessonManager.saveLesson(new addLessonRequest(title, description, "topic", "languageFrom", "languageTo", normlizedCards));
+
+        const AddLessonRequestData: AddLessonRequest = {
+            title: title,
+            description: description,
+            topic: "Language",
+            fromLanguage: "en",
+            toLanguage: "languageTo",
+            cards: cardsAdapter(normlizedCards)
+        };
+
+        // await .saveLesson(AddLessonRequestData);
         return true;
     };
 
     function cardNormlize(card: CardInBuilder[]): CardInBuilder[] {
         if (card.length === 1 && card[0].term?.trim() === '' && card[0].definition?.trim() === '') return [];
         return card.filter(card => card.position !== 'End');
+    }
+
+    function cardsAdapter(cards: CardInBuilder[]): CardRequest[] {
+        return cards.map(card => ({
+            term: card.term, definition: card.definition
+        }) as CardRequest);
     }
 
     useEffect(() => {

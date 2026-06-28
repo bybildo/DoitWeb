@@ -1,10 +1,10 @@
 import CardsIcon from "./icons/cards";
 import ProcentBar from "./ui/ProcentBar";
-import type LessonOnList from "@domain/models/LessonOnList";
+import type  {LessonsShortListResponse} from "@api/dtos";
 
 type Props = {
     className?: string;
-    lessonsList: LessonOnList;
+    lessonsList: LessonsShortListResponse;
 };
 
 export default function RecentLesson({ className = "", lessonsList }: Props) {
@@ -20,16 +20,16 @@ export default function RecentLesson({ className = "", lessonsList }: Props) {
                 <div className="flex flex-col gap-homeGap-small">
                     <div className="flex flex-row justify-between">
                         <p className="text-home-default text-text/60">Progress</p>
-                        <p className="text-home-default text-accent">{lessonsList.progress}%</p>
+                        <p className="text-home-default text-accent">{0}%</p>
                     </div>
-                    <ProcentBar className="w-full h-[0.6cqw]" percent={lessonsList.progress} />
+                    <ProcentBar className="w-full h-[0.6cqw]" percent={0} />
                 </div>
                 <div className="flex flex-row justify-between">
                     <div className="flex flex-row items-center gap-[0.3cqw]">
                         <CardsIcon className="w-auto h-[0.9cqw] text-text/55" />
-                        <p className="text-home-default text-text/60">{lessonsList.cardsLength} cards</p>
+                        <p className="text-home-default text-text/60">{lessonsList.cardsCount} cards</p>
                     </div>
-                    <p className="text-home-default text-text/60">{lessonsList.openedAt}</p>
+                    <p className="text-home-default text-text/60">{"lessonsList.openedAt"}</p>
                 </div>
             </div>
         </div>

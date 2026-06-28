@@ -12,7 +12,7 @@
       "@styles/*": ["styles/*"],
       "@domain/*": ["domain/*"],
       "@contexts/*": ["contexts/*"],
-      "@infrastructure/*": ["infrastructure/*"],
+      "@api/*": ["api/*"],
       "@constants/*": ["constants/*"],
       "@routes/*": ["routes/*"],
       "@app/*": ["app/*"],
