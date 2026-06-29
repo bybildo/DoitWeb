@@ -5,6 +5,7 @@ import { validateLesson } from "@domain/validators/AddLessonValidator";
 import { useAddCardsBuiler } from "@hooks/useAddCardsBuiler";
 import { createContext, useContext, useEffect, useState } from "react";
 import { useGlobalBuild } from "./GlobalContext";
+import { useCreateLesson } from "@hooks/LessonsHooks";
 
 export function AddLessonProvider({ children }: any) {
     const [title, setTitle] = useState("");
@@ -12,8 +13,11 @@ export function AddLessonProvider({ children }: any) {
     const {cards, updateCard, deleteCard, addCard, swapCards} = useAddCardsBuiler();
     const [errors, setErrors] = useState<LessonValidationErrors>();
     const {addError} = useGlobalBuild();
+    const {mutateAsync : createLesson, isPending : createLessonIsPending} = useCreateLesson(addError, () => {});
 
     const saveLesson = async (): Promise<boolean> => {
+        if (createLessonIsPending) return false;
+
         const normlizedCards = cardNormlize(cards);
         const lessonValidationResult = validateLesson(title, description, normlizedCards);
 
@@ -29,11 +33,11 @@ export function AddLessonProvider({ children }: any) {
             description: description,
             topic: "Language",
             fromLanguage: "en",
-            toLanguage: "languageTo",
+            toLanguage: "en",
             cards: cardsAdapter(normlizedCards)
         };
 
-        // await .saveLesson(AddLessonRequestData);
+        await createLesson(AddLessonRequestData);
         return true;
     };
 

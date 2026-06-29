@@ -4,9 +4,6 @@ import axios from 'axios';
 $env:NODE_TLS_REJECT_UNAUTHORIZED=0; npx swagger-typescript-api generate -p https://localhost:5000/swagger/v1/swagger.json -o ./src/api -n dtos.ts --no-client
 */
 
-//Зробити нормальний lessonApi
-//Зробити нормальне довдавання
-
 export const apiClient = axios.create({
     baseURL: 'https://localhost:5000/api',
     headers: {
