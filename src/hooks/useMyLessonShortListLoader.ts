@@ -1,0 +1,16 @@
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { getMyLessonsShortList } from "@api/lessonsApi";
+
+export function useMyLessonShortListLoader(limit: number) {
+    return useQuery({
+        queryKey: ['lessons', 'shortList', limit],
+        queryFn: () => getMyLessonsShortList(limit),
+
+        retry: false,                       // Кількість повторних спроб якщо сервер кидає помику
+        staleTime: 0,                       // Скільки мілісекунд дані вважаються "свіжими". Infinity - до перезавантаження сторінки
+        gcTime: 1000 * 60 * 10,             // Скільки мілісекунд зберігається кеш
+        placeholderData: keepPreviousData,  // Заванатження кешу до повторного запиту 
+        refetchOnWindowFocus: false,        // При переміщенні між вікнами не виконується повторний запит
+        refetchOnReconnect: false,          // При повторному підключенні до інтернету не виконується повторний запит
+    });
+}

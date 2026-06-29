@@ -1,8 +1,8 @@
 import { apiClient } from './client';
 import type { AddLessonRequest, LessonsShortListResponse } from './dtos';
 
-export const getLessonsShortList = async (userId: string) : Promise<LessonsShortListResponse[]> => {
-    const response = await apiClient.get<LessonsShortListResponse[]>(`/lesson/`);
+export const getMyLessonsShortList = async (limit: number) : Promise<LessonsShortListResponse[]> => {
+    const response = await apiClient.get<LessonsShortListResponse[]>(`/lessons/myLessonsShortList`, {params: {limit}});
     return response.data;
 };
 
