@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { getMyLessonsShortList } from "@api/lessonsApi";
 
-export function useMyLessonShortListLoader(limit: number) {
+export function useMyLessonShortListLoader(limit: number | null = null) {
     return useQuery({
         queryKey: ['lessons', 'shortList', limit],
         queryFn: () => getMyLessonsShortList(limit),

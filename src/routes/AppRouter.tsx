@@ -10,20 +10,23 @@ import AchievementPage from "@pages/AchievementPage";
 import FolderPage from "@pages/FolderPage";
 import MyLessonsPage from "@pages/MyLessonsPage";
 import AddLessonPage from "@pages/AddLessonPage";
+import GlobalLayout from "@layout/GlobalLayout";
 
 export default function AppRouter() {
     return (
         <Routes>
-            <Route path="/" element={<MenuLayout />}>
-                <Route element={<HomeCapLayout />}>
-                    <Route index element={<HomePage />} />
-                    <Route path="MyLessons" element={<MyLessonsPage />} />
-                    <Route path="Folders" element={<FolderPage />} />
-                    <Route path="Achievement" element={<AchievementPage />} />
-                    <Route path="Settings" element={<SettingPage />} />
-                </Route>
-                <Route element={<AddLessonCapLayout />}>
-                    <Route path="AddLesson" element={<AddLessonPage />} />
+            <Route path="/" element={<GlobalLayout />} >
+                <Route path="/" element={<MenuLayout />}>
+                    <Route element={<HomeCapLayout />}>
+                        <Route index element={<HomePage />} />
+                        <Route path="MyLessons" element={<MyLessonsPage />} />
+                        <Route path="Folders" element={<FolderPage />} />
+                        <Route path="Achievement" element={<AchievementPage />} />
+                        <Route path="Settings" element={<SettingPage />} />
+                    </Route>
+                    <Route element={<AddLessonCapLayout />}>
+                        <Route path="AddLesson" element={<AddLessonPage />} />
+                    </Route>
                 </Route>
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />

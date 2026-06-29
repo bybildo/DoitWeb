@@ -1,4 +1,4 @@
-import { useMyLessonShortListLoader } from "@hooks/useMyLessonShortListLoader";
+import { useMyLessonShortListLoader } from "@hooks/LessonsHooks";
 import RecentLesson from "./RecentLesson";
 
 export default function RecentLessons({ className = "" }) {
@@ -6,7 +6,7 @@ export default function RecentLessons({ className = "" }) {
         data: userLessonsList, 
         isLoading, 
         isError 
-    } = useMyLessonShortListLoader();
+    } = useMyLessonShortListLoader(5);
 
     return (
         <div className={`text-text text-home-title flex flex-col gap-homeGap-medium ${className}`}>

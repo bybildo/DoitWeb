@@ -1,18 +1,17 @@
 import type { CardInBuilder } from "@app-types/CardInBuilder";
-import type { ErrorItem } from "@app-types/errorItem";
 import type { LessonValidationErrors } from "@domain/validators/AddLessonValidation.type";
 import type { AddLessonRequest, CardRequest } from "api/dtos";
 import { validateLesson } from "@domain/validators/AddLessonValidator";
 import { useAddCardsBuiler } from "@hooks/useAddCardsBuiler";
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { v4 as uuid } from "uuid";
+import { createContext, useContext, useEffect, useState } from "react";
+import { useGlobalBuild } from "./GlobalContext";
 
 export function AddLessonProvider({ children }: any) {
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
-    const { cards, updateCard, deleteCard, addCard, swapCards} = useAddCardsBuiler();
+    const {cards, updateCard, deleteCard, addCard, swapCards} = useAddCardsBuiler();
     const [errors, setErrors] = useState<LessonValidationErrors>();
-    const [allErrors, setAllErrors] = useState<ErrorItem[]>([]);
+    const {addError} = useGlobalBuild();
 
     const saveLesson = async (): Promise<boolean> => {
         const normlizedCards = cardNormlize(cards);
@@ -50,24 +49,11 @@ export function AddLessonProvider({ children }: any) {
     }
 
     useEffect(() => {
-        setAllErrors(prev => {
-            if (errors?.allErrors) {
-                const errorItems: ErrorItem[] = errors.allErrors.map(msg => ({
-                    id: uuid(),
-                    message: msg
-                }));
-                return [...prev, ...errorItems];
-            }
-            return prev;
-        });
+        errors?.allErrors?.map(msg => addError(msg));
     }, [errors?.allErrors]);
 
-    const removeError = useCallback((id: string) => {
-        setAllErrors(prev => prev.filter(error => error.id !== id));
-    }, []);
-
     return (
-        <AddLessonContext.Provider value={{ title, setTitle, description, saveLesson, setDescription, cards, updateCard, deleteCard, addCard, errors, setErrors, allErrors, removeError, swapCards }}>
+        <AddLessonContext.Provider value={{ title, setTitle, description, saveLesson, setDescription, cards, updateCard, deleteCard, addCard, errors, setErrors, swapCards }}>
             {children}
         </AddLessonContext.Provider>
     );
@@ -89,9 +75,6 @@ type AddLessonContextType = {
 
     errors: LessonValidationErrors | undefined;
     setErrors: React.Dispatch<React.SetStateAction<LessonValidationErrors | undefined>>;
-
-    allErrors: ErrorItem[];
-    removeError: (id: string) => void;
 
     saveLesson: () => Promise<boolean>;
 };
