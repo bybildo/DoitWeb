@@ -5,11 +5,29 @@ import { GOOGLE_CLIENT_ID } from '@constants/url';
 import FullScreenLoadingAnimation from '@components/ui/FullScreenLoadingAnimation';
 import AppRouter from '@routes/AppRouter';
 import ScrollToTop from '@components/ScrollToTop';
+import { useGlobalBuild } from '@contexts/GlobalContext';
+import { useEffect } from 'react';
 
 function App() {
-    const { isAuthorized, isChecking, isServerDown, setAuthorized } = useAuthCheck();
+    const { data: shortUserInfo, isLoading, isSuccess, isError, error } = useAuthCheck();
 
-    if (isChecking) {
+    const { setUserShortInfo, setIsServerOffline, addError } = useGlobalBuild();
+
+    useEffect(() => {
+        if (isSuccess && shortUserInfo)
+            setUserShortInfo(shortUserInfo);
+        else
+            setUserShortInfo(null);
+    }, [isSuccess, shortUserInfo, setUserShortInfo]);
+
+    useEffect(() => {
+        if (isError && error?.message === "SERVER_OFFLINE") {
+            addError("Global.Errors.ServerOffline");
+            setIsServerOffline(true);
+        }
+    }, [isError, error]);
+
+    if (isLoading) {
         return <FullScreenLoadingAnimation />;
     }
 

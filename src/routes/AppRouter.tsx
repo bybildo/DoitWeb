@@ -10,12 +10,12 @@ import AchievementPage from "@pages/AchievementPage";
 import FolderPage from "@pages/FolderPage";
 import MyLessonsPage from "@pages/MyLessonsPage";
 import AddLessonPage from "@pages/AddLessonPage";
-import GlobalLayout from "@layout/GlobalLayout";
+import ErrorDisplayLayout from "@layout/ErrorDisplayLayout";
 
 export default function AppRouter() {
     return (
         <Routes>
-            <Route path="/" element={<GlobalLayout />} >
+            <Route path="/" element={<ErrorDisplayLayout />} >
                 <Route path="/" element={<MenuLayout />}>
                     <Route element={<HomeCapLayout />}>
                         <Route index element={<HomePage />} />

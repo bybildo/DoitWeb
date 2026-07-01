@@ -7,5 +7,5 @@ export function getErrorMessage(error: unknown): string {
 
 export function getAddLessonError(code: string) {  
   if (!code) return "";
-  return t(`AddLesson.Errors.${code}`);
+  return t(code);
 }

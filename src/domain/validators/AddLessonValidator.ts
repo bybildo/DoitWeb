@@ -32,30 +32,30 @@ export function validateLesson(title: string, description: string, cards: CardIn
     const lessonValidationErrors: LessonValidationErrors = { allErrors: undefined, titleError: undefined, descriptionError: undefined, cardsError: undefined, problemCards: undefined };
 
     if (title.trim() == '')
-        lessonValidationErrors.titleError = 'TitleBlank';
+        lessonValidationErrors.titleError = 'AddLesson.Errors.TitleBlank';
 
     if (title.length > MAX_TITLE_LENGTH)
-        lessonValidationErrors.titleError = 'TitleTooLong';
+        lessonValidationErrors.titleError = 'AddLesson.Errors.TitleTooLong';
 
     if (description.length > MAX_DESCRIPTION_LENGTH)
-        lessonValidationErrors.descriptionError = 'DescriptionTooLong';
+        lessonValidationErrors.descriptionError = 'AddLesson.Errors.DescriptionTooLong';
 
     if (cards.length == 0)
-        lessonValidationErrors.cardsError = 'CardsBlank';
+        lessonValidationErrors.cardsError = 'AddLesson.Errors.CardsBlank';
 
     if (cards.length > MAX_CARD_LENGTH)
-        lessonValidationErrors.cardsError = 'CardsTooMany';
+        lessonValidationErrors.cardsError = 'AddLesson.Errors.CardsTooMany';
 
     const notFieldCards = validateFieldCards(cards);
     if (notFieldCards.cardIds.length > 0)
-        lessonValidationErrors.cardsError = 'CardsNotField';
+        lessonValidationErrors.cardsError = 'AddLesson.Errors.CardsNotField';
 
     const oversizedCards = validateSizedCards(cards);
     if (oversizedCards.cardIds.length > 0)
-        lessonValidationErrors.cardsError = 'CardsTooLong';
+        lessonValidationErrors.cardsError = 'AddLesson.Errors.CardsTooLong';
 
     if (notFieldCards.cardIds.length > 0 && oversizedCards.cardIds.length > 0) {
-        lessonValidationErrors.cardsError = 'NotFieldAndTooLongCards';
+        lessonValidationErrors.cardsError = 'AddLesson.Errors.NotFieldAndTooLongCards';
     }
 
     const mergedCards: CardFieldError = {

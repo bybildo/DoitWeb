@@ -1,4 +1,9 @@
 {
+    "Global": {
+        "Errors": {
+            "ServerOffline": "Server is offline. Please check your internet connection."
+        }
+    },
     "UI": {
         "NoResults": "No results found"
     },

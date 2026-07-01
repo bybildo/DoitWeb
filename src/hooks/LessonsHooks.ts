@@ -1,10 +1,10 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createLesson, getMyLessonsShortList} from "@api/lessonsApi";
+import { createLessonAsync, getMyLessonsShortListAsync} from "@api/lessonsApi";
 
 export function useMyLessonShortListLoader(limit: number | null = null) {
     return useQuery({
         queryKey: ['lessons', 'shortList', limit],
-        queryFn: () => getMyLessonsShortList(limit),
+        queryFn: () => getMyLessonsShortListAsync(limit),
 
         retry: false,                       // Кількість повторних спроб якщо сервер кидає помику
         staleTime: 0,                       // Скільки мілісекунд дані вважаються "свіжими". Infinity - до перезавантаження сторінки
@@ -19,7 +19,7 @@ export function useCreateLesson(addError: (message: string) => void, onSuccess: 
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: createLesson,
+        mutationFn: createLessonAsync,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['lessons', 'shortList'] });
             onSuccess();

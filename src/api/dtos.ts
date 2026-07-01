@@ -53,3 +53,13 @@ export interface LessonsShortListResponse {
   /** @format int32 */
   cardsCount?: number;
 }
+
+export interface LoginUserRequest {
+  googleToken?: string | null;
+}
+
+export interface ShortUserInfoResponse {
+  id?: string | null;
+  name?: string | null;
+  pictureUrl?: string | null;
+}

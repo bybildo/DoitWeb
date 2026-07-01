@@ -9,6 +9,9 @@
 
 node_modules
 .vscode
+certs/
+*.pem
+
 # dist
 # dist-ssr
 # *.local
