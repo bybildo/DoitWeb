@@ -7,6 +7,7 @@ import PlanetIcon from "@components/icons/planet";
 import SearchIcon from "@components/icons/search";
 import CircularProgressBar from "@components/ui/CircularProgressBar";
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 type props = {
     routes: TextWithRoute[];
@@ -57,6 +58,8 @@ const PROGRESS_COLOR: Record<CardStatus, string> = {
 };
 
 export default function LessonPage() {
+    const { t } = useTranslation();
+    
     const routes: TextWithRoute[] = [
         { text: "Урок 1", route: "/lesson/1" },
         { text: "Урок 2", route: "/lesson/2" },
@@ -125,10 +128,10 @@ export default function LessonPage() {
                                 </div>
 
                                 <div className="flex flex-row flex-wrap gap-lessonG-large">
-                                    <LessonInformationElement title="Автор" info={author} img={authorPictureUrl} SvgElement={PersonIcon} />
-                                    <LessonInformationElement title="Карток" info={cardsCount + ""} SvgElement={CardsSetIcon} />
-                                    <LessonInformationElement title="Створено" info={createdAt} SvgElement={CalendarIcon} />
-                                    {openedAt && <LessonInformationElement title="Останнє повторення" info={openedAt} SvgElement={ClockIcon} />}
+                                    <LessonInformationElement title={t("Lesson.Author")} info={author} img={authorPictureUrl} SvgElement={PersonIcon} />
+                                    <LessonInformationElement title={t("Lesson.Cards")} info={cardsCount + ""} SvgElement={CardsSetIcon} />
+                                    <LessonInformationElement title={t("Lesson.Created")} info={createdAt} SvgElement={CalendarIcon} />
+                                    {openedAt && <LessonInformationElement title={t("Lesson.LastRepetition")} info={openedAt} SvgElement={ClockIcon} />}
                                 </div>
                             </div>
                             <div className="flex flex-col gap-lessonG-medium w-[20%] items-center">
@@ -141,8 +144,8 @@ export default function LessonPage() {
                     </div>
 
                     <div className="flex flex-col">
-                        <p className="text-lesson-title font-semibold">Способи проходження уроку</p>
-                        <p className="textlesson-default font-normal text-hint">Оберіть режим — FSRS підбере картки, яким час на повторення</p>
+                        <p className="text-lesson-title font-semibold">{t("Lesson.TeachingMethodTitle")}</p>
+                        <p className="textlesson-default font-normal text-hint">{t("Lesson.TeachingMethodDescription")}</p>
                     </div>
 
                     <div className="grid grid-cols-3 w-full gap-lessonCS-small">
@@ -150,8 +153,8 @@ export default function LessonPage() {
                     </div>
 
                     <div className="flex flex-col">
-                        <p className="text-lesson-title font-semibold">Перелік карток</p>
-                        <p className="textlesson-default font-normal text-hint">Коефіцієнт вивчення — рівень утримуваності картки в пам'яті за FSRS</p>
+                        <p className="text-lesson-title font-semibold">{t("Lesson.ListOfCardsTitle")}</p>
+                        <p className="textlesson-default font-normal text-hint">{t("Lesson.ListOfCardsDescription")}</p>
                     </div>
 
                     <CardsTable cards={cardsList} />
@@ -224,6 +227,7 @@ type CardsTableProps = {
 function CardsTable({ cards }: CardsTableProps) {
     const [query, setQuery] = useState("");
     const [activeTab, setActiveTab] = useState<"all" | CardStatus>("all");
+    const { t } = useTranslation();
 
     const counts = useMemo(() => ({
         all: cards.length,
@@ -239,10 +243,10 @@ function CardsTable({ cards }: CardsTableProps) {
         [cards, activeTab, query]);
 
     const tabs: { key: "all" | CardStatus; label: string }[] = [
-        { key: "all", label: `Усі · ${counts.all}` },
-        { key: "new", label: `Нові · ${counts.new}` },
-        { key: "learning", label: `На вивченні · ${counts.learning}` },
-        { key: "learned", label: `Засвоєно · ${counts.learned}` },
+        { key: "all", label: `${t("Lesson.All")} · ${counts.all}` },
+        { key: "learning", label: `${t("Lesson.Learning")} · ${counts.learning}` },
+        { key: "learned", label: `${t("Lesson.Learned")} · ${counts.learned}` },
+        { key: "new", label: `${t("Lesson.New")} · ${counts.new}` },
     ];
 
     return (
@@ -268,7 +272,7 @@ function CardsTable({ cards }: CardsTableProps) {
                     <input
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
-                        placeholder="Пошук картки..."
+                        placeholder={t("Lesson.CardSearch")}
                         className="w-full bg-primary text-lesson-default pl-[3.8cqw] h-full px-lessonSS-medium rounded-lesson-medium
                         border-[0.2cqw] border-hint/15 outline-none placeholder:text-text/40"
                     />
@@ -276,14 +280,14 @@ function CardsTable({ cards }: CardsTableProps) {
             </div>
 
             <div className="flex flex-col bg-white rounded-large shadow-default overflow-hidden">
-                <div className="grid bg-hint/9 grid-cols-[3cqw_1fr_1.6fr_12cqw_14cqw_14cqw] px-lessonCS-medium py-lessonCS-small 
+                    <div className="grid bg-hint/9 grid-cols-[3cqw_1fr_1.6fr_12cqw_14cqw_14cqw] px-lessonCS-medium py-lessonCS-small 
                 text-lesson-small text-hint font-semibold border-b border-text/5">
                     <p>#</p>
-                    <p>Термін</p>
-                    <p>Визначення</p>
-                    <p>Статус</p>
-                    <p>Коефіцієнт</p>
-                    <p>Наступний повтор</p>
+                    <p>{t("Lesson.Term")}</p>
+                    <p>{t("Lesson.Definition")}</p>
+                    <p>{t("Lesson.Status")}</p>
+                    <p>{t("Lesson.Coefficient")}</p>
+                    <p>{t("Lesson.NextRepeat")}</p>
                 </div>
 
                 {filtered.map((card, index) => (
@@ -319,7 +323,7 @@ function CardsTable({ cards }: CardsTableProps) {
                 ))}
 
                 {filtered.length === 0 && (
-                    <p className="text-lesson-default text-hint text-center py-lessonCS-medium">Карток не знайдено</p>
+                    <p className="text-lesson-default text-hint text-center py-lessonCS-medium">{t("UI.NoResults")}</p>
                 )}
             </div>
         </div>

@@ -64,5 +64,26 @@
             "Publicity": "Privacy",
             "Swap": "Swap terms and definitions"
         }
+    },
+    "Lesson": {
+        "Author": "Author",
+        "Cards": "Cards",
+        "Created": "Created",
+        "LastRepetition": "Last repetition",
+        "TeachingMethodTitle": "Ways of passing the lesson",
+        "TeachingMethodDescription": "Choose the mode - FSRS will select the cards that have time to repeat",
+        "ListOfCardsTitle": "List of cards",
+        "ListOfCardsDescription": "Choose the mode - FSRS will select the cards that have time to repeat",
+        "TeachingMethodRandom": "Random",
+        "All": "All",
+        "New": "New",
+        "Learning": "Learning",
+        "Learned": "Learned",
+        "CardSearch": "Card search",
+        "Term": "Term",
+        "Definition": "Definition",
+        "Status": "Status",
+        "Coefficient": "Coefficient",
+        "NextRepeat": "Next repeat"
     }
 }
