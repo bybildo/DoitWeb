@@ -21,6 +21,7 @@
     --color-error: var(--color-red-500);
 
     --font-default: 'Poppins', 'Geologica', sans-serif;
+    /* segoe ui */
 
     --color-primary-900: #021324;
     --color-primary-800: #02203F;
@@ -57,13 +58,24 @@
     --radius-small: 8px;
     --radius-large: 15px;
 
-    --text-home-small: 12px;
-    --text-home-default: 14px;
-    --text-home-title: 18px;
-    --text-home-header: 24px;
+    --text-lesson-small: 12px;
+    --text-lesson-default: 14px;
+    --text-lesson-title: 18px;
+    --text-lesson-header: 24px;
 
+    --spacing-lessonCS-small: 15px;
+    --spacing-lessonCS-medium: 20px;
+    --spacing-lessonCS-large: 30px;
+    --spacing-lessonSS-small: 5px;
+    --spacing-lessonSS-medium: 10px;
+    --spacing-lessonG-small: 5px;
+    --spacing-lessonG-regular: 8px;
+    --spacing-lessonG-medium: 20px;
+    --spacing-lessonG-large: 25px;
 
-
+    --radius-lesson-small: 8px;
+    --radius-lesson-medium: 11px;
+    --radius-lesson-large: 15px;
 
     --animate-shake: shake 0.4s ease-in-out;
 

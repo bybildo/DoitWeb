@@ -11,6 +11,7 @@ import FolderPage from "@pages/FolderPage";
 import MyLessonsPage from "@pages/MyLessonsPage";
 import AddLessonPage from "@pages/AddLessonPage";
 import ErrorDisplayLayout from "@layout/ErrorDisplayLayout";
+import LessonPage from "@pages/LessonPage";
 
 export default function AppRouter() {
     return (
@@ -27,6 +28,7 @@ export default function AppRouter() {
                     <Route element={<AddLessonCapLayout />}>
                         <Route path="AddLesson" element={<AddLessonPage />} />
                     </Route>
+                    <Route path="Lesson" element={<LessonPage />} />
                 </Route>
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />

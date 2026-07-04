@@ -1,5 +1,5 @@
 import type { ShortUserInfoResponse } from "@api/dtos";
-import type { ErrorItem } from "@app-types/errorItem";
+import type { ErrorItem } from "@app-types/ErrorItem";
 import { useErrorBuilder } from "@hooks/useErrorBuilder";
 import { createContext, useContext, useState} from "react";
 

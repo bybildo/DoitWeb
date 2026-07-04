@@ -1,4 +1,4 @@
-import type { ErrorItem } from "@app-types/errorItem";
+import type { ErrorItem } from "@app-types/ErrorItem";
 import { useEffect, useRef, useState } from "react";
 import CrossIcon from "./icons/cross";
 

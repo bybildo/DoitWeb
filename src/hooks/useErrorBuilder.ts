@@ -1,4 +1,4 @@
-import type { ErrorItem } from "@app-types/errorItem";
+import type { ErrorItem } from "@app-types/ErrorItem";
 import { v4 as uuid } from "uuid";
 import { useCallback, useState } from "react";
 
