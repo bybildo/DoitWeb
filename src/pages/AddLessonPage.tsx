@@ -14,7 +14,7 @@ import { MAX_TITLE_LENGTH, MAX_DESCRIPTION_LENGTH } from "@constants/length";
 
 import { useTranslation } from "react-i18next"
 import { useAddLessonBuild } from "@contexts/AddLessonContext";
-import { getAddLessonError } from "@utils/errorHelper";
+import { getAddLessonError } from "@utils/ErrorHelper";
 
 export default function AddLessonPage({ className = "" }) {
     const { t } = useTranslation();

@@ -1,6 +1,6 @@
 import ErrorDisplay from "@components/ErrorDisplay";
 import {useGlobalBuild } from "@contexts/GlobalContext";
-import { getAddLessonError } from "@utils/errorHelper";
+import { getAddLessonError } from "@utils/ErrorHelper";
 
 import { Outlet } from "react-router-dom";
 

@@ -7,8 +7,11 @@ import AppRouter from '@routes/AppRouter';
 import ScrollToTop from '@components/ScrollToTop';
 import { useGlobalBuild } from '@contexts/GlobalContext';
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { DateFormatter } from '@utils/DateFormatter';
 
 function App() {
+    const { i18n } = useTranslation();
     const { data: shortUserInfo, isLoading, isSuccess, isError, error } = useAuthCheck();
 
     const { setUserShortInfo, setIsServerOffline, addError } = useGlobalBuild();
@@ -26,6 +29,10 @@ function App() {
             setIsServerOffline(true);
         }
     }, [isError, error]);
+
+    useEffect(() => {
+        DateFormatter.setLocale(i18n.language);
+    }, [i18n.language]);
 
     if (isLoading) {
         return <FullScreenLoadingAnimation />;

@@ -85,5 +85,31 @@
         "Status": "Status",
         "Coefficient": "Coefficient",
         "NextRepeat": "Next repeat"
+    },
+    "TeachingMethod": {
+        "FLAS_CARDS": {
+            "title": "Flash Cards",
+            "description": "Classic term → definition review with a memory rating after each card."
+        },
+        "CHOOSING": {
+            "title": "Study",
+            "description": "Choose the correct definition among several options — a quick knowledge check."
+        },
+        "WRITING": {
+            "title": "Writing",
+            "description": "Enter the answer manually — trains spelling and precise memorization."
+        },
+        "AUDITION": {
+            "title": "Listening",
+            "description": "Listen to the pronunciation and type the heard word — for improving listening comprehension."
+        },
+        "MIXED": {
+            "title": "Mixed Mode",
+            "description": "Alternating all task types in one session for maximum memory engagement."
+        },
+        "FSRS": {
+            "title": "Quick Review",
+            "description": "Only cards due for repetition today — 5 minutes a day."
+        }
     }
 }

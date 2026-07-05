@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import CardsIcon from "./icons/cards";
 import ProcentBar from "./ui/ProcentBar";
 import type  {LessonsShortListResponse} from "@api/dtos";
@@ -8,8 +9,15 @@ type Props = {
 };
 
 export default function RecentLesson({ className = "", lessonsList }: Props) {
+    const navigate = useNavigate();
+
+    function handleClick() {
+        navigate(`/lessons/${lessonsList.id}`);
+    }
+
     return (
-        <div className={`relative select-none card-style min-w-[25vw] h-[20vw] p-0 overflow-hidden ${className}`}>
+        <div className={`relative select-none card-style min-w-[25vw] h-[20vw] p-0 overflow-hidden cursor-pointer ${className}`}
+            onClick={handleClick}>
             <div className="flex flex-1 justify-end items-start p-cardSpacing-small bg-blue-950">
                 <div className="flex bg-primary/80 rounded-small px-[0.5cqw] py-[0.25cqw]">
                     <p className="text-home-default">{lessonsList.topic}</p>

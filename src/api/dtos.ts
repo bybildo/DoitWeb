@@ -10,6 +10,26 @@
  * ---------------------------------------------------------------
  */
 
+export enum TeachingMethodsType {
+  FLAS_CARDS = "FLAS_CARDS",
+  CHOOSING = "CHOOSING",
+  WRITING = "WRITING",
+  AUDITION = "AUDITION",
+  MIXED = "MIXED",
+  FSRS = "FSRS",
+}
+
+export enum PrivacyType {
+  Public = "Public",
+  Private = "Private",
+}
+
+export enum CardProgressStatusType {
+  New = "New",
+  Learning = "Learning",
+  Learned = "Learned",
+}
+
 export interface AddLessonRequest {
   /**
    * @minLength 1
@@ -31,6 +51,14 @@ export interface AddTopicRequest {
   name: string;
 }
 
+export interface CardProgressResponse {
+  status?: CardProgressStatusType;
+  /** @format int32 */
+  percentage?: number;
+  /** @format date-time */
+  nextRepetitionAt?: string | null;
+}
+
 export interface CardRequest {
   /**
    * @minLength 1
@@ -42,6 +70,35 @@ export interface CardRequest {
    * @maxLength 300
    */
   definition: string;
+}
+
+export interface CardResponse {
+  /** @format int32 */
+  index?: number;
+  term?: string | null;
+  definition?: string | null;
+  progress?: CardProgressResponse;
+}
+
+export interface LessonResponse {
+  /** @format uuid */
+  id: string;
+  /** @format uuid */
+  authorId: string;
+  title: string | null;
+  description: string | null;
+  authorName: string | null;
+  authorAvatar: string | null;
+  privacy: PrivacyType;
+  teachingMethods: TeachingMethodsType[] | null;
+  /** @format date-time */
+  createdAt: string;
+  /** @format date-time */
+  lastRepetitionAt: string | null;
+  cards: CardResponse[] | null;
+  /** @format int32 */
+  progress: number;
+  tags: string[] | null;
 }
 
 export interface LessonsShortListResponse {

@@ -1,3 +1,4 @@
+import { CardProgressStatusType, type CardResponse } from "@api/dtos";
 import type { TextWithRoute } from "@app-types/TextWithRoute";
 import CalendarIcon from "@components/icons/calendar";
 import CardsSetIcon from "@components/icons/cardsSet";
@@ -6,101 +7,41 @@ import PersonIcon from "@components/icons/person";
 import PlanetIcon from "@components/icons/planet";
 import SearchIcon from "@components/icons/search";
 import CircularProgressBar from "@components/ui/CircularProgressBar";
-import { useEffect, useMemo, useState } from "react";
+import { useLessonsLoader } from "@hooks/LessonsHooks";
+import { DateFormatter } from "@utils/DateFormatter";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useParams } from "react-router-dom";
 
-type props = {
-    routes: TextWithRoute[];
-    tags: TextWithRoute[];
-
-    privasy: string;
-    title: string;
-    description: string;
-
-    author: string;
-    authorPictureUrl: string;
-
+const STATUS_STYLE: Record<CardProgressStatusType, string> = {
+    New: "bg-blue-500/10 text-blue-600",
+    Learning: "bg-amber-500/10 text-amber-600",
+    Learned: "bg-emerald-500/10 text-emerald-600",
 };
 
-type TeachingMethodElementType = {
-    title: string;
-    description: string;
-}
-
-type CardStatus = "new" | "learning" | "learned";
-
-type CardListItem = {
-    id: number;
-    term: string;
-    definition: string;
-    status: CardStatus;
-    coefficient: number | null;
-    nextRepeat: string;
-    nextRepeatUrgent?: boolean;
-};
-
-const STATUS_LABEL: Record<CardStatus, string> = {
-    new: "Нове",
-    learning: "На вивченні",
-    learned: "Засвоєно",
-};
-
-const STATUS_STYLE: Record<CardStatus, string> = {
-    new: "bg-blue-500/10 text-blue-600",
-    learning: "bg-amber-500/10 text-amber-600",
-    learned: "bg-emerald-500/10 text-emerald-600",
-};
-
-const PROGRESS_COLOR: Record<CardStatus, string> = {
-    new: "bg-hint/20",
-    learning: "bg-amber-500",
-    learned: "bg-emerald-500",
+const PROGRESS_COLOR: Record<CardProgressStatusType, string> = {
+    New: "bg-hint/20",
+    Learning: "bg-amber-500",
+    Learned: "bg-emerald-500",
 };
 
 export default function LessonPage() {
+    const { id } = useParams();
+
+    const { data: lesson, isLoading, isError } = useLessonsLoader(id!);
     const { t } = useTranslation();
-    
+
     const routes: TextWithRoute[] = [
         { text: "Урок 1", route: "/lesson/1" },
         { text: "Урок 2", route: "/lesson/2" },
     ];
 
-    const tags: TextWithRoute[] = [
-        { text: "Іноземні мови", route: "/tags/1" },
-        { text: "English → Spanish", route: "/tags/2" },
-    ];
-
-    const privasy: string = "Приватний";
-    const title: string = "Вступ до іноземних мов";
-    const description: string = "У цьому уроці ми розглянемо основи іноземних мов, їх важливість та методи вивчення.";
-
-    const author: string = "John Doed";
-    const authorPictureUrl: string = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSSd-q6p8sT9otzynVQXy2kTz1OFhSQg8aP2_uOm3gset5E7f4zOWVQFq0&s=10";
-    const createdAt: string = "16 квітня 2026";
-    const cardsCount: number = 10;
-    const openedAt: string = "Вчора, 21:40";
-    const progress: number = 60;
-
-    const teachMetods: TeachingMethodElementType[] = [
-        { title: "Флеш-картки", description: "Класичний перегляд «термін → визначення» з оцінкою пам'яті після кожної картки." },
-        { title: "Вивчення", description: "Оберіть правильне визначення серед кількох варіантів — швидка перевірка знань. " },
-        { title: "Написання", description: "Введіть відповідь вручну — тренує орфографію та точне запам'ятовування. " },
-        { title: "Аудіювання", description: "Слухайте вимову та вводьте почуте слово — для розвитку сприйняття на слух. " },
-        { title: "Змішаний режим", description: "Чергування всіх типів завдань в одній сесії для максимального залучення пам'яті. " },
-        { title: "Швидкий повтор", description: "Лише картки, термін повторення яких настав сьогодні — 5 хвилин на день. " }
-    ]
-
-    const cardsList: CardListItem[] = [
-        { id: 1, term: "Efimero", definition: "lasting for a very short time", status: "learned", coefficient: 94, nextRepeat: "через 12 днів" },
-        { id: 2, term: "Perspicaz", definition: "having keen insight", status: "learning", coefficient: 61, nextRepeat: "сьогодні", nextRepeatUrgent: true },
-        { id: 3, term: "Ambiguo", definition: "open to more than one interpretation", status: "learning", coefficient: 48, nextRepeat: "сьогодні", nextRepeatUrgent: true },
-        { id: 4, term: "Inequívoco", definition: "leaving no doubt", status: "new", coefficient: null, nextRepeat: "не вивчено" },
-        { id: 5, term: "Meticuloso", definition: "showing great attention to detail", status: "learned", coefficient: 88, nextRepeat: "через 8 днів" },
-        { id: 6, term: "Resiliencia", definition: "capacity to recover quickly", status: "learning", coefficient: 35, nextRepeat: "прострочено · 2 дні", nextRepeatUrgent: true },
-    ];
-
     const tagStyle = `text-lesson-small text-accent py-lessonSS-small px-lessonSS-medium gap-lessonG-regular
     rounded-lesson-small bg-accent/8 font-semibold select-none cursor-pointer`;
+
+    if (isLoading) return <div>Загрузка</div>;
+    if (isError) return <div>Ошибка</div>;
+    if (!lesson) return <div></div>;
 
     return (
         <div className={`@container flex flex-col items-center py-[1vw]}`}>
@@ -109,7 +50,7 @@ export default function LessonPage() {
                     <div className="flex flex-col gap-lessonG-regular">
                         <div className="flex flex-row gap-lessonG-regular text-lesson-small text-hint font-semibold select-none cursor-pointer">
                             {routes.map((route, index) => index != routes.length - 1 ?
-                                (<><p key={index}>{route.text}</p><p className="font-normal">/</p></>) :
+                                (<Fragment key={route.route}><p key={index}>{route.text}</p><p className="font-normal">/</p></Fragment>) :
                                 (<p className="text-text" key={index}>{route.text}</p>)
                             )}
                         </div>
@@ -117,26 +58,26 @@ export default function LessonPage() {
                         <div className="flex flex-row w-full justify-between bg-white rounded-large shadow-default p-lessonCS-large">
                             <div className="flex flex-col gap-lessonG-medium w-[80%]">
                                 <div className="flex flex-row gap-lessonG-regular">
-                                    {tags.map((tag, index) =>
-                                        (<p className={tagStyle} key={index}>{tag.text}</p>))}
-                                    <p className={tagStyle + " cursor-default! text-hint bg-hint/20"}>{privasy}</p>
+                                    {lesson?.tags?.map((tag, index) =>
+                                        (<p className={tagStyle} key={index}>{tag}</p>))}
+                                    <p className={tagStyle + " cursor-default! text-hint bg-hint/20"}>{lesson?.privacy}</p>
                                 </div>
 
                                 <div className="flex flex-col gap-lessonG-regular">
-                                    <p className="text-lesson-header font-semibold">{title}</p>
-                                    <p className="text-lesson-default text-hint">{description}</p>
+                                    <p className="text-lesson-header font-semibold">{lesson?.title}</p>
+                                    <p className="text-lesson-default text-hint">{lesson?.description}</p>
                                 </div>
 
                                 <div className="flex flex-row flex-wrap gap-lessonG-large">
-                                    <LessonInformationElement title={t("Lesson.Author")} info={author} img={authorPictureUrl} SvgElement={PersonIcon} />
-                                    <LessonInformationElement title={t("Lesson.Cards")} info={cardsCount + ""} SvgElement={CardsSetIcon} />
-                                    <LessonInformationElement title={t("Lesson.Created")} info={createdAt} SvgElement={CalendarIcon} />
-                                    {openedAt && <LessonInformationElement title={t("Lesson.LastRepetition")} info={openedAt} SvgElement={ClockIcon} />}
+                                    <LessonInformationElement title={t("Lesson.Author")} info={lesson?.authorName} img={lesson?.authorAvatar} SvgElement={PersonIcon} />
+                                    <LessonInformationElement title={t("Lesson.Cards")} info={lesson?.cards?.length + ""} SvgElement={CardsSetIcon} />
+                                    <LessonInformationElement title={t("Lesson.Created")} info={DateFormatter.toAbsolute(lesson?.createdAt)} SvgElement={CalendarIcon} />
+                                    {lesson?.lastRepetitionAt && <LessonInformationElement title={t("Lesson.LastRepetition")} info={lesson?.lastRepetitionAt} SvgElement={ClockIcon} />}
                                 </div>
                             </div>
                             <div className="flex flex-col gap-lessonG-medium w-[20%] items-center">
                                 <div className="flex flex-row w-full justify-end">
-                                    <CircularProgressBar className="w-[10cqw] p-[0.6cqw]" progress={progress}
+                                    <CircularProgressBar className="w-[10cqw] p-[0.6cqw]" progress={lesson?.progress!}
                                         bgColor="#e5e7eb" fgColor="var(--color-accent)" />
                                 </div>
                             </div>
@@ -149,7 +90,7 @@ export default function LessonPage() {
                     </div>
 
                     <div className="grid grid-cols-3 w-full gap-lessonCS-small">
-                        {teachMetods.map((method, index) => <TeachingMethodElement key={index} {...method} />)}
+                        {lesson?.teachingMethods?.map((method, index) => <TeachingMethodElement key={index} title={t(`TeachingMethod.${method}.title`)} description={t(`TeachingMethod.${method}.description`)} />)}
                     </div>
 
                     <div className="flex flex-col">
@@ -157,7 +98,7 @@ export default function LessonPage() {
                         <p className="textlesson-default font-normal text-hint">{t("Lesson.ListOfCardsDescription")}</p>
                     </div>
 
-                    <CardsTable cards={cardsList} />
+                    <CardsTable cards={lesson?.cards!} />
                 </div>
             </div>
         </div >
@@ -166,9 +107,9 @@ export default function LessonPage() {
 
 type LIEProps = {
     title: string;
-    info: string;
+    info: string | null | undefined;
     SvgElement?: React.ComponentType<React.SVGProps<SVGSVGElement>>;
-    img?: string;
+    img?: string | null | undefined;
 };
 
 function LessonInformationElement({ title, info, SvgElement, img }: LIEProps) {
@@ -220,33 +161,33 @@ function TeachingMethodElement({ className, title, description }: TMEProps) {
     )
 }
 
-type CardsTableProps = {
-    cards: CardListItem[];
+type CTProps = {
+    cards: CardResponse[];
 }
 
-function CardsTable({ cards }: CardsTableProps) {
+function CardsTable({ cards }: CTProps) {
     const [query, setQuery] = useState("");
-    const [activeTab, setActiveTab] = useState<"all" | CardStatus>("all");
+    const [activeTab, setActiveTab] = useState<"all" | CardProgressStatusType>("all");
     const { t } = useTranslation();
 
     const counts = useMemo(() => ({
         all: cards.length,
-        new: cards.filter(c => c.status === "new").length,
-        learning: cards.filter(c => c.status === "learning").length,
-        learned: cards.filter(c => c.status === "learned").length,
+        new: cards.filter(c => c.progress?.status == CardProgressStatusType.New).length,
+        learning: cards.filter(c => c.progress?.status == CardProgressStatusType.Learning).length,
+        learned: cards.filter(c => c.progress?.status == CardProgressStatusType.Learned).length,
     }), [cards]);
 
     const filtered = useMemo(() => cards
-        .filter(c => activeTab === "all" || c.status === activeTab)
-        .filter(c => c.term.toLowerCase().includes(query.toLowerCase())
-            || c.definition.toLowerCase().includes(query.toLowerCase())),
+        .filter(c => activeTab === "all" || c.progress?.status === activeTab)
+        .filter(c => c.term?.toLowerCase().includes(query.toLowerCase())
+            || c.definition?.toLowerCase().includes(query.toLowerCase())),
         [cards, activeTab, query]);
 
-    const tabs: { key: "all" | CardStatus; label: string }[] = [
-        { key: "all", label: `${t("Lesson.All")} · ${counts.all}` },
-        { key: "learning", label: `${t("Lesson.Learning")} · ${counts.learning}` },
-        { key: "learned", label: `${t("Lesson.Learned")} · ${counts.learned}` },
-        { key: "new", label: `${t("Lesson.New")} · ${counts.new}` },
+    const tabs: { key: "all" | CardProgressStatusType; isEnabled: boolean; label: string }[] = [
+        { key: "all", isEnabled: true, label: `${t("Lesson.All")} · ${counts.all}` },
+        { key: CardProgressStatusType.Learning, isEnabled: counts.learning > 0, label: `${t("Lesson.Learning")} · ${counts.learning}` },
+        { key: CardProgressStatusType.Learned, isEnabled: counts.learned > 0, label: `${t("Lesson.Learned")} · ${counts.learned}` },
+        { key: CardProgressStatusType.New, isEnabled: counts.new > 0, label: `${t("Lesson.New")} · ${counts.new}` },
     ];
 
     return (
@@ -254,7 +195,7 @@ function CardsTable({ cards }: CardsTableProps) {
             <div className="flex flex-row justify-between items-center flex-wrap gap-lessonG-regular h-[4.5cqw]">
                 <div className="flex flex-row gap-lessonG-regular flex-wrap h-full p-[0.5cqw] 
                 rounded-lesson-medium bg-primary border-[0.2cqw] border-hint/15">
-                    {tabs.map(tab => (
+                    {tabs.map(tab => (tab.isEnabled &&
                         <button
                             key={tab.key}
                             onClick={() => setActiveTab(tab.key)}
@@ -280,7 +221,7 @@ function CardsTable({ cards }: CardsTableProps) {
             </div>
 
             <div className="flex flex-col bg-white rounded-large shadow-default overflow-hidden">
-                    <div className="grid bg-hint/9 grid-cols-[3cqw_1fr_1.6fr_12cqw_14cqw_14cqw] px-lessonCS-medium py-lessonCS-small 
+                <div className="grid bg-hint/9 grid-cols-[3cqw_1fr_1.6fr_12cqw_14cqw_14cqw] px-lessonCS-medium py-lessonCS-small 
                 text-lesson-small text-hint font-semibold border-b border-text/5">
                     <p>#</p>
                     <p>{t("Lesson.Term")}</p>
@@ -291,7 +232,7 @@ function CardsTable({ cards }: CardsTableProps) {
                 </div>
 
                 {filtered.map((card, index) => (
-                    <div key={card.id} className="grid grid-cols-[3cqw_1fr_1.6fr_12cqw_14cqw_14cqw] items-center px-lessonCS-medium
+                    <div key={index} className="grid grid-cols-[3cqw_1fr_1.6fr_12cqw_14cqw_14cqw] items-center px-lessonCS-medium
                      py-lessonCS-small border-b border-text/5 last:border-b-0">
                         <p className="text-lesson-small text-hint">{index + 1}</p>
 
@@ -301,23 +242,24 @@ function CardsTable({ cards }: CardsTableProps) {
 
                         <div>
                             <span className={`text-lesson-small font-semibold py-lessonSS-small px-lessonSS-medium rounded-lesson-small
-                                 ${STATUS_STYLE[card.status]}`}>
-                                {STATUS_LABEL[card.status]}
+                                 ${STATUS_STYLE[card.progress?.status!]}`}>
+                                {card.progress?.status!}
                             </span>
                         </div>
 
                         <div className="flex flex-row items-center gap-lessonG-regular">
                             <div className="w-[8cqw] h-[0.7cqw] rounded-full bg-text/10 overflow-hidden">
-                                {card.coefficient !== null && (
-                                    <div className={`h-full rounded-full ${PROGRESS_COLOR[card.status]}`}
-                                        style={{ width: `${card.coefficient}%` }} />
+                                {card.progress?.percentage !== null && (
+                                    <div className={`h-full rounded-full ${PROGRESS_COLOR[card.progress?.status!]}`}
+                                        style={{ width: `${card.progress?.percentage}%` }} />
                                 )}
                             </div>
-                            <p className="text-lesson-small font-semibold">{card.coefficient !== null ? `${card.coefficient}%` : "—"}</p>
+                            <p className="text-lesson-small font-semibold">{card.progress?.percentage !== null ? `${card.progress?.percentage}%` : "—"}</p>
                         </div>
 
-                        <p className={`text-lesson-small ${card.nextRepeatUrgent ? "text-red-500 font-semibold" : "text-hint"}`}>
-                            {card.nextRepeat}
+                        <p className={`text-lesson-small ${card.progress?.nextRepetitionAt ? "text-red-500 font-semibold" : "text-hint"}`}>
+                            {card.progress?.nextRepetitionAt ?
+                                DateFormatter.toNearest(card.progress?.nextRepetitionAt) : "—"}
                         </p>
                     </div>
                 ))}

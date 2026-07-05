@@ -1,5 +1,5 @@
 import { apiClient } from './client';
-import type { AddLessonRequest, LessonsShortListResponse } from './dtos';
+import type { AddLessonRequest, LessonResponse, LessonsShortListResponse } from './dtos';
 
 export const getMyLessonsShortListAsync = async (limit: number | null) : Promise<LessonsShortListResponse[]> => {
     const response = await apiClient.get<LessonsShortListResponse[]>(`/lessons/myLessonsShortList`, {params: {limit}});
@@ -8,5 +8,10 @@ export const getMyLessonsShortListAsync = async (limit: number | null) : Promise
 
 export const createLessonAsync = async (data: AddLessonRequest) => {
     const response = await apiClient.post('/lessons', data);
+    return response.data;
+};
+
+export const getLessonAsync = async (id: string) : Promise<LessonResponse> => {
+    const response = await apiClient.get(`/lessons/${id}`);
     return response.data;
 };
