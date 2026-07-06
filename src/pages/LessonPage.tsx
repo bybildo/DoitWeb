@@ -11,7 +11,7 @@ import { useLessonsLoader } from "@hooks/LessonsHooks";
 import { DateFormatter } from "@utils/DateFormatter";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 const STATUS_STYLE: Record<CardProgressStatusType, string> = {
     New: "bg-blue-500/10 text-blue-600",
@@ -27,6 +27,7 @@ const PROGRESS_COLOR: Record<CardProgressStatusType, string> = {
 
 export default function LessonPage() {
     const { id } = useParams();
+    const navigate = useNavigate();
 
     const { data: lesson, isLoading, isError } = useLessonsLoader(id!);
     const { t } = useTranslation();
@@ -38,6 +39,10 @@ export default function LessonPage() {
 
     const tagStyle = `text-lesson-small text-accent py-lessonSS-small px-lessonSS-medium gap-lessonG-regular
     rounded-lesson-small bg-accent/8 font-semibold select-none cursor-pointer`;
+
+    function onTeachingMethodClick(method: string) {
+        navigate(method);
+    }
 
     if (isLoading) return <div>Загрузка</div>;
     if (isError) return <div>Ошибка</div>;
@@ -90,7 +95,9 @@ export default function LessonPage() {
                     </div>
 
                     <div className="grid grid-cols-3 w-full gap-lessonCS-small">
-                        {lesson?.teachingMethods?.map((method, index) => <TeachingMethodElement key={index} title={t(`TeachingMethod.${method}.title`)} description={t(`TeachingMethod.${method}.description`)} />)}
+                        {lesson?.teachingMethods?.map((method, index) => <TeachingMethodElement key={index}
+                        title={t(`TeachingMethod.${method}.title`)} description={t(`TeachingMethod.${method}.description`)} 
+                        onClick={() => onTeachingMethodClick(method)}/>)}
                     </div>
 
                     <div className="flex flex-col">
@@ -142,12 +149,13 @@ type TMEProps = {
     className?: string
     title: string
     description: string
+    onClick?: () => void
 }
 
-function TeachingMethodElement({ className, title, description }: TMEProps) {
+function TeachingMethodElement({ className, title, description, onClick }: TMEProps) {
     return (
-        <div className={`bg-primary w-full shadow-default rounded-lesson-large
-        flex flex-col p-lessonCS-medium gap-lessonCS-small ${className}`}>
+        <div className={`bg-primary w-full shadow-default rounded-lesson-large cursor-pointer
+        flex flex-col p-lessonCS-medium gap-lessonCS-small ${className}`} onClick={onClick}>
             <div className="flex flex-row gap-lessonG-regular">
                 <div className="w-[4cqw] h-[4cqw] p-[1cqw] rounded-lesson-small bg-accent/10">
                     <PlanetIcon className="w-full h-full text-accent" />

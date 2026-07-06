@@ -12,6 +12,8 @@ import MyLessonsPage from "@pages/MyLessonsPage";
 import AddLessonPage from "@pages/AddLessonPage";
 import ErrorDisplayLayout from "@layout/ErrorDisplayLayout";
 import LessonPage from "@pages/LessonPage";
+import TeachingMethodsRouter from "./TeachingMethodsRouter";
+import { TeachingMethodsProvider } from "@contexts/TeachingMethodsContext";
 
 export default function AppRouter() {
     return (
@@ -28,7 +30,10 @@ export default function AppRouter() {
                     <Route element={<AddLessonCapLayout />}>
                         <Route path="AddLesson" element={<AddLessonPage />} />
                     </Route>
-                    <Route path="lessons/:id" element={<LessonPage />} />
+                    <Route path="lessons">
+                        <Route path=":id" element={<LessonPage />} />
+                        <Route path=":id/*" element={ <TeachingMethodsProvider><TeachingMethodsRouter /></TeachingMethodsProvider>} />
+                    </Route>
                 </Route>
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />

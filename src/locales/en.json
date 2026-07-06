@@ -87,27 +87,27 @@
         "NextRepeat": "Next repeat"
     },
     "TeachingMethod": {
-        "FLAS_CARDS": {
+        "FlashCards": {
             "title": "Flash Cards",
             "description": "Classic term → definition review with a memory rating after each card."
         },
-        "CHOOSING": {
+        "Choosing": {
             "title": "Study",
             "description": "Choose the correct definition among several options — a quick knowledge check."
         },
-        "WRITING": {
+        "Writing": {
             "title": "Writing",
             "description": "Enter the answer manually — trains spelling and precise memorization."
         },
-        "AUDITION": {
+        "Audition": {
             "title": "Listening",
             "description": "Listen to the pronunciation and type the heard word — for improving listening comprehension."
         },
-        "MIXED": {
+        "Mixed": {
             "title": "Mixed Mode",
             "description": "Alternating all task types in one session for maximum memory engagement."
         },
-        "FSRS": {
+        "Fsrs": {
             "title": "Quick Review",
             "description": "Only cards due for repetition today — 5 minutes a day."
         }

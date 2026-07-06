@@ -1,0 +1,21 @@
+import { TeachingMethodsType } from "@api/dtos";
+import { useTeachingMethodsBuild } from "@contexts/TeachingMethodsContext";
+import FlashCardsPage from "@pages/TeachingMetods/FlashCardsPage";
+import { Navigate, Route, Routes } from "react-router-dom";
+
+export default function TeachingMethodsRouter() {
+    const { } = useTeachingMethodsBuild();
+
+    const teachingRoutes = [
+        { type: TeachingMethodsType.FlashCards, component: <FlashCardsPage /> },
+        { type: TeachingMethodsType.Choosing, component: <div>Choosing Page</div> },
+        { type: TeachingMethodsType.Writing, component: <div>Writing Page</div> },
+    ];
+
+    return (
+        <Routes>
+            {teachingRoutes.map((route) => <Route key={route.type} path={route.type} element={route.component} />)}
+            <Route path="*" element={<Navigate to="../" replace relative="path" />} />
+        </Routes>
+    )
+}

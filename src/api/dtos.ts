@@ -11,12 +11,12 @@
  */
 
 export enum TeachingMethodsType {
-  FLAS_CARDS = "FLAS_CARDS",
-  CHOOSING = "CHOOSING",
-  WRITING = "WRITING",
-  AUDITION = "AUDITION",
-  MIXED = "MIXED",
-  FSRS = "FSRS",
+  FlashCards = "FlashCards",
+  Choosing = "Choosing",
+  Writing = "Writing",
+  Audition = "Audition",
+  Mixed = "Mixed",
+  Fsrs = "Fsrs",
 }
 
 export enum PrivacyType {
