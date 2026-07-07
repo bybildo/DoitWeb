@@ -1,7 +1,14 @@
+import { useCardsShortListLoader } from "@hooks/CardsQueryHooks";
 import { createContext, useContext} from "react";
+import { useParams } from "react-router-dom";
 
 export function TeachingMethodsProvider({ children }: any) {
-   
+    const {id} = useParams();
+
+    const {data} = useCardsShortListLoader(id!);
+
+    console.log(id);
+
     return (
         <TeachingMethodsContext.Provider value={{}}>
             {children}
