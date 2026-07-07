@@ -7,7 +7,7 @@ import PersonIcon from "@components/icons/person";
 import PlanetIcon from "@components/icons/planet";
 import SearchIcon from "@components/icons/search";
 import CircularProgressBar from "@components/ui/CircularProgressBar";
-import { useLessonsLoader } from "@hooks/LessonsHooks";
+import { useLessonsLoader } from "@hooks/LessonsQueryHooks";
 import { DateFormatter } from "@utils/DateFormatter";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";

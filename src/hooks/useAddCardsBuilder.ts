@@ -24,7 +24,7 @@ const recalculatePositions = (cards: CardInBuilder[]): CardInBuilder[] => {
     return changed ? result : cards;
 };
 
-export function useAddCardsBuiler() {
+export function useAddCardsBuilder() {
     const [cards, setCards] = useState<CardInBuilder[]>([{ id: guid(), term: '', definition: '', position: 'Begin' }]);
 
     const updateCard = useCallback((id: string, key: keyof CardInBuilder, value: string) => {

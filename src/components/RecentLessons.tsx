@@ -1,4 +1,4 @@
-import { useMyLessonShortListLoader } from "@hooks/LessonsHooks";
+import { useMyLessonShortListLoader } from "@hooks/LessonsQueryHooks";
 import RecentLesson from "./RecentLesson";
 
 export default function RecentLessons({ className = "" }) {

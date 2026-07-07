@@ -2,15 +2,15 @@ import type { CardInBuilder } from "@app-types/CardInBuilder";
 import type { LessonValidationErrors } from "@domain/validators/AddLessonValidation.type";
 import type { AddLessonRequest, CardRequest } from "api/dtos";
 import { validateLesson } from "@domain/validators/AddLessonValidator";
-import { useAddCardsBuiler } from "@hooks/useAddCardsBuiler";
+import { useAddCardsBuilder } from "@hooks/useAddCardsBuilder";
 import { createContext, useContext, useEffect, useState } from "react";
 import { useGlobalBuild } from "./GlobalContext";
-import { useCreateLesson } from "@hooks/LessonsHooks";
+import { useCreateLesson } from "@hooks/LessonsQueryHooks";
 
 export function AddLessonProvider({ children }: any) {
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
-    const {cards, updateCard, deleteCard, addCard, swapCards} = useAddCardsBuiler();
+    const {cards, updateCard, deleteCard, addCard, swapCards} = useAddCardsBuilder();
     const [errors, setErrors] = useState<LessonValidationErrors>();
     const {addError} = useGlobalBuild();
     const {mutateAsync : createLesson, isPending : createLessonIsPending} = useCreateLesson(addError, () => {});

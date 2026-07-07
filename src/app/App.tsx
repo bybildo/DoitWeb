@@ -1,5 +1,5 @@
 import { GoogleOAuthProvider } from '@react-oauth/google';
-import { useAuthCheck } from '@hooks/useAuthCheck';
+import { useAuthCheck } from '@hooks/AuthQueryHooks';
 import { BrowserRouter } from 'react-router-dom';
 import { GOOGLE_CLIENT_ID } from '@constants/url';
 import FullScreenLoadingAnimation from '@components/ui/FullScreenLoadingAnimation';
