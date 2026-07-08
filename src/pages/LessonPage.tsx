@@ -1,4 +1,4 @@
-import { CardProgressStatusType, type CardResponse } from "@api/dtos";
+import { CardProgressStatusType, type CardWithProgressResponse } from "@api/dtos";
 import type { TextWithRoute } from "@app-types/TextWithRoute";
 import CalendarIcon from "@components/icons/calendar";
 import CardsSetIcon from "@components/icons/cardsSet";
@@ -105,7 +105,7 @@ export default function LessonPage() {
                         <p className="textlesson-default font-normal text-hint">{t("Lesson.ListOfCardsDescription")}</p>
                     </div>
 
-                    <CardsTable cards={lesson?.cards!} />
+                    <CardsTable cardsWithProgress={lesson?.cards!} />
                 </div>
             </div>
         </div >
@@ -170,26 +170,26 @@ function TeachingMethodElement({ className, title, description, onClick }: TMEPr
 }
 
 type CTProps = {
-    cards: CardResponse[];
+    cardsWithProgress: CardWithProgressResponse[];
 }
 
-function CardsTable({ cards }: CTProps) {
+function CardsTable({ cardsWithProgress }: CTProps) {
     const [query, setQuery] = useState("");
     const [activeTab, setActiveTab] = useState<"all" | CardProgressStatusType>("all");
     const { t } = useTranslation();
 
     const counts = useMemo(() => ({
-        all: cards.length,
-        new: cards.filter(c => c.progress?.status == CardProgressStatusType.New).length,
-        learning: cards.filter(c => c.progress?.status == CardProgressStatusType.Learning).length,
-        learned: cards.filter(c => c.progress?.status == CardProgressStatusType.Learned).length,
-    }), [cards]);
+        all: cardsWithProgress.length,
+        new: cardsWithProgress.filter(c => c.progress?.status == CardProgressStatusType.New).length,
+        learning: cardsWithProgress.filter(c => c.progress?.status == CardProgressStatusType.Learning).length,
+        learned: cardsWithProgress.filter(c => c.progress?.status == CardProgressStatusType.Learned).length,
+    }), [cardsWithProgress]);
 
-    const filtered = useMemo(() => cards
+    const filtered = useMemo(() => cardsWithProgress
         .filter(c => activeTab === "all" || c.progress?.status === activeTab)
-        .filter(c => c.term?.toLowerCase().includes(query.toLowerCase())
-            || c.definition?.toLowerCase().includes(query.toLowerCase())),
-        [cards, activeTab, query]);
+        .filter(c => c.card?.term?.toLowerCase().includes(query.toLowerCase())
+            || c.card?.definition?.toLowerCase().includes(query.toLowerCase())),
+        [cardsWithProgress, activeTab, query]);
 
     const tabs: { key: "all" | CardProgressStatusType; isEnabled: boolean; label: string }[] = [
         { key: "all", isEnabled: true, label: `${t("Lesson.All")} · ${counts.all}` },
@@ -239,35 +239,35 @@ function CardsTable({ cards }: CTProps) {
                     <p>{t("Lesson.NextRepeat")}</p>
                 </div>
 
-                {filtered.map((card, index) => (
+                {filtered.map((cardWithProgress, index) => (
                     <div key={index} className="grid grid-cols-[3cqw_1fr_1.6fr_12cqw_14cqw_14cqw] items-center px-lessonCS-medium
                      py-lessonCS-small border-b border-text/5 last:border-b-0">
                         <p className="text-lesson-small text-hint">{index + 1}</p>
 
-                        <p className="text-lesson-default">{card.term}</p>
+                        <p className="text-lesson-default">{cardWithProgress.card?.term}</p>
 
-                        <p className="text-lesson-default text-hint">{card.definition}</p>
+                        <p className="text-lesson-default text-hint">{cardWithProgress.card?.definition}</p>
 
                         <div>
                             <span className={`text-lesson-small font-semibold py-lessonSS-small px-lessonSS-medium rounded-lesson-small
-                                 ${STATUS_STYLE[card.progress?.status!]}`}>
-                                {card.progress?.status!}
+                                 ${STATUS_STYLE[cardWithProgress.progress?.status!]}`}>
+                                {cardWithProgress.progress?.status!}
                             </span>
                         </div>
 
                         <div className="flex flex-row items-center gap-lessonG-regular">
                             <div className="w-[8cqw] h-[0.7cqw] rounded-full bg-text/10 overflow-hidden">
-                                {card.progress?.percentage !== null && (
-                                    <div className={`h-full rounded-full ${PROGRESS_COLOR[card.progress?.status!]}`}
-                                        style={{ width: `${card.progress?.percentage}%` }} />
+                                {cardWithProgress.progress?.percentage !== null && (
+                                    <div className={`h-full rounded-full ${PROGRESS_COLOR[cardWithProgress.progress?.status!]}`}
+                                        style={{ width: `${cardWithProgress.progress?.percentage}%` }} />
                                 )}
                             </div>
-                            <p className="text-lesson-small font-semibold">{card.progress?.percentage !== null ? `${card.progress?.percentage}%` : "—"}</p>
+                            <p className="text-lesson-small font-semibold">{cardWithProgress.progress?.percentage !== null ? `${cardWithProgress.progress?.percentage}%` : "—"}</p>
                         </div>
 
-                        <p className={`text-lesson-small ${card.progress?.nextRepetitionAt ? "text-red-500 font-semibold" : "text-hint"}`}>
-                            {card.progress?.nextRepetitionAt ?
-                                DateFormatter.toNearest(card.progress?.nextRepetitionAt) : "—"}
+                        <p className={`text-lesson-small ${cardWithProgress.progress?.nextRepetitionAt ? "text-red-500 font-semibold" : "text-hint"}`}>
+                            {cardWithProgress.progress?.nextRepetitionAt ?
+                                DateFormatter.toNearest(cardWithProgress.progress?.nextRepetitionAt) : "—"}
                         </p>
                     </div>
                 ))}

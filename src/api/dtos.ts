@@ -73,10 +73,16 @@ export interface CardRequest {
 }
 
 export interface CardResponse {
-  /** @format int32 */
-  index?: number;
+  /** @format int64 */
+  id?: number;
   term?: string | null;
   definition?: string | null;
+}
+
+export interface CardWithProgressResponse {
+  /** @format int32 */
+  index?: number;
+  card?: CardResponse;
   progress?: CardProgressResponse;
 }
 
@@ -95,7 +101,7 @@ export interface LessonResponse {
   createdAt: string;
   /** @format date-time */
   lastRepetitionAt: string | null;
-  cards: CardResponse[] | null;
+  cards: CardWithProgressResponse[] | null;
   /** @format int32 */
   progress: number;
   tags: string[] | null;
@@ -120,3 +126,11 @@ export interface ShortUserInfoResponse {
   name?: string | null;
   pictureUrl?: string | null;
 }
+
+export interface UpdateCardStatisticsRequest {
+    cardId: number;
+    methodType: TeachingMethodsType;
+    isCorrect: boolean;
+    timeSpent?: number;
+    mistakesCount?: number;
+};

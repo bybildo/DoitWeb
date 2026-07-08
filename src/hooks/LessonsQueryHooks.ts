@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createLessonAsync, getLessonAsync, getMyLessonsShortListAsync} from "@api/lessonsApi";
+import { createLessonAsync, getCardsListAsync, getLessonAsync, getMyLessonsShortListAsync} from "@api/lessonsApi";
 
 export function useMyLessonShortListLoader(limit: number | null = null) {
     return useQuery({
@@ -37,6 +37,20 @@ export function useLessonsLoader(id: string) {
         queryFn: () => getLessonAsync(id),
 
         enabled: !!id,
+        retry: false,                       
+        staleTime: Infinity,                       
+        gcTime: 1000 * 60 * 30,             
+        refetchOnWindowFocus: false,       
+        refetchOnReconnect: false,        
+    });
+}
+
+export function useCardsListLoader(lessonId: string) {
+    return useQuery({
+        queryKey: ['cards', lessonId],
+        queryFn: () => getCardsListAsync(lessonId),
+
+        enabled: !!lessonId,
         retry: false,                       
         staleTime: Infinity,                       
         gcTime: 1000 * 60 * 30,             

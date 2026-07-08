@@ -3,7 +3,6 @@ import 'dayjs/locale/uk';
 import 'dayjs/locale/en';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import calendar from 'dayjs/plugin/calendar';
-import type { TFunction } from 'i18next';
 
 dayjs.extend(relativeTime);
 dayjs.extend(calendar);
