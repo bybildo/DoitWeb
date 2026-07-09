@@ -74,7 +74,7 @@ export interface CardRequest {
 
 export interface CardResponse {
   /** @format int64 */
-  id?: number;
+  id: number;
   term?: string | null;
   definition?: string | null;
 }
