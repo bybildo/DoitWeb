@@ -27,7 +27,8 @@ export enum PrivacyType {
 export enum CardProgressStatusType {
   New = "New",
   Learning = "Learning",
-  Learned = "Learned",
+  Review = "Review",
+  Relearning = "Relearning",
 }
 
 export interface AddLessonRequest {
@@ -52,11 +53,11 @@ export interface AddTopicRequest {
 }
 
 export interface CardProgressResponse {
-  status?: CardProgressStatusType;
+  status: CardProgressStatusType;
   /** @format int32 */
-  percentage?: number;
+  percentage: number;
   /** @format date-time */
-  nextRepetitionAt?: string | null;
+  nextRepetitionAt: string;
 }
 
 export interface CardRequest {
@@ -75,15 +76,17 @@ export interface CardRequest {
 export interface CardResponse {
   /** @format int64 */
   id: number;
-  term?: string | null;
-  definition?: string | null;
+  /** @minLength 1 */
+  term: string;
+  /** @minLength 1 */
+  definition: string;
 }
 
 export interface CardWithProgressResponse {
   /** @format int32 */
-  index?: number;
-  card?: CardResponse;
-  progress?: CardProgressResponse;
+  index: number;
+  card: CardResponse;
+  progress: CardProgressResponse;
 }
 
 export interface LessonResponse {
@@ -91,30 +94,37 @@ export interface LessonResponse {
   id: string;
   /** @format uuid */
   authorId: string;
-  title: string | null;
-  description: string | null;
-  authorName: string | null;
-  authorAvatar: string | null;
+  /** @minLength 1 */
+  title: string;
+  /** @minLength 1 */
+  description: string;
+  /** @minLength 1 */
+  authorName: string;
+  /** @minLength 1 */
+  authorAvatar: string;
   privacy: PrivacyType;
-  teachingMethods: TeachingMethodsType[] | null;
+  teachingMethods: TeachingMethodsType[];
   /** @format date-time */
   createdAt: string;
   /** @format date-time */
   lastRepetitionAt: string | null;
-  cards: CardWithProgressResponse[] | null;
+  cards: CardWithProgressResponse[];
   /** @format int32 */
   progress: number;
-  tags: string[] | null;
+  tags: string[];
 }
 
 export interface LessonsShortListResponse {
   /** @format uuid */
-  id?: string;
-  title?: string | null;
-  description?: string | null;
-  topic?: string | null;
+  id: string;
+  /** @minLength 1 */
+  title: string;
+  /** @minLength 1 */
+  description: string;
+  /** @minLength 1 */
+  topic: string;
   /** @format int32 */
-  cardsCount?: number;
+  cardsCount: number;
 }
 
 export interface LoginUserRequest {
@@ -128,9 +138,13 @@ export interface ShortUserInfoResponse {
 }
 
 export interface UpdateCardStatisticsRequest {
-    cardId: number;
-    methodType: TeachingMethodsType;
-    isCorrect: boolean;
-    timeSpent?: number;
-    mistakesCount?: number;
-};
+  /** @format int64 */
+  cardId: number;
+  isCorrect: boolean;
+  /** @format double */
+  durationMs: number;
+  teachingMethod: TeachingMethodsType;
+  /** @format int32 */
+  mistakesCount?: number | null;
+  userAnswer?: string | null;
+}

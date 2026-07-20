@@ -1,4 +1,4 @@
-import type { CardResponse, TeachingMethodsType, UpdateCardStatisticsRequest } from "@api/dtos";
+import type {CardResponse, TeachingMethodsType, UpdateCardStatisticsRequest } from "@api/dtos";
 import { useTeachingMethodsBuild } from "@contexts/TeachingMethodsContext";
 
 export function useLearningManager(methodType: TeachingMethodsType) {
@@ -14,20 +14,21 @@ export function useLearningManager(methodType: TeachingMethodsType) {
         setCurrentCardIndex(currentIndex - 1);
     }
 
-    function sumbitResult(card : CardResponse, isCorrect : boolean, timeSpent : number, mistakesCount : number) {
-        const newStatistics : UpdateCardStatisticsRequest = {
-            cardId: card.id!,
-            methodType: methodType,
+    function sumbitResult(card: CardResponse, isCorrect: boolean, durationMs: number, mistakesCount: number = 0, userAnswer: string | null = null) {
+        const newStatistics: UpdateCardStatisticsRequest = {
+            teachingMethod: methodType,
+            cardId: card.id,
             isCorrect: isCorrect,
-            timeSpent: timeSpent,
-            mistakesCount: mistakesCount
-        };
+            durationMs: durationMs,
+            mistakesCount:   mistakesCount,
+            userAnswer: userAnswer
+        }
 
         save(newStatistics);
     }
 
-    function sumbitAndNext(card : CardResponse, isCorrect : boolean, timeSpent : number, mistakesCount : number) {
-        sumbitResult(card, isCorrect, timeSpent, mistakesCount);
+    function sumbitAndNext(card: CardResponse, isCorrect: boolean, durationMs: number, mistakesCount: number = 0, userAnswer: string | null = null) {
+        sumbitResult(card, isCorrect, durationMs, mistakesCount, userAnswer);
         nextCard();
     }
 

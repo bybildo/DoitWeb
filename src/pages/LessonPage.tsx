@@ -16,13 +16,15 @@ import { useNavigate, useParams } from "react-router-dom";
 const STATUS_STYLE: Record<CardProgressStatusType, string> = {
     New: "bg-blue-500/10 text-blue-600",
     Learning: "bg-amber-500/10 text-amber-600",
-    Learned: "bg-emerald-500/10 text-emerald-600",
+    Review: "bg-emerald-500/10 text-emerald-600",
+    Relearning: "bg-amber-500/10 text-amber-600",
 };
 
 const PROGRESS_COLOR: Record<CardProgressStatusType, string> = {
     New: "bg-hint/20",
     Learning: "bg-amber-500",
-    Learned: "bg-emerald-500",
+    Review: "bg-emerald-500",
+    Relearning: "bg-amber-500",
 };
 
 export default function LessonPage() {
@@ -65,7 +67,7 @@ export default function LessonPage() {
                                 <div className="flex flex-row gap-lessonG-regular">
                                     {lesson?.tags?.map((tag, index) =>
                                         (<p className={tagStyle} key={index}>{tag}</p>))}
-                                    <p className={tagStyle + " cursor-default! text-hint bg-hint/20"}>{lesson?.privacy}</p>
+                                    <p className={tagStyle + " cursor-default text-hint bg-hint/20"}>{lesson?.privacy}</p>
                                 </div>
 
                                 <div className="flex flex-col gap-lessonG-regular">
@@ -82,7 +84,7 @@ export default function LessonPage() {
                             </div>
                             <div className="flex flex-col gap-lessonG-medium w-[20%] items-center">
                                 <div className="flex flex-row w-full justify-end">
-                                    <CircularProgressBar className="w-[10cqw] p-[0.6cqw]" progress={lesson?.progress!}
+                                    <CircularProgressBar className="w-[10cqw] p-[0.6cqw]" progress={lesson?.progress}
                                         bgColor="#e5e7eb" fgColor="var(--color-accent)" />
                                 </div>
                             </div>
@@ -105,7 +107,7 @@ export default function LessonPage() {
                         <p className="textlesson-default font-normal text-hint">{t("Lesson.ListOfCardsDescription")}</p>
                     </div>
 
-                    <CardsTable cardsWithProgress={lesson?.cards!} />
+                    <CardsTable cardsWithProgress={lesson?.cards} />
                 </div>
             </div>
         </div >
@@ -182,7 +184,7 @@ function CardsTable({ cardsWithProgress }: CTProps) {
         all: cardsWithProgress.length,
         new: cardsWithProgress.filter(c => c.progress?.status == CardProgressStatusType.New).length,
         learning: cardsWithProgress.filter(c => c.progress?.status == CardProgressStatusType.Learning).length,
-        learned: cardsWithProgress.filter(c => c.progress?.status == CardProgressStatusType.Learned).length,
+        learned: cardsWithProgress.filter(c => c.progress?.status == CardProgressStatusType.Review).length,
     }), [cardsWithProgress]);
 
     const filtered = useMemo(() => cardsWithProgress
@@ -194,7 +196,7 @@ function CardsTable({ cardsWithProgress }: CTProps) {
     const tabs: { key: "all" | CardProgressStatusType; isEnabled: boolean; label: string }[] = [
         { key: "all", isEnabled: true, label: `${t("Lesson.All")} · ${counts.all}` },
         { key: CardProgressStatusType.Learning, isEnabled: counts.learning > 0, label: `${t("Lesson.Learning")} · ${counts.learning}` },
-        { key: CardProgressStatusType.Learned, isEnabled: counts.learned > 0, label: `${t("Lesson.Learned")} · ${counts.learned}` },
+        { key: CardProgressStatusType.Review, isEnabled: counts.learned > 0, label: `${t("Lesson.Learned")} · ${counts.learned}` },
         { key: CardProgressStatusType.New, isEnabled: counts.new > 0, label: `${t("Lesson.New")} · ${counts.new}` },
     ];
 
@@ -250,15 +252,15 @@ function CardsTable({ cardsWithProgress }: CTProps) {
 
                         <div>
                             <span className={`text-lesson-small font-semibold py-lessonSS-small px-lessonSS-medium rounded-lesson-small
-                                 ${STATUS_STYLE[cardWithProgress.progress?.status!]}`}>
-                                {cardWithProgress.progress?.status!}
+                                 ${STATUS_STYLE[cardWithProgress.progress?.status]}`}>
+                                {cardWithProgress.progress?.status}
                             </span>
                         </div>
 
                         <div className="flex flex-row items-center gap-lessonG-regular">
                             <div className="w-[8cqw] h-[0.7cqw] rounded-full bg-text/10 overflow-hidden">
                                 {cardWithProgress.progress?.percentage !== null && (
-                                    <div className={`h-full rounded-full ${PROGRESS_COLOR[cardWithProgress.progress?.status!]}`}
+                                    <div className={`h-full rounded-full ${PROGRESS_COLOR[cardWithProgress.progress?.status]}`}
                                         style={{ width: `${cardWithProgress.progress?.percentage}%` }} />
                                 )}
                             </div>
