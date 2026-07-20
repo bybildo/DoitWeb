@@ -1,5 +1,6 @@
 import { TeachingMethodsType } from "@api/dtos";
 import { useTeachingMethodsBuild } from "@contexts/TeachingMethodsContext";
+import ChooseWord from "@pages/TeachingMetods/ChooseWord";
 import FlashCardsPage from "@pages/TeachingMetods/FlashCardsPage";
 import { Navigate, Route, Routes } from "react-router-dom";
 
@@ -8,7 +9,7 @@ export default function TeachingMethodsRouter() {
 
     const teachingRoutes = [
         { type: TeachingMethodsType.FlashCards, component: <FlashCardsPage /> },
-        { type: TeachingMethodsType.Choosing, component: <div>Choosing Page</div> },
+        { type: TeachingMethodsType.Choosing, component: <ChooseWord />},
         { type: TeachingMethodsType.Writing, component: <div>Writing Page</div> },
     ];
 

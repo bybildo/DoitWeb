@@ -78,6 +78,8 @@
     --radius-lesson-large: 15px;
 
     --animate-shake: shake 0.4s ease-in-out;
+    --animate-choose-word-wrong: chooseWordWrong 0.2s ease-in-out;
+    --animate-choose-word-correct: chooseWordCorrect 0.9s ease-in-out;
 
     @keyframes shake {
 
@@ -94,6 +96,63 @@
         40%,
         80% {
             transform: translateX(0.3vw);
+        }
+    }
+
+    @keyframes chooseWordWrong {
+        0% {
+            transform: translate(0, 0);
+            opacity: 1;
+        }
+
+        20% {
+            transform: translate(-5px, -3px);
+            opacity: 0.7;
+        }
+
+        40% {
+            transform: translate(5px, -3px);
+            opacity: 0.6;
+        }
+
+        60% {
+            transform: translate(-5px, -3px);
+            opacity: 0.5;
+        }
+
+        80% {
+            transform: translate(5px, -3px);
+            opacity: 0.4;
+        }
+
+        100% {
+            transform: translate(0, 0);
+            opacity: 0.3;
+        }
+    }
+
+    @keyframes chooseWordCorrect {
+        0% {
+            transform: translateY(0);
+            border-color: transparent;
+        }
+
+        20% {
+            transform: translateY(-5px);
+            background-color: #32cd325d;
+            border-color: #32cd3294;
+        }
+
+        50% {
+            transform: translateY(0);
+            background-color: #32cd325d;
+            border-color: #32cd3294;
+        }
+
+        100% {
+            transform: translateY(0);
+            background-color: #32cd325d;
+            border-color: #32cd3294;
         }
     }
 }

@@ -1,15 +1,23 @@
-import type {CardResponse, TeachingMethodsType, UpdateCardStatisticsRequest } from "@api/dtos";
+import type { OptionalCard } from "@app-types/types";
+import type { CardResponse, TeachingMethodsType, UpdateCardStatisticsRequest } from "@api/dtos";
 import { useTeachingMethodsBuild } from "@contexts/TeachingMethodsContext";
+import { useEffect, useState } from 'react';
 
-export function useLearningManager(methodType: TeachingMethodsType) {
-    const {cards, currentIndex, setCurrentCardIndex, save} = useTeachingMethodsBuild();
+export function useLearningManager(methodType: TeachingMethodsType, optionsLength: number = -1) {
+    const { cards, currentIndex, setCurrentCardIndex, save, getOptionCardsSet } = useTeachingMethodsBuild();
 
     const card = cards?.[currentIndex];
+    const [optionCards, setOptionCards] = useState<OptionalCard[]>([]);
+
+    useEffect(() => {
+        if (optionsLength > 0)
+            setOptionCards(getOptionCardsSet(optionsLength));
+    }, [currentIndex, cards]);
 
     function nextCard() {
         setCurrentCardIndex(currentIndex + 1);
     }
-    
+
     function prevCard() {
         setCurrentCardIndex(currentIndex - 1);
     }
@@ -20,7 +28,7 @@ export function useLearningManager(methodType: TeachingMethodsType) {
             cardId: card.id,
             isCorrect: isCorrect,
             durationMs: durationMs,
-            mistakesCount:   mistakesCount,
+            mistakesCount: mistakesCount,
             userAnswer: userAnswer
         }
 
@@ -32,5 +40,5 @@ export function useLearningManager(methodType: TeachingMethodsType) {
         nextCard();
     }
 
-    return {card, cards, nextCard, prevCard, sumbitResult, sumbitAndNext};
+    return { card, cards, optionCards, nextCard, prevCard, sumbitResult, sumbitAndNext };
 }

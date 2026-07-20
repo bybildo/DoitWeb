@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 import { MAX_CARD_LENGTH } from '@constants/length';
-import type { CardInBuilder } from '@app-types/CardInBuilder';
+import type { CardInBuilder } from '@app-types/types';
 import { v4 as guid } from 'uuid';
 
 function getCardPosition(index: number, length: number): CardInBuilder['position'] {

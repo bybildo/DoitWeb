@@ -1,4 +1,4 @@
-import type { CardInBuilder } from "@app-types/CardInBuilder";
+import type { CardInBuilder } from "@app-types/types";
 import { memo, useCallback, useLayoutEffect } from "react";
 import TextAreaDefault from "./ui/TextAreaDefault";
 import MoveIcon from "./icons/move";

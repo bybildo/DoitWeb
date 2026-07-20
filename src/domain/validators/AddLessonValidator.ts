@@ -1,4 +1,4 @@
-import type { CardInBuilder } from "@app-types/CardInBuilder";
+import type { CardInBuilder } from "@app-types/types";
 import type { CardFieldError, LessonValidationErrors, LessonValidationResult } from "./AddLessonValidation.type";
 import { MAX_CARD_LENGTH, MAX_DESCRIPTION_LENGTH, MAX_LETTER_IN_CARD_LENGTH, MAX_TITLE_LENGTH } from "@constants/length";
 

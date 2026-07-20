@@ -1,4 +1,5 @@
 import type { CardResponse, UpdateCardStatisticsRequest } from "@api/dtos";
+import type { OptionalCard } from "@app-types/types";
 import { useCardStatisticsUpdate } from "@hooks/CardsQueryHooks";
 import { useCardsListLoader } from "@hooks/LessonsQueryHooks";
 import { shuffle } from "@utils/shuffle";
@@ -22,12 +23,30 @@ export function TeachingMethodsProvider({ children }: any) {
         }
     }, [cards]);
 
+    function getOptionCardsSet(length: number): OptionalCard[] {
+        if (shuffledCards.length === 0) return [];
+
+        const correctCard = shuffledCards[currentIndex];
+
+        const incorrectCards = shuffledCards
+            .filter(card => card.id !== correctCard.id)
+            .map(card => ({
+                card,
+                isCorrect: false,
+            }));
+
+        return shuffle([
+            { card: correctCard, isCorrect: true },
+            ...shuffle(incorrectCards).slice(0, length - 1),
+        ]);
+    }
+
     function save(newStatistics: UpdateCardStatisticsRequest) {
         updateCard(newStatistics);
     }
 
     return (
-        <TeachingMethodsContext.Provider value={{ cards: shuffledCards, currentIndex, setCurrentCardIndex, save }}>
+        <TeachingMethodsContext.Provider value={{ cards: shuffledCards, currentIndex, setCurrentCardIndex, save, getOptionCardsSet }}>
             {children}
         </TeachingMethodsContext.Provider>
     );
@@ -40,6 +59,7 @@ type TeachingMethodsContextType = {
     currentIndex: number
     setCurrentCardIndex: (index: number) => void
     save: (newStatistics: UpdateCardStatisticsRequest) => void
+    getOptionCardsSet: (length: number) => { card: CardResponse, isCorrect: boolean }[]
 };
 
 export const useTeachingMethodsBuild = () => {

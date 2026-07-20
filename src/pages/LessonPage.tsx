@@ -1,5 +1,5 @@
 import { CardProgressStatusType, type CardWithProgressResponse } from "@api/dtos";
-import type { TextWithRoute } from "@app-types/TextWithRoute";
+import type { TextWithRoute } from "@app-types/types";
 import CalendarIcon from "@components/icons/calendar";
 import CardsSetIcon from "@components/icons/cardsSet";
 import ClockIcon from "@components/icons/clock";

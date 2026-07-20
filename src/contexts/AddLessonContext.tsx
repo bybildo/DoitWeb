@@ -1,4 +1,4 @@
-import type { CardInBuilder } from "@app-types/CardInBuilder";
+import type { CardInBuilder } from "@app-types/types";
 import type { LessonValidationErrors } from "@domain/validators/AddLessonValidation.type";
 import type { AddLessonRequest, CardRequest } from "api/dtos";
 import { validateLesson } from "@domain/validators/AddLessonValidator";

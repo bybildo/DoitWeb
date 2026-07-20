@@ -1,4 +1,4 @@
-import type { CardInBuilder } from "@app-types/CardInBuilder";
+import type { CardInBuilder } from "@app-types/types";
 import AddCard from "./AddCard"
 import { useCallback, useMemo, useRef } from "react";
 import { useAddLessonBuild } from "@contexts/AddLessonContext";
