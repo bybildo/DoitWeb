@@ -8,6 +8,7 @@ import PlanetIcon from "@components/icons/planet";
 import SearchIcon from "@components/icons/search";
 import CircularProgressBar from "@components/ui/CircularProgressBar";
 import { useLessonsLoader } from "@hooks/LessonsQueryHooks";
+import { formateProgress, formateStatus } from "@utils/CardLearningFormatter";
 import { DateFormatter } from "@utils/DateFormatter";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -98,8 +99,8 @@ export default function LessonPage() {
 
                     <div className="grid grid-cols-3 w-full gap-lessonCS-small">
                         {lesson?.teachingMethods?.map((method, index) => <TeachingMethodElement key={index}
-                        title={t(`TeachingMethod.${method}.title`)} description={t(`TeachingMethod.${method}.description`)} 
-                        onClick={() => onTeachingMethodClick(method)}/>)}
+                            title={t(`TeachingMethod.${method}.title`)} description={t(`TeachingMethod.${method}.description`)}
+                            onClick={() => onTeachingMethodClick(method)} />)}
                     </div>
 
                     <div className="flex flex-col">
@@ -182,13 +183,13 @@ function CardsTable({ cardsWithProgress }: CTProps) {
 
     const counts = useMemo(() => ({
         all: cardsWithProgress.length,
-        new: cardsWithProgress.filter(c => c.progress?.status == CardProgressStatusType.New).length,
-        learning: cardsWithProgress.filter(c => c.progress?.status == CardProgressStatusType.Learning).length,
-        learned: cardsWithProgress.filter(c => c.progress?.status == CardProgressStatusType.Review).length,
+        new: cardsWithProgress.filter(c => c.progress.status == CardProgressStatusType.New).length,
+        learning: cardsWithProgress.filter(c => c.progress.status == CardProgressStatusType.Learning).length,
+        learned: cardsWithProgress.filter(c => c.progress.status == CardProgressStatusType.Review).length,
     }), [cardsWithProgress]);
 
     const filtered = useMemo(() => cardsWithProgress
-        .filter(c => activeTab === "all" || c.progress?.status === activeTab)
+        .filter(c => activeTab === "all" || c.progress.status === activeTab)
         .filter(c => c.card?.term?.toLowerCase().includes(query.toLowerCase())
             || c.card?.definition?.toLowerCase().includes(query.toLowerCase())),
         [cardsWithProgress, activeTab, query]);
@@ -241,38 +242,43 @@ function CardsTable({ cardsWithProgress }: CTProps) {
                     <p>{t("Lesson.NextRepeat")}</p>
                 </div>
 
-                {filtered.map((cardWithProgress, index) => (
-                    <div key={index} className="grid grid-cols-[3cqw_1fr_1.6fr_12cqw_14cqw_14cqw] items-center px-lessonCS-medium
+                {filtered.map((cardWithProgress, index) => {
+                    const progress = formateProgress(cardWithProgress.progress.stability);
+                    const status = formateStatus(cardWithProgress.progress.status, progress);
+
+                    return (
+                        <div key={index} className="grid grid-cols-[3cqw_1fr_1.6fr_12cqw_14cqw_14cqw] items-center px-lessonCS-medium
                      py-lessonCS-small border-b border-text/5 last:border-b-0">
-                        <p className="text-lesson-small text-hint">{index + 1}</p>
+                            <p className="text-lesson-small text-hint">{index + 1}</p>
 
-                        <p className="text-lesson-default">{cardWithProgress.card?.term}</p>
+                            <p className="text-lesson-default">{cardWithProgress.card?.term}</p>
 
-                        <p className="text-lesson-default text-hint">{cardWithProgress.card?.definition}</p>
+                            <p className="text-lesson-default text-hint">{cardWithProgress.card?.definition}</p>
 
-                        <div>
-                            <span className={`text-lesson-small font-semibold py-lessonSS-small px-lessonSS-medium rounded-lesson-small
-                                 ${STATUS_STYLE[cardWithProgress.progress?.status]}`}>
-                                {cardWithProgress.progress?.status}
-                            </span>
-                        </div>
-
-                        <div className="flex flex-row items-center gap-lessonG-regular">
-                            <div className="w-[8cqw] h-[0.7cqw] rounded-full bg-text/10 overflow-hidden">
-                                {cardWithProgress.progress?.percentage !== null && (
-                                    <div className={`h-full rounded-full ${PROGRESS_COLOR[cardWithProgress.progress?.status]}`}
-                                        style={{ width: `${cardWithProgress.progress?.percentage}%` }} />
-                                )}
+                            <div>
+                                <span className={`text-lesson-small font-semibold py-lessonSS-small px-lessonSS-medium rounded-lesson-small
+                                 ${STATUS_STYLE[status]}`}>
+                                    {status}
+                                </span>
                             </div>
-                            <p className="text-lesson-small font-semibold">{cardWithProgress.progress?.percentage !== null ? `${cardWithProgress.progress?.percentage}%` : "—"}</p>
-                        </div>
 
-                        <p className={`text-lesson-small ${cardWithProgress.progress?.nextRepetitionAt ? "text-red-500 font-semibold" : "text-hint"}`}>
-                            {cardWithProgress.progress?.nextRepetitionAt ?
-                                DateFormatter.toNearest(cardWithProgress.progress?.nextRepetitionAt) : "—"}
-                        </p>
-                    </div>
-                ))}
+                            <div className="flex flex-row items-center gap-lessonG-regular">
+                                <div className="w-[8cqw] h-[0.7cqw] rounded-full bg-text/10 overflow-hidden">
+                                    {cardWithProgress.progress.stability !== null && (
+                                        <div className={`h-full rounded-full ${PROGRESS_COLOR[status]}`}
+                                            style={{ width: `${progress}%` }} />
+                                    )}
+                                </div>
+                                <p className="text-lesson-small font-semibold">{progress}%</p>
+                            </div>
+
+                            <p className={`text-lesson-small ${cardWithProgress.progress.nextRepetitionAt ? "text-red-500 font-semibold" : "text-hint"}`}>
+                                {cardWithProgress.progress.nextRepetitionAt ?
+                                    DateFormatter.toNearest(cardWithProgress.progress.nextRepetitionAt) : "—"}
+                            </p>
+                        </div>
+                    )
+                })}
 
                 {filtered.length === 0 && (
                     <p className="text-lesson-default text-hint text-center py-lessonCS-medium">{t("UI.NoResults")}</p>

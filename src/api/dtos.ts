@@ -24,6 +24,13 @@ export enum PrivacyType {
   Private = "Private",
 }
 
+export enum LearningMemorizationType
+{
+    Quick = "Quick",
+    Standard = "Standard",
+    Deep = "Deep"
+}
+
 export enum CardProgressStatusType {
   New = "New",
   Learning = "Learning",
@@ -54,8 +61,8 @@ export interface AddTopicRequest {
 
 export interface CardProgressResponse {
   status: CardProgressStatusType;
-  /** @format int32 */
-  percentage: number;
+  /** @format double */
+  stability: number;
   /** @format date-time */
   nextRepetitionAt: string;
 }

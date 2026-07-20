@@ -2,7 +2,7 @@ import type { CardResponse, UpdateCardStatisticsRequest } from "@api/dtos";
 import type { OptionalCard } from "@app-types/types";
 import { useCardStatisticsUpdate } from "@hooks/CardsQueryHooks";
 import { useCardsListLoader } from "@hooks/LessonsQueryHooks";
-import { shuffle } from "@utils/shuffle";
+import { shuffle } from "@utils/Shuffle";
 import { createContext, useContext, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 
