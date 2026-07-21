@@ -14,6 +14,13 @@ export function useLearningManager(methodType: TeachingMethodsType, optionsLengt
             setOptionCards(getOptionCardsSet(optionsLength));
     }, [currentIndex, cards]);
 
+    useEffect(() => {
+        if (optionsLength <= 0) return;
+        if (!cards?.[currentIndex]) return;
+
+        setOptionCards(getOptionCardsSet(optionsLength));
+    }, [currentIndex, cards, optionsLength]);
+
     function nextCard() {
         setCurrentCardIndex(currentIndex + 1);
     }
@@ -22,7 +29,7 @@ export function useLearningManager(methodType: TeachingMethodsType, optionsLengt
         setCurrentCardIndex(currentIndex - 1);
     }
 
-    function sumbitResult(card: CardResponse, isCorrect: boolean, durationMs: number, mistakesCount: number = 0, userAnswer: string | null = null) {
+    async function sumbitResult(card: CardResponse, isCorrect: boolean, durationMs: number, mistakesCount: number = 0, userAnswer: string | null = null) : Promise<boolean> {
         const newStatistics: UpdateCardStatisticsRequest = {
             teachingMethod: methodType,
             cardId: card.id,
@@ -32,12 +39,14 @@ export function useLearningManager(methodType: TeachingMethodsType, optionsLengt
             userAnswer: userAnswer
         }
 
-        save(newStatistics);
+        return await save(newStatistics);
     }
 
-    function sumbitAndNext(card: CardResponse, isCorrect: boolean, durationMs: number, mistakesCount: number = 0, userAnswer: string | null = null) {
-        sumbitResult(card, isCorrect, durationMs, mistakesCount, userAnswer);
+    async function sumbitAndNext(card: CardResponse, isCorrect: boolean, durationMs: number, mistakesCount: number = 0, userAnswer: string | null = null) : Promise<boolean> {
+        const result = await sumbitResult(card, isCorrect, durationMs, mistakesCount, userAnswer);
         nextCard();
+
+        return result;
     }
 
     return { card, cards, optionCards, nextCard, prevCard, sumbitResult, sumbitAndNext };

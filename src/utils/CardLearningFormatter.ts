@@ -37,9 +37,11 @@ export function formateProgress(stability: number, memorization: LearningMemoriz
     return Math.max(0, Math.min(Math.trunc(progress), 100));
 }
 
-export function formateStatus(status: CardProgressStatusType, progress: number, memorization = LearningMemorizationType.Quick): CardProgressStatusType {
+export function formateProgressStatus(status: CardProgressStatusType, progress: number, memorization = LearningMemorizationType.Quick): CardProgressStatusType {
     if (status === CardProgressStatusType.New || status === CardProgressStatusType.Relearning) return status;
 
     if (progress < compareRepetitionValue(memorization)) return CardProgressStatusType.Learning;
     return CardProgressStatusType.Review;
 }
+
+

@@ -16,7 +16,7 @@ function LayoutContent() {
 
     const onSave = async () => {
         const result = await saveLesson();
-        if (result) navigate(-1);
+        if (result) navigate('/');
     }
 
     return (

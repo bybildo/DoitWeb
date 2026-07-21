@@ -8,7 +8,7 @@ import PlanetIcon from "@components/icons/planet";
 import SearchIcon from "@components/icons/search";
 import CircularProgressBar from "@components/ui/CircularProgressBar";
 import { useLessonsLoader } from "@hooks/LessonsQueryHooks";
-import { formateProgress, formateStatus } from "@utils/CardLearningFormatter";
+import { formateProgress, formateProgressStatus } from "@utils/CardLearningFormatter";
 import { DateFormatter } from "@utils/DateFormatter";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -185,7 +185,8 @@ function CardsTable({ cardsWithProgress }: CTProps) {
         all: cardsWithProgress.length,
         new: cardsWithProgress.filter(c => c.progress.status == CardProgressStatusType.New).length,
         learning: cardsWithProgress.filter(c => c.progress.status == CardProgressStatusType.Learning).length,
-        learned: cardsWithProgress.filter(c => c.progress.status == CardProgressStatusType.Review).length,
+        relearning: cardsWithProgress.filter(c => c.progress.status == CardProgressStatusType.Relearning).length,
+        review: cardsWithProgress.filter(c => c.progress.status == CardProgressStatusType.Review).length,
     }), [cardsWithProgress]);
 
     const filtered = useMemo(() => cardsWithProgress
@@ -197,7 +198,8 @@ function CardsTable({ cardsWithProgress }: CTProps) {
     const tabs: { key: "all" | CardProgressStatusType; isEnabled: boolean; label: string }[] = [
         { key: "all", isEnabled: true, label: `${t("Lesson.All")} · ${counts.all}` },
         { key: CardProgressStatusType.Learning, isEnabled: counts.learning > 0, label: `${t("Lesson.Learning")} · ${counts.learning}` },
-        { key: CardProgressStatusType.Review, isEnabled: counts.learned > 0, label: `${t("Lesson.Learned")} · ${counts.learned}` },
+        { key: CardProgressStatusType.Relearning, isEnabled: counts.relearning > 0, label: `${t("Lesson.Relearning")} · ${counts.relearning}` },
+        { key: CardProgressStatusType.Review, isEnabled: counts.review > 0, label: `${t("Lesson.Review")} · ${counts.review}` },
         { key: CardProgressStatusType.New, isEnabled: counts.new > 0, label: `${t("Lesson.New")} · ${counts.new}` },
     ];
 
@@ -244,7 +246,7 @@ function CardsTable({ cardsWithProgress }: CTProps) {
 
                 {filtered.map((cardWithProgress, index) => {
                     const progress = formateProgress(cardWithProgress.progress.stability);
-                    const status = formateStatus(cardWithProgress.progress.status, progress);
+                    const status = formateProgressStatus(cardWithProgress.progress.status, progress);
 
                     return (
                         <div key={index} className="grid grid-cols-[3cqw_1fr_1.6fr_12cqw_14cqw_14cqw] items-center px-lessonCS-medium

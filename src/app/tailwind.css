@@ -80,9 +80,10 @@
     --animate-shake: shake 0.4s ease-in-out;
     --animate-choose-word-wrong: chooseWordWrong 0.2s ease-in-out;
     --animate-choose-word-correct: chooseWordCorrect 0.9s ease-in-out;
+    --animate-compile-word-correct: compileWordCorrect 0.2s ease-in-out;
+    --animate-compile-word-wrong: compileWordWrong 0.2s ease-in-out;
 
     @keyframes shake {
-
         0%,
         100% {
             transform: translateX(0);
@@ -153,6 +154,54 @@
             transform: translateY(0);
             background-color: #32cd325d;
             border-color: #32cd3294;
+        }
+    }
+
+    @keyframes compileWordCorrect {
+        0% {
+            color: #aed6eb;
+            transform: translateY(0);
+        }
+
+        30% {
+            transform: translateY(-0.3vh);
+        }
+
+        60% {
+            transform: translateY(0.3vh);
+        }
+
+        100% {
+            color: rgba(99, 255, 138, 0.85);
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes compileWordWrong {
+        0% {
+            color: #aed6eb;
+            transform: translateX(0);
+        }
+
+        20% {
+            transform: translateX(-0.5vw);
+        }
+
+        40% {
+            transform: translateX(0.5vw);
+        }
+
+        60% {
+            transform: translateX(-0.3vw);
+        }
+
+        80% {
+            transform: translateX(0.3vw);
+        }
+
+        100% {
+            color: rgba(255, 99, 99, 0.85);
+            transform: translateX(0);
         }
     }
 }

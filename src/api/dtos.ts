@@ -132,6 +132,8 @@ export interface LessonsShortListResponse {
   topic: string;
   /** @format int32 */
   cardsCount: number;
+  /** @format int32 */
+  progress?: number | null;
 }
 
 export interface LoginUserRequest {

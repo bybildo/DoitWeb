@@ -1,5 +1,6 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createLessonAsync, getCardsListAsync, getLessonAsync, getMyLessonsShortListAsync} from "@api/lessonsApi";
+import { createLessonAsync, getCardsListAsync, getLessonAsync, getMyLessonsShortListAsync } from "@api/lessonsApi";
+import { updateCardStatisticsAsync } from "@api/cardsApi";
 
 export function useMyLessonShortListLoader(limit: number | null = null) {
     return useQuery({
@@ -26,7 +27,7 @@ export function useCreateLesson(addError: (message: string) => void, onSuccess: 
         },
 
         onError: (error) => {
-           addError(error.message);
+            addError(error.message);
         }
     });
 }
@@ -37,11 +38,11 @@ export function useLessonsLoader(id: string) {
         queryFn: () => getLessonAsync(id),
 
         enabled: !!id,
-        retry: false,                       
-        staleTime: Infinity,                       
-        gcTime: 1000 * 60 * 30,             
-        refetchOnWindowFocus: false,       
-        refetchOnReconnect: false,        
+        retry: false,
+        staleTime: Infinity,
+        gcTime: 1000 * 60 * 30,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
     });
 }
 
@@ -51,10 +52,27 @@ export function useCardsListLoader(lessonId: string) {
         queryFn: () => getCardsListAsync(lessonId),
 
         enabled: !!lessonId,
-        retry: false,                       
-        staleTime: Infinity,                       
-        gcTime: 1000 * 60 * 30,             
-        refetchOnWindowFocus: false,       
-        refetchOnReconnect: false,        
+        retry: false,
+        staleTime: Infinity,
+        gcTime: 1000 * 60 * 30,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
+    });
+}
+
+export function useCardStatisticsUpdate(lessonId: string) {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: updateCardStatisticsAsync,
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ['cards', lessonId],
+            });
+
+            queryClient.invalidateQueries({
+                queryKey: ['lessons', lessonId],
+            });
+        },
     });
 }

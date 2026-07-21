@@ -1,0 +1,232 @@
+import { TeachingMethodsType } from '@api/dtos';
+import { useLearningManager } from '@hooks/useLearningManager';
+import { useEffect, useRef, useState } from 'react';
+import { IoIosBackspace } from 'react-icons/io';
+
+const CORRECT_ANIM_MS = 1500;
+const WRONG_ANIM_MS = 1500;
+const BACKSPACE_REPEAT_MS = 150;
+const PLACEHOLDER = 'ㅤ';
+
+const normalize = (str = '') =>
+    str
+        .normalize('NFKC')
+        .replace(/ㅤ/g, ' ')
+        .replace(/\u00A0/g, ' ')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .toLowerCase();
+
+export default function WritingWord() {
+    const { card, sumbitResult, nextCard } = useLearningManager(TeachingMethodsType.Writing);
+
+    const containerRef = useRef<HTMLDivElement>(null);
+    const backspaceIntervalRef = useRef<ReturnType<typeof setInterval>>(null);
+    const startTimeRef = useRef(Date.now());
+
+    const [userText, setUserText] = useState('');
+    const [symbols, setSymbols] = useState<string[]>([]);
+    const [isCorrect, setIsCorrect] = useState(false);
+    const [isWrong, setIsWrong] = useState(false);
+    const [isLocked, setIsLocked] = useState(false);
+
+    useEffect(() => {
+        if (!card) return;
+
+        containerRef.current?.focus();
+        setIsCorrect(false);
+        setIsWrong(false);
+        setIsLocked(false);
+        startTimeRef.current = Date.now();
+
+        const uniqueSymbols = [...new Set(card.definition.toUpperCase().replace(/\s+/g, ''))].sort();
+        setSymbols(uniqueSymbols);
+        setUserText(card.definition.split(' ').map((word) => PLACEHOLDER.repeat(word.length)).join('  '));
+    }, [card?.id]);
+
+    useEffect(() => {
+        if (!card || isLocked || userText.length === 0 || userText.includes(PLACEHOLDER)) return;
+        submitAnswer();
+    }, [userText]);
+
+    async function submitAnswer() {
+        if (!card || isLocked) return;
+
+        setIsLocked(true);
+        const durationMs = Date.now() - startTimeRef.current;
+        // локальна здогадка — лише для статистики, фінальний вердикт приходить від сервера
+        const clientGuess = normalize(userText) === normalize(card.definition);
+
+        const isServerCorrect = await sumbitResult(card, clientGuess, durationMs, 0, userText);
+        finishAnswer(isServerCorrect);
+    }
+
+    async function onSkip() {
+        if (!card || isLocked) return;
+
+        setIsLocked(true);
+        const durationMs = Date.now() - startTimeRef.current;
+
+        await sumbitResult(card, false, durationMs, 0, userText);
+        finishAnswer(false);
+    }
+
+    function finishAnswer(correct: boolean) {
+        if (!card) return;
+
+        if (correct) {
+            setUserText(correctUserText(userText, card.definition));
+            setIsCorrect(true);
+            setTimeout(nextCard, CORRECT_ANIM_MS);
+        }
+        else {
+            setIsWrong(true);
+            setTimeout(() => setUserText(card.definition), 20);
+            setTimeout(nextCard, WRONG_ANIM_MS);
+        }
+    }
+
+    function addSymbol(symbol: string) {
+        setUserText((prev) => prev.replace(PLACEHOLDER, symbol));
+    }
+
+    function removeSymbol() {
+        setUserText((prev) => {
+            const chars = prev.split('');
+
+            for (let i = chars.length - 1; i >= 0; i--) {
+                if (chars[i] !== ' ' && chars[i] !== PLACEHOLDER) {
+                    chars[i] = PLACEHOLDER;
+                    break;
+                }
+            }
+
+            return chars.join('');
+        });
+    }
+
+    function handleKeyDown(event: React.KeyboardEvent) {
+        if (isLocked) return;
+
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            addSymbol('\n');
+            return;
+        }
+
+        if (event.key === ' ') {
+            event.preventDefault();
+            return;
+        }
+
+        if (event.key === 'Backspace') {
+            removeSymbol();
+            return;
+        }
+
+        if (event.key.length === 1) addSymbol(event.key);
+    }
+
+    function correctUserText(userText: string, correctText: string) {
+        const user = [...userText];
+        const correct = [...correctText];
+
+        const result: string[] = [];
+
+        const max = Math.max(user.length, correct.length);
+
+        for (let i = 0; i < max; i++) {
+            const u = user[i];
+            const c = correct[i];
+
+            if (u === undefined) {
+                result.push(c);
+                continue;
+            }
+
+            if (c === undefined) {
+                continue;
+            }
+
+            if (u.toLowerCase() === c.toLowerCase()) {
+                result.push(u);
+            } else {
+                result.push(c);
+            }
+        }
+
+        return result.join('');
+    }
+
+    function handleBackspaceDown() {
+        removeSymbol();
+        backspaceIntervalRef.current = setInterval(removeSymbol, BACKSPACE_REPEAT_MS);
+    }
+
+    function handleBackspaceUp() {
+        if (backspaceIntervalRef.current) clearInterval(backspaceIntervalRef.current);
+        backspaceIntervalRef.current = null;
+    }
+
+    if (!card) return <div>Loading...</div>;
+
+    return (
+        <div
+            ref={containerRef}
+            tabIndex={0}
+            onKeyDown={handleKeyDown}
+            className="relative flex h-full w-full flex-col items-center justify-center outline-none text-text select-none">
+
+            <p className="mx-auto mt-[15vh] block w-[90%] max-h-[13vh] text-center text-[6vh] font-medium break-words overflow-hidden select-text">
+                {card.term}
+            </p>
+
+            <div className="mb-[8vh] flex min-h-[25vh] w-full flex-col items-center justify-center break-words">
+                <p
+                    className={`max-w-full text-center text-[7vh] leading-[7.5vh] whitespace-pre-wrap
+                        ${isWrong ? 'animate-compile-word-wrong text-[rgba(255,99,99,0.85)]' : ''}`}>
+                    {userText.split('').map((char, i) => (
+                        <span
+                            key={i}
+                            style={{
+                                opacity: char === PLACEHOLDER ? 0.6 : 1,
+                                fontSize: char === PLACEHOLDER ? '7vh' : '5vh',
+                                animationDelay: `${i * (0.3 / userText.length)}s`,
+                            }}
+                            className={isCorrect ? 'inline-block animate-compile-word-correct text-[rgba(99,255,138,0.85)]' : ''}>
+                            {char === PLACEHOLDER ? '_' : char}
+                        </span>
+                    ))}
+                </p>
+
+                <p
+                    onClick={onSkip}
+                    className="mt-[1.5vh] max-h-[3vh] cursor-pointer overflow-hidden text-[2vh] opacity-60
+                        transition-opacity duration-100 ease-in-out hover:opacity-90 active:scale-95">
+                    Не знаю
+                </p>
+            </div>
+
+            <div className="relative mb-[7vh] flex max-w-[90%] flex-wrap justify-center gap-y-[2vh] gap-x-[0.7vw]">
+                <div className="w-[2.3vw]" />
+                {symbols.map((symbol, i) => (
+                    <p
+                        key={i}
+                        onClick={() => addSymbol(symbol.toLowerCase())}
+                        className="flex h-[7.6vh] min-w-[2.3vw] cursor-pointer items-center justify-center rounded-[0.7vh]
+                            shadow-default p-[1.7vh] text-[2.8vh] shadow-[0_0.5vh_0.8vh_rgba(0,0,0,0.2)]
+                            transition-transform duration-100 hover:-translate-y-[0.2vh]">
+                        {symbol}
+                    </p>
+                ))}
+                <IoIosBackspace
+                    onMouseDown={handleBackspaceDown}
+                    onMouseUp={handleBackspaceUp}
+                    onMouseLeave={handleBackspaceUp}
+                    className="h-[7.6vh] w-[2.3vw] cursor-pointer rounded-[0.7vh] p-[1.7vh_0.5vw]
+                        transition-transform duration-100 hover:-translate-y-[0.2vh]"
+                />
+            </div>
+        </div>
+    );
+}
