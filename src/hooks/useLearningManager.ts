@@ -1,5 +1,5 @@
 import type { OptionalCard } from "@app-types/types";
-import type { CardResponse, TeachingMethodsType, UpdateCardStatisticsRequest } from "@api/dtos";
+import { CardSideType, type CardResponse, type TeachingMethodsType, type UpdateCardStatisticsRequest } from "@api/dtos";
 import { useTeachingMethodsBuild } from "@contexts/TeachingMethodsContext";
 import { useEffect, useState } from 'react';
 
@@ -29,21 +29,22 @@ export function useLearningManager(methodType: TeachingMethodsType, optionsLengt
         setCurrentCardIndex(currentIndex - 1);
     }
 
-    async function sumbitResult(card: CardResponse, isCorrect: boolean, durationMs: number, mistakesCount: number = 0, userAnswer: string | null = null) : Promise<boolean> {
+    async function sumbitResult(isCorrect: boolean, durationMs: number, mistakesCount: number = 0, userAnswer: string | null = null): Promise<boolean> {
         const newStatistics: UpdateCardStatisticsRequest = {
             teachingMethod: methodType,
-            cardId: card.id,
+            cardId: card!.id,
             isCorrect: isCorrect,
             durationMs: durationMs,
             mistakesCount: mistakesCount,
-            userAnswer: userAnswer
+            userAnswer: userAnswer,
+            cardSide: card!.side ?? CardSideType.Term
         }
 
         return await save(newStatistics);
     }
 
-    async function sumbitAndNext(card: CardResponse, isCorrect: boolean, durationMs: number, mistakesCount: number = 0, userAnswer: string | null = null) : Promise<boolean> {
-        const result = await sumbitResult(card, isCorrect, durationMs, mistakesCount, userAnswer);
+    async function sumbitAndNext(isCorrect: boolean, durationMs: number, mistakesCount: number = 0, userAnswer: string | null = null): Promise<boolean> {
+        const result = await sumbitResult(isCorrect, durationMs, mistakesCount, userAnswer);
         nextCard();
 
         return result;

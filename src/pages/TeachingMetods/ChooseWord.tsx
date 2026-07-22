@@ -40,7 +40,7 @@ export default function ChooseWord() {
             const finalMistakes = mistakesCount;
 
             setTimeout(() => {
-                sumbitAndNext(card, true, durationMs, finalMistakes, option.card.definition);
+                sumbitAndNext(true, durationMs, finalMistakes);
             }, CORRECT_ANIM_MS);
         } else {
             setWrongIndices((prev) => new Set(prev).add(index));

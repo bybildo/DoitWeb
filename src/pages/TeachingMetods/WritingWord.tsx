@@ -57,7 +57,7 @@ export default function WritingWord() {
         // локальна здогадка — лише для статистики, фінальний вердикт приходить від сервера
         const clientGuess = normalize(userText) === normalize(card.definition);
 
-        const isServerCorrect = await sumbitResult(card, clientGuess, durationMs, 0, userText);
+        const isServerCorrect = await sumbitResult(clientGuess, durationMs, 0, userText);
         finishAnswer(isServerCorrect);
     }
 
@@ -67,7 +67,7 @@ export default function WritingWord() {
         setIsLocked(true);
         const durationMs = Date.now() - startTimeRef.current;
 
-        await sumbitResult(card, false, durationMs, 0, userText);
+        await sumbitResult(false, durationMs, 0, userText);
         finishAnswer(false);
     }
 

@@ -132,7 +132,7 @@ function LessonInformationElement({ title, info, SvgElement, img }: LIEProps) {
     return (
         <div className="flex flex-row items-center gap-lessonG-regular">
             <div className="relative w-[4cqw] h-[4cqw]">
-                {img && !isImgError ? (<img className="w-full h-full rounded-full select-none bg-text/5" src={img}
+                {img && !isImgError ? (<img className="w-full h-full rounded-full select-none bg-text/5" src={img} 
                     onError={() => setImgError(true)} />)
                     : (<div className="w-full h-full rounded-lesson-small bg-text/5"></div>)}
 

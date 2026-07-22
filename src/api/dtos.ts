@@ -24,11 +24,15 @@ export enum PrivacyType {
   Private = "Private",
 }
 
-export enum LearningMemorizationType
-{
-    Quick = "Quick",
-    Standard = "Standard",
-    Deep = "Deep"
+export enum CardSideType {
+  Term = "Term",
+  Definition = "Definition"
+}
+
+export enum LearningMemorizationType {
+  Quick = "Quick",
+  Standard = "Standard",
+  Deep = "Deep"
 }
 
 export enum CardProgressStatusType {
@@ -156,4 +160,5 @@ export interface UpdateCardStatisticsRequest {
   /** @format int32 */
   mistakesCount?: number | null;
   userAnswer?: string | null;
+  cardSide?: CardStudySide | null;
 }
