@@ -1,6 +1,6 @@
 import type { CardInBuilder } from "@app-types/types";
 import type { LessonValidationErrors } from "@domain/validators/AddLessonValidation.type";
-import type { AddLessonRequest, CardRequest } from "api/dtos";
+import { PrivacyType, type AddLessonRequest, type CardRequest } from "@api/dtos";
 import { validateLesson } from "@domain/validators/AddLessonValidator";
 import { useAddCardsBuilder } from "@hooks/useAddCardsBuilder";
 import { createContext, useContext, useEffect, useState } from "react";
@@ -10,6 +10,7 @@ import { useCreateLesson } from "@hooks/LessonsQueryHooks";
 export function AddLessonProvider({ children }: any) {
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
+    const [privacy, setPrivacy] = useState(PrivacyType.Private);
     const {cards, updateCard, deleteCard, addCard, swapCards} = useAddCardsBuilder();
     const [errors, setErrors] = useState<LessonValidationErrors>();
     const {addError} = useGlobalBuild();
@@ -34,7 +35,8 @@ export function AddLessonProvider({ children }: any) {
             topic: "Language",
             fromLanguage: "en",
             toLanguage: "en",
-            cards: cardsAdapter(normlizedCards)
+            cards: cardsAdapter(normlizedCards),
+            privacy: privacy
         };
 
         await createLesson(AddLessonRequestData);
@@ -57,7 +59,8 @@ export function AddLessonProvider({ children }: any) {
     }, [errors?.allErrors]);
 
     return (
-        <AddLessonContext.Provider value={{ title, setTitle, description, saveLesson, setDescription, cards, updateCard, deleteCard, addCard, errors, setErrors, swapCards }}>
+        <AddLessonContext.Provider value={{ title, setTitle, description, saveLesson, setDescription, cards, privacy, setPrivacy,
+         updateCard, deleteCard, addCard, errors, setErrors, swapCards }}>
             {children}
         </AddLessonContext.Provider>
     );
@@ -70,6 +73,9 @@ type AddLessonContextType = {
 
     description: string;
     setDescription: (v: string) => void;
+
+    privacy: PrivacyType;
+    setPrivacy: (v: PrivacyType) => void;
 
     cards: CardInBuilder[];
     updateCard: any;

@@ -37,8 +37,11 @@
         "Title": "Create a lesson",
         "TitlePlaceholder": "Create a new study set to start leaning",
         "Privacy": {
+            "Title": "Access methods",
             "Public": "Public",
-            "Private": "Private"
+            "PublicDescription": "Everyone can see this lesson",
+            "Private": "Private",
+            "PrivateDescription": "Only you can see this lesson"
         },
         "LessonSettings": {
             "Title": "Lesson title",

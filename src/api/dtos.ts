@@ -52,6 +52,7 @@ export interface AddLessonRequest {
   description?: string | null;
   /** @minLength 1 */
   topic: string;
+  privacy?: PrivacyType | null;
   fromLanguage?: string | null;
   toLanguage?: string | null;
   /** @maxItems 300 */

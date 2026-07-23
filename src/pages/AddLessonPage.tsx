@@ -1,8 +1,6 @@
 import AddCardsList from "@components/AddCardsList";
-import ArrowShortIcon from "@components/icons/arrowShort";
 import ArrowSwapIcon from "@components/icons/arrowSwap";
 import ImportIcon from "@components/icons/import";
-import PlanetIcon from "@components/icons/planet";
 import TagIcon from "@components/icons/tag";
 
 import DropdownDefault from "@components/ui/DropdownDefault";
@@ -15,10 +13,12 @@ import { MAX_TITLE_LENGTH, MAX_DESCRIPTION_LENGTH } from "@constants/length";
 import { useTranslation } from "react-i18next"
 import { useAddLessonBuild } from "@contexts/AddLessonContext";
 import { getAddLessonError } from "@utils/ErrorHelper";
+import AccessMethodDropdown from "@components/AccessMethodDropdown";
 
 export default function AddLessonPage({ className = "" }) {
     const { t } = useTranslation();
-    const { title, setTitle, description, errors, setErrors, setDescription, cards, updateCard, swapCards, deleteCard, addCard } = useAddLessonBuild();
+    const { title, setTitle, description, errors, setErrors, privacy, setPrivacy,
+        setDescription, cards, updateCard, swapCards, deleteCard, addCard } = useAddLessonBuild();
 
     const sectionStyle = "flex flex-col rounded-[1.6cqw] bg-primary shadow-default py-[2.5cqw] px-[3.5cqw]";
 
@@ -29,11 +29,7 @@ export default function AddLessonPage({ className = "" }) {
                     <div className={`gap-[0.2cqw] ${sectionStyle}`}>
                         <div className="flex flex-row justify-between items-center">
                             <p className="select-none font-default font-semibold text-addLesson-header">{t("AddLesson.Title")}</p>
-                            <SimpleButton className={`rounded-[0.8cqw]! px-[1.5cqw]! h-[4.5cqw] text-addLesson-title! gap-[1cqw]`}>
-                                <PlanetIcon className="w-[2cqw] h-[2cqw]" />
-                                <p className="text-addLesson-small font-semibold" >{t("AddLesson.Privacy.Private")}</p>
-                                <ArrowShortIcon className="w-auto h-[3.7cqw] rotate-270" />
-                            </SimpleButton>
+                            <AccessMethodDropdown value={privacy} onChange={setPrivacy} />
                         </div>
                         <p className="select-none text-hint font-default font-normal text-addLesson-default">{t("AddLesson.TitlePlaceholder")}</p>
                     </div>
@@ -48,7 +44,7 @@ export default function AddLessonPage({ className = "" }) {
                                     value={title}
                                     onChange={(line) => {
                                         setTitle(line);
-                                        setErrors(prev => prev ? { ...prev, titleError: undefined }: undefined);
+                                        setErrors(prev => prev ? { ...prev, titleError: undefined } : undefined);
                                     }}>
                                     <p className={`select-none font-default text-addLesson-small 
                                         ${title.length > MAX_TITLE_LENGTH ? 'text-error animate-shake font-medium' : 'text-hint'}`}>
@@ -71,7 +67,7 @@ export default function AddLessonPage({ className = "" }) {
                                 value={description} leading="2.4cqw" minRows={3} paddingV="1.2cqw" type="outline"
                                 onChange={(line) => {
                                     setDescription(line);
-                                    setErrors(prev => prev ? { ...prev, descriptionError: undefined }: undefined);
+                                    setErrors(prev => prev ? { ...prev, descriptionError: undefined } : undefined);
                                 }}>
                                 <p className={`select-none font-default text-addLesson-small
                                     ${description.length > MAX_DESCRIPTION_LENGTH ? 'text-error animate-shake font-medium' : 'text-hint'}`}>
