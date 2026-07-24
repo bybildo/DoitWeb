@@ -14,6 +14,9 @@ export function AddLessonProvider({ children }: any) {
     const [privacy, setPrivacy] = useState(PrivacyType.Private);
     const {cards, updateCard, deleteCard, addCard, swapCards} = useAddCardsBuilder();
     const [tags, setTags] = useState<string[]>([]);
+    const [topic, setTopic] = useState("");
+    const [termLanguageCode, setTermLanguageCode] = useState("en");
+    const [definitionLanguageCode, setDefinitionLanguageCode] = useState("en");
     const [errors, setErrors] = useState<LessonValidationErrors>();
     const {addError} = useGlobalBuild();
     const {mutateAsync : createLesson, isPending : createLessonIsPending} = useCreateLesson(addError, () => {});
@@ -34,9 +37,9 @@ export function AddLessonProvider({ children }: any) {
         const AddLessonRequestData: AddLessonRequest = {
             title: title,
             description: description,
-            topic: "Language",
-            fromLanguage: "en",
-            toLanguage: "en",
+            topic: topic,
+            fromLanguage: termLanguageCode,
+            toLanguage: definitionLanguageCode,
             cards: cardsAdapter(normlizedCards),
             privacy: privacy,
             tags: tags
@@ -76,7 +79,8 @@ export function AddLessonProvider({ children }: any) {
 
     return (
         <AddLessonContext.Provider value={{ title, setTitle, description, saveLesson, setDescription, cards, privacy, setPrivacy,
-         updateCard, deleteCard, addCard, errors, setErrors, swapCards, tags, addTag, removeTag }}>
+         updateCard, deleteCard, addCard, errors, setErrors, swapCards, tags, addTag, removeTag, topic, setTopic, termLanguageCode, 
+         setTermLanguageCode, definitionLanguageCode, setDefinitionLanguageCode }}>
             {children}
         </AddLessonContext.Provider>
     );
@@ -102,6 +106,15 @@ type AddLessonContextType = {
     tags: string[];
     addTag: (tag: string) => void;
     removeTag: (tag: string) => void;
+
+    topic: string;
+    setTopic: (v: string) => void;
+
+    termLanguageCode: string;
+    setTermLanguageCode: (v: string) => void;
+
+    definitionLanguageCode: string;
+    setDefinitionLanguageCode: (v: string) => void;
 
     errors: LessonValidationErrors | undefined;
     setErrors: React.Dispatch<React.SetStateAction<LessonValidationErrors | undefined>>;

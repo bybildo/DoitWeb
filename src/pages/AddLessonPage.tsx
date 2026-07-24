@@ -8,44 +8,25 @@ import SimpleButton from "@components/ui/SimpleButton";
 import TextAreaDefault from "@components/ui/TextAreaDefault";
 import TextInputDefault from "@components/ui/TextInputDefault";
 import TooltipDefault from "@components/ui/TooltipDefault";
-import { MAX_TITLE_LENGTH, MAX_DESCRIPTION_LENGTH, MAX_TAGS_LENGTH, MIN_TAG_TEXT_LENGTH, MAX_TAG_TEXT_LENGTH } from "@constants/length";
+import { MAX_TITLE_LENGTH, MAX_DESCRIPTION_LENGTH, MAX_TAGS_LENGTH } from "@constants/length";
 
 import { useTranslation } from "react-i18next"
 import { useAddLessonBuild } from "@contexts/AddLessonContext";
 import { getAddLessonError } from "@utils/ErrorHelper";
 import AccessMethodDropdown from "@components/AccessMethodDropdown";
 import ButtonWithCrossHover from "@components/ui/ButtonWithCrossHover";
-import { useEffect, useState } from "react";
-import { getTagsBySearchAsync } from "@api/tagApi";
 import ButtonWithDropdown from "@components/ButtonWithDropdown";
+import { useAddLessonUiLoader } from "@hooks/useAddLessonUiLoader";
 
 export default function AddLessonPage({ className = "" }) {
     const { t } = useTranslation();
-    const { title, setTitle, description, errors, setErrors, privacy, setPrivacy,
-        setDescription, cards, updateCard, swapCards, deleteCard, addCard, tags, addTag, removeTag } = useAddLessonBuild();
+    const { title, setTitle, description, errors, setErrors, privacy, setPrivacy, setDescription, cards, updateCard, swapCards,
+        deleteCard, addCard, tags, addTag, removeTag, topic, setTopic, termLanguageCode, setTermLanguageCode, definitionLanguageCode,
+        setDefinitionLanguageCode } = useAddLessonBuild();
 
-    const [tagSearch, setTagSearch] = useState("");
-    const [tagSearchElements, setTagSearchElements] = useState<string[]>([]);
-
-    useEffect(() => {
-        if (tagSearch.length === 0) setTagSearchElements([]);
-
-        const loadTags = async () => {
-            let result = await getTagsBySearchAsync(tagSearch, 8);
-
-            result = result.filter(resultTag => !tags.some(tag => tag.toLowerCase() === resultTag.toLowerCase()));
-
-            if (tagSearch.length >= MIN_TAG_TEXT_LENGTH &&
-                tagSearch.length < MAX_TAG_TEXT_LENGTH &&
-                !tags.some(tag => tag.toLowerCase() === tagSearch.toLowerCase()) &&
-                !result.some(tag => tag.toLowerCase() === tagSearch.toLowerCase()))
-                result.unshift(tagSearch);
-
-            setTagSearchElements(result.slice(0, 4));
-        };
-
-        loadTags();
-    }, [tagSearch]);
+    const { tagSearch, setTagSearch, tagSearchElements, topicSearch, setTopicSearch,
+        topicSearchElements, languageCodes, termLanguageCodeSearch, setTermLanguageCodeSearch, definitionLanguageCodeSearch,
+        setDefinitionLanguageCodeSearch } = useAddLessonUiLoader(tags, topic, setTopic);
 
     const sectionStyle = "flex flex-col rounded-[1.6cqw] bg-primary shadow-default py-[2.5cqw] px-[3.5cqw]";
 
@@ -129,22 +110,27 @@ export default function AddLessonPage({ className = "" }) {
                         <div className="flex flex-row justify-between items-center">
                             <SelectWithDropdown className="w-[25cqw]! h-[4.5cqw]! text-addLesson-default!" type="outline"
                                 buttonClassName="rounded-[0.8cqw]! px-[1.2cqw]!"
-                                maxVisibleItems={3} items={["Topic", "Topic2", "Topic3", "Topic4"]} >
-                                {/* <EarthIcon className="h-[3cqw] w-auto mr-[1cqw] text-accent" /> */}
+                                searchString={topicSearch} setSearchString={setTopicSearch}
+                                maxVisibleItems={3} items={topicSearchElements} selected={topic} onSelect={setTopic}>
                             </SelectWithDropdown>
-                            <div className="flex flex-row gap-[1.7cqw]">
-                                <SelectWithDropdown className="w-auto! h-[4.5cqw]! text-addLesson-default!" type="outline"
-                                    buttonClassName="rounded-[0.8cqw]! px-[1.2cqw]! gap-[1cqw]!"
-                                    maxVisibleItems={3} items={["English", "Topic2Topic2Topic2Topic2", "Topic3", "Topic4"]} >
-                                    <p className="text-hint mr-[0.5cqw]">{t("AddLesson.LessonSettings.From")}:</p>
-                                </SelectWithDropdown>
-                                <SelectWithDropdown className="w-auto! h-[4.5cqw]! text-addLesson-default!" type="outline"
-                                    buttonClassName="rounded-[0.8cqw]! px-[1.2cqw]! gap-[1cqw]!"
-                                    dropdownClassName="!left-auto !right-0"
-                                    maxVisibleItems={3} items={["Ukrainian", "Topic2", "Topic3", "Topic4"]} >
-                                    <p className="text-hint mr-[0.5cqw]">{t("AddLesson.LessonSettings.To")}:</p>
-                                </SelectWithDropdown>
-                            </div>
+                            {topic == "Language" &&
+                                <div className="flex flex-row gap-[1.7cqw]">
+                                    <SelectWithDropdown className="w-auto! h-[4.5cqw]! text-addLesson-default!" type="outline"
+                                        buttonClassName="rounded-[0.8cqw]! px-[1.2cqw]! gap-[1cqw]!"
+                                        searchString={termLanguageCodeSearch} setSearchString={setTermLanguageCodeSearch}
+                                        maxVisibleItems={3} items={languageCodes} selected={termLanguageCode} onSelect={setTermLanguageCode}
+                                        translatePath="LanguageCode" >
+                                        <p className="text-hint mr-[0.5cqw]">{t("AddLesson.LessonSettings.From")}:</p>
+                                    </SelectWithDropdown>
+                                    <SelectWithDropdown className="w-auto! h-[4.5cqw]! text-addLesson-default!" type="outline"
+                                        buttonClassName="rounded-[0.8cqw]! px-[1.2cqw]! gap-[1cqw]!"
+                                        dropdownClassName="!left-auto !right-0"
+                                        searchString={definitionLanguageCodeSearch} setSearchString={setDefinitionLanguageCodeSearch}
+                                        maxVisibleItems={3} items={languageCodes} selected={definitionLanguageCode}
+                                        onSelect={setDefinitionLanguageCode} translatePath="LanguageCode">
+                                        <p className="text-hint mr-[0.5cqw]">{t("AddLesson.LessonSettings.To")}:</p>
+                                    </SelectWithDropdown>
+                                </div>}
                         </div>
                     </div>
 

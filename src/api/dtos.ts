@@ -26,13 +26,7 @@ export enum PrivacyType {
 
 export enum CardSideType {
   Term = "Term",
-  Definition = "Definition"
-}
-
-export enum LearningMemorizationType {
-  Quick = "Quick",
-  Standard = "Standard",
-  Deep = "Deep"
+  Definition = "Definition",
 }
 
 export enum CardProgressStatusType {
@@ -154,6 +148,11 @@ export interface ShortUserInfoResponse {
 }
 
 export interface TagResponse {
+  /** @minLength 1 */
+  text: string;
+}
+
+export interface TopicResponse {
   /** @minLength 1 */
   text: string;
 }

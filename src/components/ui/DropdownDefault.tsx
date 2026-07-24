@@ -2,6 +2,7 @@ import TextInputDefault from "./TextInputDefault";
 import SearchIcon from "@components/icons/search";
 import CheckIcon from "@components/icons/check";
 import { t } from "i18next";
+import { useTranslation } from "react-i18next";
 
 type Props = {
     isOpen: boolean;
@@ -12,6 +13,7 @@ type Props = {
     selected: string;
     handleSelect: (item: string) => void;
     maxVisibleItems: number;
+    translatePath?: string;
 };
 
 export default function DropdownDefault({
@@ -23,7 +25,10 @@ export default function DropdownDefault({
     selected,
     handleSelect,
     maxVisibleItems,
+    translatePath
 }: Props) {
+    const { t } = useTranslation();
+
     return (
         <div className={`absolute left-0 min-w-full z-50 mt-[1cqw]
                 bg-primary rounded-[0.8cqw] shadow-default transition-[opacity,scale,pointer-events]
@@ -50,7 +55,7 @@ export default function DropdownDefault({
                             transition-colors duration-150 flex items-center
                             ${selected === item ? "bg-accent/8 text-accent!" : "hover:bg-accent/4"}`}>
                         <div className="flex items-center justify-between w-full">
-                            <span>{item}</span>
+                            <span>{translatePath ? t(`${translatePath}.${item}`) : item}</span>
                             <CheckIcon className={`w-auto h-[2.1cqw] ${selected === item ? "block" : "hidden"}`} />
                         </div>
                     </li>

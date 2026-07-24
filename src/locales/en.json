@@ -115,5 +115,9 @@
             "title": "Quick Review",
             "description": "Only cards due for repetition today — 5 minutes a day."
         }
+    },
+    "LanguageCode": {
+        "en": "English",
+        "uk": "Ukrainian"
     }
 }

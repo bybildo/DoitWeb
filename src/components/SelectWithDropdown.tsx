@@ -1,10 +1,10 @@
 import ArrowShortIcon from "@components/icons/arrowShort";
 import { useState, useRef, useEffect } from "react";
 import DropdownDefault from "@components/ui/DropdownDefault";
+import { useTranslation } from "react-i18next";
 
 type Props = {
     items: string[];
-    onSelect?: (item: string) => void;
     className?: string;
     buttonClassName?: string;
     dropdownClassName?: string;
@@ -12,24 +12,33 @@ type Props = {
     children?: React.ReactNode;
     type?: "shadow" | "outline";
     maxVisibleItems?: number;
+    searchString?: string;
+    selected?: string;
+    onSelect?: (item: string) => void;
+    setSearchString?: (value: string) => void;
+    translatePath?: string;
 };
 
 export default function SelectWithDropdown({
     items,
     children,
-    onSelect,
     className = "",
     buttonClassName = "",
     dropdownClassName = "",
     type = "shadow",
     arrowClassName = "h-auto w-[1.2cqw]",
-    maxVisibleItems = 5
+    maxVisibleItems = 5,
+    searchString: searchTopic = "",
+    setSearchString: setSearchTopic = () => { },
+    selected = "",
+    onSelect = () => { },
+    translatePath
 }: Props) {
     const [isOpen, setIsOpen] = useState(false);
     const [sortedItems, setSortedItems] = useState(items);
-    const [searchTopic, setSearchTopic] = useState("");
-    const [selected, setSelected] = useState(items[0] || "");
     const dropdownRef = useRef<HTMLDivElement>(null);
+
+    const { t } = useTranslation();
 
     useEffect(() => {
         const sorted = items.filter(item => item.toLowerCase().includes(searchTopic.toLowerCase()));
@@ -47,9 +56,8 @@ export default function SelectWithDropdown({
     }, []);
 
     const handleSelect = (item: string) => {
-        setSelected(item);
+        onSelect(item);
         setIsOpen(false);
-        if (onSelect) onSelect(item);
     };
 
     return (
@@ -68,7 +76,7 @@ export default function SelectWithDropdown({
                     }`}>
                 <div className="flex items-center">
                     {children}
-                    <span>{selected}</span>
+                    <span>{translatePath ? t(`${translatePath}.${selected}`) : selected}</span>
                 </div>
                 <ArrowShortIcon
                     className={`shrink-0 transition-transform duration-300 ${isOpen ? "rotate-180" : ""} ${arrowClassName}`}
@@ -84,6 +92,7 @@ export default function SelectWithDropdown({
                 selected={selected}
                 handleSelect={handleSelect}
                 maxVisibleItems={maxVisibleItems}
+                translatePath={translatePath}
             />
         </div>
     );
