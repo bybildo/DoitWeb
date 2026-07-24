@@ -3,22 +3,49 @@ import ArrowSwapIcon from "@components/icons/arrowSwap";
 import ImportIcon from "@components/icons/import";
 import TagIcon from "@components/icons/tag";
 
-import DropdownDefault from "@components/ui/DropdownDefault";
+import SelectWithDropdown from "@components/SelectWithDropdown";
 import SimpleButton from "@components/ui/SimpleButton";
 import TextAreaDefault from "@components/ui/TextAreaDefault";
 import TextInputDefault from "@components/ui/TextInputDefault";
 import TooltipDefault from "@components/ui/TooltipDefault";
-import { MAX_TITLE_LENGTH, MAX_DESCRIPTION_LENGTH } from "@constants/length";
+import { MAX_TITLE_LENGTH, MAX_DESCRIPTION_LENGTH, MAX_TAGS_LENGTH, MIN_TAG_TEXT_LENGTH, MAX_TAG_TEXT_LENGTH } from "@constants/length";
 
 import { useTranslation } from "react-i18next"
 import { useAddLessonBuild } from "@contexts/AddLessonContext";
 import { getAddLessonError } from "@utils/ErrorHelper";
 import AccessMethodDropdown from "@components/AccessMethodDropdown";
+import ButtonWithCrossHover from "@components/ui/ButtonWithCrossHover";
+import { useEffect, useState } from "react";
+import { getTagsBySearchAsync } from "@api/tagApi";
+import ButtonWithDropdown from "@components/ButtonWithDropdown";
 
 export default function AddLessonPage({ className = "" }) {
     const { t } = useTranslation();
     const { title, setTitle, description, errors, setErrors, privacy, setPrivacy,
-        setDescription, cards, updateCard, swapCards, deleteCard, addCard } = useAddLessonBuild();
+        setDescription, cards, updateCard, swapCards, deleteCard, addCard, tags, addTag, removeTag } = useAddLessonBuild();
+
+    const [tagSearch, setTagSearch] = useState("");
+    const [tagSearchElements, setTagSearchElements] = useState<string[]>([]);
+
+    useEffect(() => {
+        if (tagSearch.length === 0) setTagSearchElements([]);
+
+        const loadTags = async () => {
+            let result = await getTagsBySearchAsync(tagSearch, 8);
+
+            result = result.filter(resultTag => !tags.some(tag => tag.toLowerCase() === resultTag.toLowerCase()));
+
+            if (tagSearch.length >= MIN_TAG_TEXT_LENGTH &&
+                tagSearch.length < MAX_TAG_TEXT_LENGTH &&
+                !tags.some(tag => tag.toLowerCase() === tagSearch.toLowerCase()) &&
+                !result.some(tag => tag.toLowerCase() === tagSearch.toLowerCase()))
+                result.unshift(tagSearch);
+
+            setTagSearchElements(result.slice(0, 4));
+        };
+
+        loadTags();
+    }, [tagSearch]);
 
     const sectionStyle = "flex flex-col rounded-[1.6cqw] bg-primary shadow-default py-[2.5cqw] px-[3.5cqw]";
 
@@ -35,29 +62,50 @@ export default function AddLessonPage({ className = "" }) {
                     </div>
 
                     <div className={`gap-[2.5cqw] ${sectionStyle}`}>
-                        <div className="flex flex-col gap-[0.7cqw]">
-                            <p className="select-none text-text font-default font-semibold text-addLesson-title">{t("AddLesson.LessonSettings.Title")}</p>
-                            <div className="flex flex-row gap-[1.7cqw]">
-                                <TextInputDefault className={`rounded-[0.8cqw]! w-full p-[1.2cqw] h-[4.5cqw] text-addLesson-default! 
+                        <div className="flex flex-col gap-[1cqw]">
+                            <div className="flex flex-col gap-[0.7cqw]">
+                                <p className="select-none text-text font-default font-semibold text-addLesson-title">{t("AddLesson.LessonSettings.Title")}</p>
+                                <div className="flex flex-row gap-[1.7cqw]">
+                                    <TextInputDefault className={`rounded-[0.8cqw]! w-full p-[1.2cqw] h-[4.5cqw] text-addLesson-default! 
                                 ${errors?.titleError ? "outline-error/50!" : ""}`}
-                                    type="outline" placeholder={t("AddLesson.LessonSettings.TitlePlaceholder")}
-                                    value={title}
-                                    onChange={(line) => {
-                                        setTitle(line);
-                                        setErrors(prev => prev ? { ...prev, titleError: undefined } : undefined);
-                                    }}>
-                                    <p className={`select-none font-default text-addLesson-small 
+                                        type="outline" placeholder={t("AddLesson.LessonSettings.TitlePlaceholder")}
+                                        value={title}
+                                        onChange={(line) => {
+                                            setTitle(line);
+                                            setErrors(prev => prev ? { ...prev, titleError: undefined } : undefined);
+                                        }}>
+                                        <p className={`select-none font-default text-addLesson-small 
                                         ${title.length > MAX_TITLE_LENGTH ? 'text-error animate-shake font-medium' : 'text-hint'}`}>
-                                        {title.length}/{MAX_TITLE_LENGTH}
-                                    </p>
-                                </TextInputDefault>
-                                <SimpleButton className={`rounded-[0.8cqw]! px-[1.2cqw]! h-auto gap-[0.8cqw]!`} type="outline">
-                                    <TagIcon className="w-auto h-[2.4cqw]" />
-                                    <p className="text-addLesson-small font-semibold whitespace-nowrap">{t("AddLesson.LessonSettings.Tags")}</p>
-                                </SimpleButton>
+                                            {title.length}/{MAX_TITLE_LENGTH}
+                                        </p>
+                                    </TextInputDefault>
+                                    {tags.length < MAX_TAGS_LENGTH &&
+                                        <ButtonWithDropdown
+                                            button={
+                                                <SimpleButton className="rounded-[0.8cqw]! px-[1.2cqw]! h-[4.5cqw] gap-[0.8cqw]!" type="outline">
+                                                    <TagIcon className="w-auto h-[2.4cqw]" />
+                                                    <p className="text-addLesson-small font-semibold whitespace-nowrap">
+                                                        {t("AddLesson.LessonSettings.Tags")}
+                                                    </p>
+                                                </SimpleButton>
+                                            }
+                                            searchTopic={tagSearch} setSearchTopic={setTagSearch} sortedItems={tagSearchElements}
+                                            selected="" handleSelect={(tag) => { addTag(tag); setTimeout(() => setTagSearch(""), 100); }}
+                                            maxVisibleItems={5} dropdownClassName="!left-auto !right-0 !min-w-[18cqw] !max-w-[30cqw]"
+                                        />
+                                    }
+                                </div>
+                                <div>
+                                    <div className={`${errors?.titleError ? "max-h-[10cqw]" : "max-h-0"} transition-[max-height] duration-300`}>
+                                        <p className="select-none text-error font-medium text-addLesson-default leading-[1.5cqw]">{getAddLessonError(errors?.titleError ?? "")}</p>
+                                    </div>
+                                </div>
                             </div>
-                            <div className={`${errors?.titleError ? "max-h-[10cqw]" : "max-h-0"} transition-[max-height] duration-300`}>
-                                <p className="select-none text-error font-medium text-addLesson-default leading-[1.5cqw]">{getAddLessonError(errors?.titleError ?? "")}</p>
+                            <div className="flex flex-row gap-[1cqw] flex-wrap">
+                                {tags.map((tag, index) => (
+                                    <ButtonWithCrossHover key={index} className="rounded-[0.8cqw] text-addLesson-default font-medium px-[1.2cqw]!
+                                     py-[0.2cqw]!" text={tag} type="outline" onClick={() => removeTag(tag)} />
+                                ))}
                             </div>
                         </div>
                         <div className="flex flex-col gap-[0.7cqw]">
@@ -79,22 +127,23 @@ export default function AddLessonPage({ className = "" }) {
                             </div>
                         </div>
                         <div className="flex flex-row justify-between items-center">
-                            <DropdownDefault className="w-[25cqw]! h-[4.5cqw]! text-addLesson-default!" type="outline"
+                            <SelectWithDropdown className="w-[25cqw]! h-[4.5cqw]! text-addLesson-default!" type="outline"
                                 buttonClassName="rounded-[0.8cqw]! px-[1.2cqw]!"
                                 maxVisibleItems={3} items={["Topic", "Topic2", "Topic3", "Topic4"]} >
                                 {/* <EarthIcon className="h-[3cqw] w-auto mr-[1cqw] text-accent" /> */}
-                            </DropdownDefault>
+                            </SelectWithDropdown>
                             <div className="flex flex-row gap-[1.7cqw]">
-                                <DropdownDefault className="w-auto! h-[4.5cqw]! text-addLesson-default!" type="outline"
+                                <SelectWithDropdown className="w-auto! h-[4.5cqw]! text-addLesson-default!" type="outline"
                                     buttonClassName="rounded-[0.8cqw]! px-[1.2cqw]! gap-[1cqw]!"
                                     maxVisibleItems={3} items={["English", "Topic2Topic2Topic2Topic2", "Topic3", "Topic4"]} >
                                     <p className="text-hint mr-[0.5cqw]">{t("AddLesson.LessonSettings.From")}:</p>
-                                </DropdownDefault>
-                                <DropdownDefault className="w-auto! h-[4.5cqw]! text-addLesson-default!" type="outline"
+                                </SelectWithDropdown>
+                                <SelectWithDropdown className="w-auto! h-[4.5cqw]! text-addLesson-default!" type="outline"
                                     buttonClassName="rounded-[0.8cqw]! px-[1.2cqw]! gap-[1cqw]!"
+                                    dropdownClassName="!left-auto !right-0"
                                     maxVisibleItems={3} items={["Ukrainian", "Topic2", "Topic3", "Topic4"]} >
                                     <p className="text-hint mr-[0.5cqw]">{t("AddLesson.LessonSettings.To")}:</p>
-                                </DropdownDefault>
+                                </SelectWithDropdown>
                             </div>
                         </div>
                     </div>

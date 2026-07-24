@@ -52,11 +52,13 @@ export interface AddLessonRequest {
   description?: string | null;
   /** @minLength 1 */
   topic: string;
-  privacy?: PrivacyType | null;
+  privacy?: PrivacyType;
   fromLanguage?: string | null;
   toLanguage?: string | null;
   /** @maxItems 300 */
   cards: CardRequest[];
+  /** @maxItems 5 */
+  tags?: string[] | null;
 }
 
 export interface AddTopicRequest {
@@ -151,6 +153,11 @@ export interface ShortUserInfoResponse {
   pictureUrl?: string | null;
 }
 
+export interface TagResponse {
+  /** @minLength 1 */
+  text: string;
+}
+
 export interface UpdateCardStatisticsRequest {
   /** @format int64 */
   cardId: number;
@@ -161,5 +168,5 @@ export interface UpdateCardStatisticsRequest {
   /** @format int32 */
   mistakesCount?: number | null;
   userAnswer?: string | null;
-  cardSide?: CardStudySide | null;
+  cardSide?: CardSideType;
 }

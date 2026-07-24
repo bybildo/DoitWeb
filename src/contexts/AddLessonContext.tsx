@@ -6,12 +6,14 @@ import { useAddCardsBuilder } from "@hooks/useAddCardsBuilder";
 import { createContext, useContext, useEffect, useState } from "react";
 import { useGlobalBuild } from "./GlobalContext";
 import { useCreateLesson } from "@hooks/LessonsQueryHooks";
+import { MAX_TAG_TEXT_LENGTH, MAX_TAGS_LENGTH, MIN_TAG_TEXT_LENGTH } from "@constants/length";
 
 export function AddLessonProvider({ children }: any) {
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [privacy, setPrivacy] = useState(PrivacyType.Private);
     const {cards, updateCard, deleteCard, addCard, swapCards} = useAddCardsBuilder();
+    const [tags, setTags] = useState<string[]>([]);
     const [errors, setErrors] = useState<LessonValidationErrors>();
     const {addError} = useGlobalBuild();
     const {mutateAsync : createLesson, isPending : createLessonIsPending} = useCreateLesson(addError, () => {});
@@ -36,7 +38,8 @@ export function AddLessonProvider({ children }: any) {
             fromLanguage: "en",
             toLanguage: "en",
             cards: cardsAdapter(normlizedCards),
-            privacy: privacy
+            privacy: privacy,
+            tags: tags
         };
 
         await createLesson(AddLessonRequestData);
@@ -54,13 +57,26 @@ export function AddLessonProvider({ children }: any) {
         }) as CardRequest);
     }
 
+    function removeTag(tag: string) {
+        setTags(prevTags => prevTags.filter(t => t !== tag));
+    }
+
+    function addTag(tag: string) {
+        if (tags.length >= MAX_TAGS_LENGTH) return;
+        if (tag.length >= MAX_TAG_TEXT_LENGTH) return;
+        if (tag.length < MIN_TAG_TEXT_LENGTH) return;
+        if (tags.includes(tag)) return;
+
+        setTags(prevTags => [...prevTags, tag]);
+    }
+
     useEffect(() => {
         errors?.allErrors?.map(msg => addError(msg));
     }, [errors?.allErrors]);
 
     return (
         <AddLessonContext.Provider value={{ title, setTitle, description, saveLesson, setDescription, cards, privacy, setPrivacy,
-         updateCard, deleteCard, addCard, errors, setErrors, swapCards }}>
+         updateCard, deleteCard, addCard, errors, setErrors, swapCards, tags, addTag, removeTag }}>
             {children}
         </AddLessonContext.Provider>
     );
@@ -82,6 +98,10 @@ type AddLessonContextType = {
     deleteCard: any;
     swapCards: any;
     addCard: any;
+
+    tags: string[];
+    addTag: (tag: string) => void;
+    removeTag: (tag: string) => void;
 
     errors: LessonValidationErrors | undefined;
     setErrors: React.Dispatch<React.SetStateAction<LessonValidationErrors | undefined>>;
