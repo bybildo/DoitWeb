@@ -245,8 +245,7 @@ function CardsTable({ cardsWithProgress }: CTProps) {
                 </div>
 
                 {filtered.map((cardWithProgress, index) => {
-                    const progress = formateProgress(cardWithProgress.progress.stability);
-                    const status = formateProgressStatus(cardWithProgress.progress.status, progress);
+                    const status = formateProgressStatus(cardWithProgress.progress.status, cardWithProgress.progress.percent);
 
                     return (
                         <div key={index} className="grid grid-cols-[3cqw_1fr_1.6fr_12cqw_14cqw_14cqw] items-center px-lessonCS-medium
@@ -268,10 +267,10 @@ function CardsTable({ cardsWithProgress }: CTProps) {
                                 <div className="w-[8cqw] h-[0.7cqw] rounded-full bg-text/10 overflow-hidden">
                                     {cardWithProgress.progress.stability !== null && (
                                         <div className={`h-full rounded-full ${PROGRESS_COLOR[status]}`}
-                                            style={{ width: `${progress}%` }} />
+                                            style={{ width: `${cardWithProgress.progress.percent}%` }} />
                                     )}
                                 </div>
-                                <p className="text-lesson-small font-semibold">{progress}%</p>
+                                <p className="text-lesson-small font-semibold">{cardWithProgress.progress.percent}%</p>
                             </div>
 
                             <p className={`text-lesson-small ${cardWithProgress.progress.nextRepetitionAt ? "text-red-500 font-semibold" : "text-hint"}`}>

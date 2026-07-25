@@ -66,6 +66,7 @@ export interface CardProgressResponse {
   stability: number;
   /** @format date-time */
   nextRepetitionAt: string;
+  percent: number;
 }
 
 export interface CardRequest {

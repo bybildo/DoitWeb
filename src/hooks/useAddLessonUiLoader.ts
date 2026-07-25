@@ -63,7 +63,7 @@ export function useAddLessonUiLoader(tags: string[], topic: string, setTopic: (v
     return {
         tagSearch,
         setTagSearch,
-        tagSearchElements,
+        tagSearchElements,  
         topicSearch,
         setTopicSearch,
         topicSearchElements,

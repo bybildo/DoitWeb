@@ -28,9 +28,9 @@ export default function RecentLesson({ className = "", lessonsList }: Props) {
                 <div className="flex flex-col gap-homeGap-small">
                     <div className="flex flex-row justify-between">
                         <p className="text-home-default text-text/60">Progress</p>
-                        <p className="text-home-default text-accent">{0}%</p>
+                        <p className="text-home-default text-accent">{lessonsList.progress ?? 0}%</p>
                     </div>
-                    <ProcentBar className="w-full h-[0.6cqw]" percent={0} />
+                    <ProcentBar className="w-full h-[0.6cqw]" percent={lessonsList.progress ?? 0} />
                 </div>
                 <div className="flex flex-row justify-between">
                     <div className="flex flex-row items-center gap-[0.3cqw]">
