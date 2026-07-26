@@ -1,0 +1,342 @@
+import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+
+type Card = {
+    term: string;
+    definition: string;
+};
+
+type SeparatorOption = "default" | "custom";
+
+type Props = {
+    onCancel: () => void;
+    onImport: (cards: Card[]) => void;
+};
+
+export default function ImportFromText({ onCancel, onImport }: Props) {
+    const { t } = useTranslation();
+    const textareaRef = useRef<HTMLTextAreaElement>(null);
+    const betweenWordsInputRef = useRef<HTMLInputElement>(null);
+    const betweenCardsInputRef = useRef<HTMLInputElement>(null);
+
+    const [selectedWordsOption, setSelectedWordsOption] = useState<SeparatorOption>("default");
+    const [selectedCardsOption, setSelectedCardsOption] = useState<SeparatorOption>("default");
+    const [exampleCards, setExampleCards] = useState<Card[]>([]);
+
+    const autoResize = () => {
+        const el = textareaRef.current;
+        if (!el) return;
+        el.style.height = "auto";
+        el.style.height = `${el.scrollHeight}px`;
+    };
+
+    useEffect(() => {
+        updatePlaceholder();
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    useEffect(() => {
+        updatePlaceholder();
+        getCards(true);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selectedWordsOption, selectedCardsOption]);
+
+    const handleKeyDown = (
+        e: React.KeyboardEvent<HTMLTextAreaElement | HTMLInputElement>,
+        ref: React.RefObject<HTMLTextAreaElement | HTMLInputElement | null>
+    ) => {
+        const textarea = ref.current;
+        if (!textarea) return;
+
+        if (e.key === "Tab") {
+            e.preventDefault();
+            const start = textarea.selectionStart ?? 0;
+            const end = textarea.selectionEnd ?? 0;
+            const value = textarea.value;
+
+            if (ref === textareaRef) {
+                textarea.value = value.substring(0, start) + "\t" + value.substring(end);
+                textarea.selectionStart = textarea.selectionEnd = start + 1;
+            } else {
+                if (value.length > 10) return;
+                textarea.value = value.substring(0, start) + "\\t" + value.substring(end);
+                textarea.selectionStart = textarea.selectionEnd = start + 2;
+            }
+        }
+
+        if (e.key === "Enter") {
+            if (ref === textareaRef) return;
+            e.preventDefault();
+            const start = textarea.selectionStart ?? 0;
+            const end = textarea.selectionEnd ?? 0;
+            const value = textarea.value;
+            if (value.length > 10) return;
+            textarea.value = value.substring(0, start) + "\\n" + value.substring(end);
+            textarea.selectionStart = textarea.selectionEnd = start + 2;
+        }
+    };
+
+    const selectWordsOption = (option: SeparatorOption) => {
+        setSelectedWordsOption(option);
+        if (option === "custom") betweenWordsInputRef.current?.focus();
+    };
+
+    const selectCardsOption = (option: SeparatorOption) => {
+        setSelectedCardsOption(option);
+        if (option === "custom") betweenCardsInputRef.current?.focus();
+    };
+
+    const handleWordsUnFocus = () => {
+        const input = betweenWordsInputRef.current?.value ?? "";
+        if (!input.includes(" ") && input.length < 1) setSelectedWordsOption("default");
+        getCards(true);
+    };
+
+    const handleCardsUnFocus = () => {
+        const input = betweenCardsInputRef.current?.value ?? "";
+        if (!input.includes(" ") && input.length < 1) setSelectedCardsOption("default");
+        getCards(true);
+    };
+
+    function getSeparators(): { wordSeparator: string; cardSeparator: string } {
+        let wordSeparator =
+            selectedWordsOption === "default" ? "\t" : betweenWordsInputRef.current?.value ?? "";
+        let cardSeparator =
+            selectedCardsOption === "default" ? "\n" : betweenCardsInputRef.current?.value ?? "";
+
+        wordSeparator = wordSeparator.replace(/\\t/g, "\t").replace(/\\n/g, "\n");
+        cardSeparator = cardSeparator.replace(/\\t/g, "\t").replace(/\\n/g, "\n");
+
+        return { wordSeparator, cardSeparator };
+    }
+
+    function updatePlaceholder() {
+        const textarea = textareaRef.current;
+        if (!textarea) return;
+
+        const { wordSeparator, cardSeparator } = getSeparators();
+
+        textarea.placeholder =
+            "Term" + wordSeparator + "Definition" + cardSeparator +
+            "Term" + wordSeparator + "Definition" + cardSeparator +
+            "Term" + wordSeparator + "Definition";
+    }
+
+    function getCards(isExample: true): void;
+    function getCards(isExample: false): Card[];
+    function getCards(isExample: boolean): Card[] | void {
+        const userInput = textareaRef.current?.value ?? "";
+
+        if (userInput === "") {
+            if (isExample) setExampleCards([]);
+            return isExample ? undefined : [];
+        }
+
+        const { wordSeparator, cardSeparator } = getSeparators();
+        const cards: Card[] = [];
+
+        if (wordSeparator !== cardSeparator) {
+            const lines = userInput.split(cardSeparator);
+            for (let i = 0; i < lines.length; i++) {
+                const separatorIndex = lines[i].indexOf(wordSeparator);
+
+                if (separatorIndex !== -1) {
+                    const term = lines[i].slice(0, separatorIndex);
+                    const definition = lines[i].slice(separatorIndex + wordSeparator.length);
+                    cards.push({ term, definition });
+                } else {
+                    cards.push({ term: lines[i], definition: "" });
+                }
+
+                if (isExample && i === 2) {
+                    setExampleCards(cards);
+                    return;
+                }
+            }
+        } else {
+            const parts = userInput.split(wordSeparator);
+            for (let i = 0; i < parts.length; i += 2) {
+                const term = parts[i];
+                const definition = parts[i + 1] ?? "";
+                cards.push({ term, definition });
+
+                if (isExample && cards.length === 3) {
+                    setExampleCards(cards);
+                    return;
+                }
+            }
+        }
+
+        if (isExample) {
+            setExampleCards(cards);
+            return;
+        }
+        return cards;
+    }
+
+    return (
+        <div className="flex flex-col gap-[2.5cqw]">
+            <div className="flex flex-col gap-[1cqw]">
+                <p className="select-none font-default font-semibold text-addLesson-default text-text">
+                    {t("Import.Text.Title")}
+                </p>
+
+                <div className="flex flex-col gap-[0.8cqw]">
+                    <textarea
+                        maxLength={160000}
+                        translate="no"
+                        ref={textareaRef}
+                        className="w-full min-h-[16cqw] max-h-[16cqw] resize-none outline-none rounded-[0.8cqw]
+                    border border-hint/30 focus:border-accent/50 bg-primary
+                    px-[1.2cqw] py-[1.2cqw] font-default font-normal text-addLesson-default
+                    text-text leading-[2.3cqw] placeholder:text-hint transition-colors"
+                        onChange={() => {
+                            autoResize();
+                            getCards(true);
+                        }}
+                        onKeyDown={(e) => handleKeyDown(e, textareaRef)}
+                    ></textarea>
+
+                    <div className="flex gap-[1cqw] justify-end">
+                        <button
+                            type="button"
+                            onClick={onCancel}
+                            className="select-none rounded-[0.8cqw] px-[1.4cqw] py-[0.7cqw]
+                        font-default font-semibold text-addLesson-small text-hint
+                        border border-hint/30 hover:bg-hint/10 transition-colors"
+                        >
+                            {t("Import.Text.Cancel")}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => onImport(getCards(false))}
+                            className="select-none rounded-[0.8cqw] px-[1.4cqw] py-[0.7cqw]
+                        font-default font-semibold text-addLesson-small text-white
+                        bg-accent hover:bg-accent/90 transition-colors"
+                        >
+                            {t("Import.Text.Import")}
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div className="flex flex-row gap-[1.7cqw]">
+                <SeparatorControl
+                    label={t("Import.Text.BetweenWords")}
+                    defaultLabel={t("Import.Text.Tab")}
+                    customLabel={t("Import.Text.Custom")}
+                    placeholder={t("Import.Text.CustomPlaceholder")}
+                    option={selectedWordsOption}
+                    onSelect={selectWordsOption}
+                    inputRef={betweenWordsInputRef}
+                    onInputChange={updatePlaceholder}
+                    onInputBlur={handleWordsUnFocus}
+                    onInputKeyDown={(e) => handleKeyDown(e, betweenWordsInputRef)}
+                />
+                <SeparatorControl
+                    label={t("Import.Text.BetweenCards")}
+                    defaultLabel={t("Import.Text.NewLine")}
+                    customLabel={t("Import.Text.Custom")}
+                    placeholder={t("Import.Text.CustomPlaceholder")}
+                    option={selectedCardsOption}
+                    onSelect={selectCardsOption}
+                    inputRef={betweenCardsInputRef}
+                    onInputChange={updatePlaceholder}
+                    onInputBlur={handleCardsUnFocus}
+                    onInputKeyDown={(e) => handleKeyDown(e, betweenCardsInputRef)}
+                />
+            </div>
+
+            <div className="flex flex-col gap-[0.8cqw]">
+                <p className="select-none font-default font-semibold text-addLesson-default text-text">
+                    {t("Import.Text.Preview")}
+                </p>
+                <div className="flex flex-col gap-[0.6cqw]">
+                    {(exampleCards.length > 0 ? exampleCards : [{ term: "", definition: "" }]).map(
+                        (card, index) => (
+                            <div
+                                key={index}
+                                className="flex items-center gap-[1.2cqw] rounded-[0.8cqw]
+                                border border-hint/20 px-[1.2cqw] py-[1cqw]"
+                            >
+                                <p className="flex-1 truncate font-default text-addLesson-default text-text">
+                                    {card.term || <span className="text-hint">{t("Import.Text.Term")}</span>}
+                                </p>
+                                <span className="w-px h-[1.4cqw] bg-hint/20" />
+                                <p className="flex-1 truncate font-default text-addLesson-default text-text">
+                                    {card.definition || <span className="text-hint">{t("Import.Text.Definition")}</span>}
+                                </p>
+                            </div>
+                        )
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}
+
+type SeparatorControlProps = {
+    label: string;
+    defaultLabel: string;
+    customLabel: string;
+    placeholder: string;
+    option: SeparatorOption;
+    onSelect: (option: SeparatorOption) => void;
+    inputRef: React.RefObject<HTMLInputElement | null>;
+    onInputChange: () => void;
+    onInputBlur: () => void;
+    onInputKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => void;
+};
+
+function SeparatorControl({
+    label,
+    defaultLabel,
+    customLabel,
+    placeholder,
+    option,
+    onSelect,
+    inputRef,
+    onInputChange,
+    onInputBlur,
+    onInputKeyDown,
+}: SeparatorControlProps) {
+    return (
+        <div className="flex flex-col gap-[0.6cqw] flex-1">
+            <p className="select-none font-default font-semibold text-addLesson-default text-text">
+                {label}
+            </p>
+            <div className="flex items-center gap-[0.4cqw] rounded-[0.8cqw] bg-hint/10 p-[0.3cqw]">
+                <button
+                    type="button"
+                    onClick={() => onSelect("default")}
+                    className={`flex-1 select-none rounded-[0.6cqw] py-[0.6cqw] text-addLesson-small font-default font-semibold
+                    transition-colors ${option === "default" ? "bg-primary text-accent shadow-sm" : "text-hint hover:text-text"}`}
+                >
+                    {defaultLabel}
+                </button>
+                <button
+                    type="button"
+                    onClick={() => onSelect("custom")}
+                    className={`flex-1 select-none rounded-[0.6cqw] py-[0.6cqw] text-addLesson-small font-default font-semibold
+                    transition-colors ${option === "custom" ? "bg-primary text-accent shadow-sm" : "text-hint hover:text-text"}`}
+                >
+                    {customLabel}
+                </button>
+            </div>
+            <input
+                ref={inputRef}
+                type="text"
+                maxLength={10}
+                placeholder={placeholder}
+                onFocus={() => onSelect("custom")}
+                onChange={onInputChange}
+                onBlur={onInputBlur}
+                onKeyDown={onInputKeyDown}
+                className={`w-full rounded-[0.6cqw] border border-hint/30 focus:border-accent/50
+                px-[1cqw] py-[0.6cqw] text-addLesson-small font-default text-text placeholder:text-hint
+                outline-none transition-all duration-200
+                ${option === "custom" ? "opacity-100 max-h-[3cqw]" : "opacity-0 max-h-0 py-0 border-0 pointer-events-none"}`}
+            />
+        </div>
+    );
+}

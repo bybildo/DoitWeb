@@ -79,5 +79,12 @@ export function useAddCardsBuilder() {
         }, 0);
     }, []);
 
-    return { cards, updateCard, swapCards, deleteCard, addCard };
+    const addCards = useCallback((cards: { term: string, definition: string }[]) => {
+        setCards(prev => {
+            return recalculatePositions([...prev.filter(card => card.position !== 'End'), ...cards.map<CardInBuilder>(card => ({ id: guid(), ...card, position: 'End' }))]);
+        });
+        addCard();
+    }, []);
+
+    return { cards, updateCard, swapCards, deleteCard, addCard, addCards };
 }

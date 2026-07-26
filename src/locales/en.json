@@ -119,5 +119,27 @@
     "LanguageCode": {
         "en": "English",
         "uk": "Ukrainian"
+    },
+    "Import": {
+        "Title": "Import",
+        "Soon": "Soon",
+        "Methods": {
+            "Text": "Import from text",
+            "File": "Import from file"
+        },
+        "Text": {
+            "Title": "Import copied text here",
+            "Cancel": "Cancel",
+            "Import": "Import",
+            "BetweenWords": "Between term and definition",
+            "BetweenCards": "Between flashcards",
+            "Tab": "Tab",
+            "NewLine": "New line",
+            "Custom": "Custom",
+            "CustomPlaceholder": "your symbols",
+            "Preview": "Preview",
+            "Term": "Term",
+            "Definition": "Definition"
+        }
     }
 }

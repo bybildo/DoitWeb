@@ -12,7 +12,7 @@ export function AddLessonProvider({ children }: any) {
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [privacy, setPrivacy] = useState(PrivacyType.Private);
-    const {cards, updateCard, deleteCard, addCard, swapCards} = useAddCardsBuilder();
+    const {cards, updateCard, deleteCard, addCard, addCards, swapCards} = useAddCardsBuilder();
     const [tags, setTags] = useState<string[]>([]);
     const [topic, setTopic] = useState("");
     const [termLanguageCode, setTermLanguageCode] = useState("en");
@@ -78,7 +78,7 @@ export function AddLessonProvider({ children }: any) {
     }, [errors?.allErrors]);
 
     return (
-        <AddLessonContext.Provider value={{ title, setTitle, description, saveLesson, setDescription, cards, privacy, setPrivacy,
+        <AddLessonContext.Provider value={{ title, setTitle, description, saveLesson, setDescription, cards, privacy, setPrivacy, addCards,
          updateCard, deleteCard, addCard, errors, setErrors, swapCards, tags, addTag, removeTag, topic, setTopic, termLanguageCode, 
          setTermLanguageCode, definitionLanguageCode, setDefinitionLanguageCode }}>
             {children}
@@ -102,6 +102,7 @@ type AddLessonContextType = {
     deleteCard: any;
     swapCards: any;
     addCard: any;
+    addCards: (cards: { term: string, definition: string }[]) => void;
 
     tags: string[];
     addTag: (tag: string) => void;
