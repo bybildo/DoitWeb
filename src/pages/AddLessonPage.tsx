@@ -13,10 +13,12 @@ import { MAX_TITLE_LENGTH, MAX_DESCRIPTION_LENGTH, MAX_TAGS_LENGTH } from "@cons
 import { useTranslation } from "react-i18next"
 import { useAddLessonBuild } from "@contexts/AddLessonContext";
 import { getAddLessonError } from "@utils/ErrorHelper";
-import AccessMethodDropdown from "@components/AccessMethodDropdown";
+import SetPrivacyDropdown from "@components/SetPrivacyDropdown";
 import ButtonWithCrossHover from "@components/ui/ButtonWithCrossHover";
 import ButtonWithDropdown from "@components/ButtonWithDropdown";
 import { useAddLessonUiLoader } from "@hooks/useAddLessonUiLoader";
+import { useState } from "react";
+import Import from "@components/Import";
 
 export default function AddLessonPage({ className = "" }) {
     const { t } = useTranslation();
@@ -30,6 +32,8 @@ export default function AddLessonPage({ className = "" }) {
 
     const sectionStyle = "flex flex-col rounded-[1.6cqw] bg-primary shadow-default py-[2.5cqw] px-[3.5cqw]";
 
+    const [isImportOpen, setIsImportOpen] = useState(false);
+
     return (
         <div className={`@container flex flex-col items-center py-[1vw] ${className}`}>
             <div className="@container w-[clamp(30vw,55rem,90vw)]">
@@ -37,7 +41,7 @@ export default function AddLessonPage({ className = "" }) {
                     <div className={`gap-[0.2cqw] ${sectionStyle}`}>
                         <div className="flex flex-row justify-between items-center">
                             <p className="select-none font-default font-semibold text-addLesson-header">{t("AddLesson.Title")}</p>
-                            <AccessMethodDropdown value={privacy} onChange={setPrivacy} />
+                            <SetPrivacyDropdown value={privacy} onChange={setPrivacy} />
                         </div>
                         <p className="select-none text-hint font-default font-normal text-addLesson-default">{t("AddLesson.TitlePlaceholder")}</p>
                     </div>
@@ -138,10 +142,12 @@ export default function AddLessonPage({ className = "" }) {
                         <div className="flex flex-row justify-between items-center">
                             <div className="flex flex-row items-center gap-[2cqw]">
                                 <p className="select-none text-hint text-addLesson-default" >{cards.length - 1} {t("AddLesson.CardManagement.Cards")}</p>
-                                <SimpleButton className={`rounded-[0.8cqw]! px-[1.2cqw]! h-[4.5cqw] gap-[0.8cqw]!`} type="outline">
+                                <SimpleButton className={`rounded-[0.8cqw]! px-[1.2cqw]! h-[4.5cqw] gap-[0.8cqw]!`} type="outline"
+                                    onClick={() => setIsImportOpen(true)}>
                                     <ImportIcon className="w-auto h-[2.8cqw]" />
                                     <p className="text-addLesson-small font-semibold whitespace-nowrap" >{t("AddLesson.CardManagement.Import")}</p>
                                 </SimpleButton>
+                                {isImportOpen && <Import onClose={() => setIsImportOpen(false)} />}
                             </div>
                             <SimpleButton className={`rounded-[0.8cqw]! px-[1.2cqw]! h-[4.5cqw] gap-[0.8cqw]!`} type="outline"
                                 onClick={swapCards}>

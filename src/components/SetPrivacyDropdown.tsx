@@ -6,10 +6,11 @@ import LockIcon from "@components/icons/lock";
 import ArrowShortIcon from "@components/icons/arrowShort";
 import SimpleButton from "@components/ui/SimpleButton";
 import { PrivacyType } from "@api/dtos";
+import { privacyIcon } from "@utils/UiHelper";
 
 const OPTIONS = [
-    { value: PrivacyType.Public, icon: PlanetIcon, title: "Public", description: "PublicDescription" },
-    { value: PrivacyType.Private, icon: LockIcon, title: "Private", description: "PrivateDescription" },
+    { value: PrivacyType.Public, icon: privacyIcon(PrivacyType.Public), title: "Public", description: "PublicDescription" },
+    { value: PrivacyType.Private, icon: privacyIcon(PrivacyType.Private), title: "Private", description: "PrivateDescription" },
 ];
 
 type Props = {
@@ -18,7 +19,7 @@ type Props = {
     className?: string;
 }
 
-export default function AccessMethodDropdown({ value = PrivacyType.Public, onChange, className = "" }: Props) {
+export default function SetPrivacyDropdown({ value = PrivacyType.Public, onChange, className = "" }: Props) {
     const { t } = useTranslation();
     const [open, setOpen] = useState(false);
     const ref = useRef<HTMLDivElement | null>(null);

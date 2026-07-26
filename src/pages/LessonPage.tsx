@@ -1,4 +1,4 @@
-import { CardProgressStatusType, type CardWithProgressResponse } from "@api/dtos";
+import { CardProgressStatusType, PrivacyType, type CardWithProgressResponse } from "@api/dtos";
 import type { TextWithRoute } from "@app-types/types";
 import CalendarIcon from "@components/icons/calendar";
 import CardsSetIcon from "@components/icons/cardsSet";
@@ -8,8 +8,9 @@ import PlanetIcon from "@components/icons/planet";
 import SearchIcon from "@components/icons/search";
 import CircularProgressBar from "@components/ui/CircularProgressBar";
 import { useLessonsLoader } from "@hooks/LessonsQueryHooks";
-import { formateProgress, formateProgressStatus } from "@utils/CardLearningFormatter";
+import { formateProgressStatus } from "@utils/CardLearningFormatter";
 import { DateFormatter } from "@utils/DateFormatter";
+import { privacyIcon } from "@utils/UiHelper";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
@@ -40,6 +41,8 @@ export default function LessonPage() {
         { text: "Урок 2", route: "/lesson/2" },
     ];
 
+    const PrivacyIcon = lesson ? privacyIcon(lesson.privacy) : null;
+
     const tagStyle = `text-lesson-small text-accent py-lessonSS-small px-lessonSS-medium gap-lessonG-regular
     rounded-lesson-small bg-accent/8 font-semibold select-none cursor-pointer`;
 
@@ -51,6 +54,7 @@ export default function LessonPage() {
     if (isError) return <div>Ошибка</div>;
     if (!lesson) return <div></div>;
 
+    console.log(lesson);
     return (
         <div className={`@container flex flex-col items-center py-[1vw]}`}>
             <div className="@container w-[clamp(30vw,55rem,90vw)]">
@@ -68,7 +72,11 @@ export default function LessonPage() {
                                 <div className="flex flex-row gap-lessonG-regular">
                                     {lesson?.tags?.map((tag, index) =>
                                         (<p className={tagStyle} key={index}>{tag}</p>))}
-                                    <p className={tagStyle + " cursor-default text-hint bg-hint/20"}>{lesson?.privacy}</p>
+                                    <div className={`${tagStyle} flex flex-row items-center gap-lessonG-small cursor-default!
+                                    ${lesson?.privacy != PrivacyType.Public && "text-hint bg-hint/20"}`}>
+                                        {PrivacyIcon && <PrivacyIcon className="w-auto h-[1.5cqw]" />}
+                                        <p>{lesson?.privacy}</p>
+                                    </div>
                                 </div>
 
                                 <div className="flex flex-col gap-lessonG-regular">
@@ -132,7 +140,7 @@ function LessonInformationElement({ title, info, SvgElement, img }: LIEProps) {
     return (
         <div className="flex flex-row items-center gap-lessonG-regular">
             <div className="relative w-[4cqw] h-[4cqw]">
-                {img && !isImgError ? (<img className="w-full h-full rounded-full select-none bg-text/5" src={img} 
+                {img && !isImgError ? (<img className="w-full h-full rounded-full select-none bg-text/5" src={img}
                     onError={() => setImgError(true)} />)
                     : (<div className="w-full h-full rounded-lesson-small bg-text/5"></div>)}
 
