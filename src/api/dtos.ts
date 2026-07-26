@@ -24,6 +24,12 @@ export enum PrivacyType {
   Private = "Private",
 }
 
+export enum LearningMemorizationType {
+  Quick = "Quick",
+  Standard = "Standard",
+  Deep = "Deep",
+}
+
 export enum CardSideType {
   Term = "Term",
   Definition = "Definition",
@@ -66,6 +72,7 @@ export interface CardProgressResponse {
   stability: number;
   /** @format date-time */
   nextRepetitionAt: string;
+  /** @format int32 */
   percent: number;
 }
 
@@ -142,6 +149,11 @@ export interface LoginUserRequest {
   googleToken?: string | null;
 }
 
+export interface QuizletExportRequest {
+  /** @minLength 1 */
+  quizletPath: string;
+}
+
 export interface ShortUserInfoResponse {
   id?: string | null;
   name?: string | null;
@@ -169,4 +181,10 @@ export interface UpdateCardStatisticsRequest {
   mistakesCount?: number | null;
   userAnswer?: string | null;
   cardSide?: CardSideType;
+}
+
+export interface UpdateLearningMemorizationRequest {
+  /** @format uuid */
+  lessonId: string;
+  memorizationType: LearningMemorizationType;
 }

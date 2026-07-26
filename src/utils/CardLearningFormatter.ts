@@ -1,5 +1,5 @@
 import {CardProgressStatusType} from "@api/dtos";
-import { LearningMemorizationType } from "@app-types/types";
+import { LearningMemorizationType } from "@api/dtos";
 
 function compareStabilityDaysValue(type: LearningMemorizationType): number {
     switch (type) {

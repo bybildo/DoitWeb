@@ -125,7 +125,8 @@
         "Soon": "Soon",
         "Methods": {
             "Text": "Import from text",
-            "File": "Import from file"
+            "File": "Import from file",
+            "Quizlet": "Import from Quizlet"
         },
         "Text": {
             "Title": "Import copied text here",
@@ -140,6 +141,16 @@
             "Preview": "Preview",
             "Term": "Term",
             "Definition": "Definition"
+        },
+        "Quizlet": {
+            "Title": "Import from Quizlet",
+            "Description": "Paste a link to a Quizlet set, or use the button to grab it straight from your clipboard.",
+            "Placeholder": "https://quizlet.com/...",
+            "PasteAndImport": "Paste & import",
+            "Loading": "Importing...",
+            "Error": "Couldn't import this set. Check the link and try again.",
+            "ClipboardError": "Couldn't read clipboard. Paste the link manually.",
+            "LoadingHint": "This can take a moment while we fetch the set..."
         }
     }
 }

@@ -9,7 +9,7 @@ export default function ErrorDisplayLayout() {
 
     return(
         <>
-        <ErrorDisplay className="z-100" errors={allErrors} translateFunc={getAddLessonError} removeError={removeError} />
+        <ErrorDisplay className="z-1000" errors={allErrors} translateFunc={getAddLessonError} removeError={removeError} />
         <main>
             <Outlet />
         </main>

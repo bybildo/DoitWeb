@@ -81,7 +81,7 @@ export function useAddCardsBuilder() {
 
     const addCards = useCallback((cards: { term: string, definition: string }[]) => {
         setCards(prev => {
-            return recalculatePositions([...prev.filter(card => card.position !== 'End'), ...cards.map<CardInBuilder>(card => ({ id: guid(), ...card, position: 'End' }))]);
+            return recalculatePositions([...prev.filter(card => card.term !== '' && card.definition !== ''), ...cards.map<CardInBuilder>(card => ({ id: guid(), ...card, position: 'End' }))]);
         });
         addCard();
     }, []);

@@ -23,9 +23,3 @@ export type OptionalCard = {
     card: CardResponse, 
     isCorrect: boolean 
 }
-
-export enum LearningMemorizationType {
-  Quick = "Quick",
-  Standard = "Standard",
-  Deep = "Deep"
-}
