@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import ImportFromText from "./imports/ImportFromText";
 import ImportFromQuizlet from "./imports/ImportFromQuizlet";
+import GenerateFromAI from "./imports/GenerateFromAI";
 
 type Card = {
     term: string;
     definition: string;
 };
 
-type ImportMethod = "text" | "quizlet" | "file";
+type ImportMethod = "text" | "quizlet" | "generate" | "file";
 
 type MethodConfig = {
     id: ImportMethod;
@@ -19,6 +20,7 @@ type MethodConfig = {
 const METHODS: MethodConfig[] = [
     { id: "text", labelKey: "Import.Methods.Text", available: true },
     { id: "quizlet", labelKey: "Import.Methods.Quizlet", available: true },
+    { id: "generate", labelKey: "Import.Methods.Generate", available: true },
     { id: "file", labelKey: "Import.Methods.File", available: false },
 ];
 
@@ -82,8 +84,10 @@ export default function Import({ onClose, onImport }: Props) {
                     </div>
                 </div>
 
-                {/* Content */}
                 <div className="flex-1 px-[2.5cqw] py-[3cqw] overflow-y-auto">
+                    {selectedMethod === "generate" && (
+                        <GenerateFromAI onCancel={onClose} onImport={onImport} />
+                    )}
                     {selectedMethod === "text" && (
                         <ImportFromText onCancel={onClose} onImport={onImport} />
                     )}

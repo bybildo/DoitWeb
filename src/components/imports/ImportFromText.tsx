@@ -1,3 +1,5 @@
+import CheckIcon from "@components/icons/check";
+import CopyIcon from "@components/icons/copy";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -7,11 +9,17 @@ type Card = {
 };
 
 type SeparatorOption = "default" | "custom";
+type ImportFormat = "text" | "json";
 
 type Props = {
     onCancel: () => void;
     onImport: (cards: Card[]) => void;
 };
+
+const JSON_EXAMPLE = `[
+  { "term": "Bonjour", "definition": "Hello" },
+  { "term": "Merci", "definition": "Thank you" }
+]`;
 
 export default function ImportFromText({ onCancel, onImport }: Props) {
     const { t } = useTranslation();
@@ -19,9 +27,12 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
     const betweenWordsInputRef = useRef<HTMLInputElement>(null);
     const betweenCardsInputRef = useRef<HTMLInputElement>(null);
 
+    const [format, setFormat] = useState<ImportFormat>("text");
     const [selectedWordsOption, setSelectedWordsOption] = useState<SeparatorOption>("default");
     const [selectedCardsOption, setSelectedCardsOption] = useState<SeparatorOption>("default");
     const [exampleCards, setExampleCards] = useState<Card[]>([]);
+    const [jsonError, setJsonError] = useState<string | null>(null);
+    const [exampleCopied, setExampleCopied] = useState(false);
 
     const autoResize = () => {
         const el = textareaRef.current;
@@ -31,14 +42,19 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
     };
 
     useEffect(() => {
-        updatePlaceholder();
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+        if (format === "text") {
+            updatePlaceholder();
+            getCards(true);
+        } else {
+            setJsonError(null);
+            parseJson(true);
+        }
+    }, [format]);
 
     useEffect(() => {
+        if (format !== "text") return;
         updatePlaceholder();
         getCards(true);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [selectedWordsOption, selectedCardsOption]);
 
     const handleKeyDown = (
@@ -49,6 +65,7 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
         if (!textarea) return;
 
         if (e.key === "Tab") {
+            if (format === "json" && ref === textareaRef) return;
             e.preventDefault();
             const start = textarea.selectionStart ?? 0;
             const end = textarea.selectionEnd ?? 0;
@@ -174,28 +191,149 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
         return cards;
     }
 
+    function parseJsonCards(): Card[] {
+        const userInput = textareaRef.current?.value ?? "";
+        if (userInput.trim() === "") return [];
+
+        let parsed: unknown;
+        try {
+            parsed = JSON.parse(userInput);
+        } catch {
+            throw new Error(t("Import.Text.JsonInvalid"));
+        }
+
+        if (!Array.isArray(parsed)) {
+            throw new Error(t("Import.Text.JsonNotArray"));
+        }
+
+        const cards: Card[] = parsed.map((item, index) => {
+            if (
+                typeof item !== "object" ||
+                item === null ||
+                typeof (item as any).term !== "string" ||
+                typeof (item as any).definition !== "string"
+            ) {
+                throw new Error(t("Import.Text.JsonInvalidItem", { index: index + 1 }));
+            }
+            return { term: (item as any).term, definition: (item as any).definition };
+        });
+
+        return cards;
+    }
+
+    function parseJson(isExample: boolean): Card[] | void {
+        try {
+            const cards = parseJsonCards();
+            setJsonError(null);
+            if (isExample) {
+                setExampleCards(cards.slice(0, 3));
+                return;
+            }
+            return cards;
+        } catch (err: any) {
+            setJsonError(err.message);
+            if (isExample) setExampleCards([]);
+            return isExample ? undefined : [];
+        }
+    }
+
+    const handleImportClick = () => {
+        if (format === "text") {
+            onImport(getCards(false));
+        } else {
+            const cards = parseJson(false);
+            if (cards && cards.length > 0) onImport(cards);
+        }
+    };
+
+    const handleCopyExample = async () => {
+        try {
+            await navigator.clipboard.writeText(JSON_EXAMPLE);
+        } catch {
+            // clipboard access failed silently — still fill the textarea below
+        }
+
+        setExampleCopied(true);
+        setTimeout(() => setExampleCopied(false), 1500);
+    };
+
     return (
         <div className="flex flex-col gap-[2.5cqw]">
             <div className="flex flex-col gap-[1cqw]">
-                <p className="select-none font-default font-semibold text-addLesson-default text-text">
-                    {t("Import.Text.Title")}
-                </p>
+                <div className="flex items-center justify-between gap-[1cqw]">
+                    <p className="select-none font-default font-semibold text-addLesson-default text-text">
+                        {t("Import.Text.Title")}
+                    </p>
+
+                    <div className="flex items-center gap-[0.3cqw] rounded-[0.8cqw] bg-hint/10 p-[0.3cqw]">
+                        <button
+                            type="button"
+                            onClick={() => setFormat("text")}
+                            className={`select-none rounded-[0.6cqw] px-[1cqw] py-[0.5cqw] text-addLesson-small font-default font-semibold
+                            transition-colors ${format === "text" ? "bg-primary text-accent shadow-sm" : "text-hint hover:text-text"}`}
+                        >
+                            {t("Import.Text.FormatText")}
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setFormat("json")}
+                            className={`select-none rounded-[0.6cqw] px-[1cqw] py-[0.5cqw] text-addLesson-small font-default font-semibold
+                            transition-colors ${format === "json" ? "bg-primary text-accent shadow-sm" : "text-hint hover:text-text"}`}
+                        >
+                            {t("Import.Text.FormatJson")}
+                        </button>
+                    </div>
+                </div>
 
                 <div className="flex flex-col gap-[0.8cqw]">
-                    <textarea
-                        maxLength={160000}
-                        translate="no"
-                        ref={textareaRef}
-                        className="w-full min-h-[16cqw] max-h-[16cqw] resize-none outline-none rounded-[0.8cqw]
-                    border border-hint/30 focus:border-accent/50 bg-primary
-                    px-[1.2cqw] py-[1.2cqw] font-default font-normal text-addLesson-default
-                    text-text leading-[2.3cqw] placeholder:text-hint transition-colors"
-                        onChange={() => {
-                            autoResize();
-                            getCards(true);
-                        }}
-                        onKeyDown={(e) => handleKeyDown(e, textareaRef)}
-                    ></textarea>
+                    <div className="relative">
+                        <textarea
+                            maxLength={160000}
+                            translate="no"
+                            ref={textareaRef}
+                            placeholder={format === "json" ? JSON_EXAMPLE : undefined}
+                            className={`w-full min-h-[16cqw] max-h-[16cqw] resize-none outline-none rounded-[0.8cqw]
+                            border bg-primary px-[1.2cqw] pt-[1.2cqw] font-default font-normal text-addLesson-default
+                            text-text leading-[2.3cqw] placeholder:text-hint transition-colors
+                            ${format === "json" ? "font-mono! pb-[3.2cqw]" : "pb-[1.2cqw]"}
+                            ${jsonError ? "border-error/50 focus:border-error" : "border-hint/30 focus:border-accent/50"}`}
+                            onChange={() => {
+                                autoResize();
+                                if (format === "text") getCards(true);
+                                else parseJson(true);
+                            }}
+                            onKeyDown={(e) => handleKeyDown(e, textareaRef)}
+                        ></textarea>
+
+                        {format === "json" && (
+                            <button
+                                type="button"
+                                onClick={handleCopyExample}
+                                className="absolute left-[1cqw] bottom-[0.8cqw] flex items-center gap-[0.5cqw]
+                                select-none rounded-[0.6cqw] px-[0.9cqw] py-[0.4cqw]
+                                font-default font-semibold text-[1.2cqw] transition-colors
+                                bg-hint/10 text-hint hover:bg-accent/10 hover:text-accent"
+                            >
+                                {exampleCopied ? (
+                                    <>
+                                        <CheckIcon className="w-[1.2cqw] h-[1.2cqw]" />
+                                        {t("Import.Text.Copied")}
+                                    </>
+                                ) : (
+                                    <>
+                                        <CopyIcon className="w-[1.2cqw] h-[1.2cqw]" />
+                                        {t("Import.Text.CopyExample")}
+                                    </>
+                                )}
+                            </button>
+                        )}
+                    </div>
+
+                    {format === "json" && jsonError && (
+                        <p className="select-none font-default font-medium text-addLesson-small text-error">
+                            {jsonError}
+                        </p>
+                    )}
 
                     <div className="flex gap-[1cqw] justify-end">
                         <button
@@ -209,7 +347,7 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
                         </button>
                         <button
                             type="button"
-                            onClick={() => onImport(getCards(false))}
+                            onClick={handleImportClick}
                             className="select-none rounded-[0.8cqw] px-[1.4cqw] py-[0.7cqw]
                         font-default font-semibold text-addLesson-small text-white
                         bg-accent hover:bg-accent/90 transition-colors"
@@ -220,32 +358,34 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
                 </div>
             </div>
 
-            <div className="flex flex-row gap-[1.7cqw]">
-                <SeparatorControl
-                    label={t("Import.Text.BetweenWords")}
-                    defaultLabel={t("Import.Text.Tab")}
-                    customLabel={t("Import.Text.Custom")}
-                    placeholder={t("Import.Text.CustomPlaceholder")}
-                    option={selectedWordsOption}
-                    onSelect={selectWordsOption}
-                    inputRef={betweenWordsInputRef}
-                    onInputChange={updatePlaceholder}
-                    onInputBlur={handleWordsUnFocus}
-                    onInputKeyDown={(e) => handleKeyDown(e, betweenWordsInputRef)}
-                />
-                <SeparatorControl
-                    label={t("Import.Text.BetweenCards")}
-                    defaultLabel={t("Import.Text.NewLine")}
-                    customLabel={t("Import.Text.Custom")}
-                    placeholder={t("Import.Text.CustomPlaceholder")}
-                    option={selectedCardsOption}
-                    onSelect={selectCardsOption}
-                    inputRef={betweenCardsInputRef}
-                    onInputChange={updatePlaceholder}
-                    onInputBlur={handleCardsUnFocus}
-                    onInputKeyDown={(e) => handleKeyDown(e, betweenCardsInputRef)}
-                />
-            </div>
+            {format === "text" && (
+                <div className="flex flex-row gap-[1.7cqw]">
+                    <SeparatorControl
+                        label={t("Import.Text.BetweenWords")}
+                        defaultLabel={t("Import.Text.Tab")}
+                        customLabel={t("Import.Text.Custom")}
+                        placeholder={t("Import.Text.CustomPlaceholder")}
+                        option={selectedWordsOption}
+                        onSelect={selectWordsOption}
+                        inputRef={betweenWordsInputRef}
+                        onInputChange={updatePlaceholder}
+                        onInputBlur={handleWordsUnFocus}
+                        onInputKeyDown={(e) => handleKeyDown(e, betweenWordsInputRef)}
+                    />
+                    <SeparatorControl
+                        label={t("Import.Text.BetweenCards")}
+                        defaultLabel={t("Import.Text.NewLine")}
+                        customLabel={t("Import.Text.Custom")}
+                        placeholder={t("Import.Text.CustomPlaceholder")}
+                        option={selectedCardsOption}
+                        onSelect={selectCardsOption}
+                        inputRef={betweenCardsInputRef}
+                        onInputChange={updatePlaceholder}
+                        onInputBlur={handleCardsUnFocus}
+                        onInputKeyDown={(e) => handleKeyDown(e, betweenCardsInputRef)}
+                    />
+                </div>
+            )}
 
             <div className="flex flex-col gap-[0.8cqw]">
                 <p className="select-none font-default font-semibold text-addLesson-default text-text">

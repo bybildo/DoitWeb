@@ -66,6 +66,16 @@ export interface AddTopicRequest {
   name: string;
 }
 
+export interface AiLessonGeneratorRequest {
+  topic?: string | null;
+  /** @minLength 1 */
+  userPrompt: string;
+  /** @format int32 */
+  cardsCount?: number;
+  fromLanguage?: string | null;
+  toLanguage?: string | null;
+}
+
 export interface CardProgressResponse {
   status: CardProgressStatusType;
   /** @format double */

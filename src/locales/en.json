@@ -124,6 +124,7 @@
         "Title": "Import",
         "Soon": "Soon",
         "Methods": {
+            "Generate": "Generate a lesson with AI",
             "Text": "Import from text",
             "File": "Import from file",
             "Quizlet": "Import from Quizlet"
@@ -140,7 +141,14 @@
             "CustomPlaceholder": "your symbols",
             "Preview": "Preview",
             "Term": "Term",
-            "Definition": "Definition"
+            "Definition": "Definition",
+            "FormatText": "Text",
+            "FormatJson": "JSON",
+            "JsonInvalid": "This isn't valid JSON.",
+            "JsonNotArray": "JSON must be an array of cards.",
+            "JsonInvalidItem": "Item {{index}} is missing a valid \"term\" or \"definition\".",
+            "CopyExample": "Copy example",
+            "Copied": "Copied"
         },
         "Quizlet": {
             "Title": "Import from Quizlet",
@@ -151,6 +159,23 @@
             "Error": "Couldn't import this set. Check the link and try again.",
             "ClipboardError": "Couldn't read clipboard. Paste the link manually.",
             "LoadingHint": "This can take a moment while we fetch the set..."
+        },
+        "Generate": {
+            "Suggestions": {
+                "Vocabulary": "Essential Spanish for travel",
+                "History": "The causes of World War II",
+                "Interview": "Software engineer interview questions",
+                "Science": "How the solar system works"
+            },
+            "Title": "Generate a lesson with AI",
+            "Description": "Describe what you want to learn, and AI will generate flashcards for you.",
+            "PromptLabel": "What should this lesson cover?",
+            "PromptPlaceholder": "e.g. Learn the 30 most common Spanish travel phrases",
+            "TopicLabel": "Topic",
+            "CardsCountLabel": "Cards",
+            "LoadingHint": "This can take a moment while we generate your cards...",
+            "Generate": "Generate",
+            "Generating": "Generating..."
         }
     }
 }
