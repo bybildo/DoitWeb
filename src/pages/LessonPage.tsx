@@ -1,4 +1,4 @@
-import { CardProgressStatusType, PrivacyType, type CardWithProgressResponse } from "@api/dtos";
+import { CardProgressStatusType, LearningMemorizationType, PrivacyType, type CardWithProgressResponse } from "@api/dtos";
 import type { TextWithRoute } from "@app-types/types";
 import CalendarIcon from "@components/icons/calendar";
 import CardsSetIcon from "@components/icons/cardsSet";
@@ -6,7 +6,10 @@ import ClockIcon from "@components/icons/clock";
 import PersonIcon from "@components/icons/person";
 import PlanetIcon from "@components/icons/planet";
 import SearchIcon from "@components/icons/search";
+import SettingIcon from "@components/icons/setting";
+import MemorizationTypeSettings from "@components/MemorizationTypeSettings";
 import CircularProgressBar from "@components/ui/CircularProgressBar";
+import SimpleButton from "@components/ui/SimpleButton";
 import { useLessonsLoader } from "@hooks/LessonsQueryHooks";
 import { formateProgressStatus } from "@utils/CardLearningFormatter";
 import { DateFormatter } from "@utils/DateFormatter";
@@ -54,7 +57,6 @@ export default function LessonPage() {
     if (isError) return <div>Ошибка</div>;
     if (!lesson) return <div></div>;
 
-    console.log(lesson);
     return (
         <div className={`@container flex flex-col items-center py-[1vw]}`}>
             <div className="@container w-[clamp(30vw,55rem,90vw)]">
@@ -116,7 +118,7 @@ export default function LessonPage() {
                         <p className="textlesson-default font-normal text-hint">{t("Lesson.ListOfCardsDescription")}</p>
                     </div>
 
-                    <CardsTable cardsWithProgress={lesson?.cards} />
+                    <CardsTable cardsWithProgress={lesson?.cards} lessonId={lesson.id} memorizationType={lesson.memorizationType} />
                 </div>
             </div>
         </div >
@@ -182,10 +184,14 @@ function TeachingMethodElement({ className, title, description, onClick }: TMEPr
 
 type CTProps = {
     cardsWithProgress: CardWithProgressResponse[];
+    lessonId: string;
+    memorizationType: LearningMemorizationType;
 }
 
-function CardsTable({ cardsWithProgress }: CTProps) {
+function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) {
     const [query, setQuery] = useState("");
+    const [isMemorizationOpen, setIsMemorizationOpen] = useState(false);
+
     const [activeTab, setActiveTab] = useState<"all" | CardProgressStatusType>("all");
     const { t } = useTranslation();
 
@@ -229,15 +235,21 @@ function CardsTable({ cardsWithProgress }: CTProps) {
                     ))}
                 </div>
 
-                <div className="relative w-[24cqw] text-text/90 h-full">
-                    <SearchIcon className="absolute top-1/2 left-[1.4cqw] -translate-y-1/2 w-[1.7cqw] aspect-square text-text/40" />
-                    <input
-                        value={query}
-                        onChange={(e) => setQuery(e.target.value)}
-                        placeholder={t("Lesson.CardSearch")}
-                        className="w-full bg-primary text-lesson-default pl-[3.8cqw] h-full px-lessonSS-medium rounded-lesson-medium
-                        border-[0.2cqw] border-hint/15 outline-none placeholder:text-text/40"
-                    />
+                <div className="flex flex-row gap-lessonG-regular h-full">
+                    <div className="relative w-[24cqw] text-text/90">
+                        <SearchIcon className="absolute top-1/2 left-[1.4cqw] -translate-y-1/2 w-[1.7cqw] aspect-square text-text/40" />
+                        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Lesson.CardSearch")}
+                            className="w-full bg-primary text-lesson-default pl-[3.8cqw] h-full px-lessonSS-medium rounded-lesson-medium
+                            border-[0.2cqw] border-hint/15 outline-none placeholder:text-text/40"/>
+                    </div>
+                    <div className="relative h-full flex items-center">
+                        <SettingIcon className="w-[2.5cqw] aspect-square text-text/30 hover:text-text/50 transition-colors cursor-pointer"
+                            onClick={() => setIsMemorizationOpen(prev => !prev)} />
+                        {isMemorizationOpen && (
+                            <MemorizationTypeSettings lessonId={lessonId} currentType={memorizationType}
+                                onClose={() => setIsMemorizationOpen(false)} />
+                        )}
+                    </div>
                 </div>
             </div>
 

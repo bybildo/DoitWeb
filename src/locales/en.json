@@ -181,5 +181,23 @@
             "FileTypeError": "Unsupported file type. Allowed: {{types}}",
             "FileSizeError": "File is too large. Max size is {{size}} MB."
         }
+    },
+    "Memorization": {
+        "Title": "Memorization mode",
+        "Saving": "Saving...",
+        "Saved": "Saved",
+        "Error": "Couldn't save. Try again.",
+        "Quick": {
+            "Title": "Quick learning",
+            "Description": "Fewer repetitions, built for short-term memory — ideal for a quick refresh before a test."
+        },
+        "Standard": {
+            "Title": "Standard",
+            "Description": "The ideal balance between time spent and retention quality — best for most everyday lessons."
+        },
+        "Deep": {
+            "Title": "Deep mastery",
+            "Description": "Requires the most correct answers and reviews, but guarantees long-term retention of the hardest material."
+        }
     }
 }

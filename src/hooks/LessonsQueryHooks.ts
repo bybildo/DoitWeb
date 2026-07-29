@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createLessonAsync, getCardsListAsync, getLessonAsync, getMyLessonsShortListAsync } from "@api/lessonsApi";
+import { createLessonAsync, getCardsListAsync, getLessonAsync, getMyLessonsShortListAsync, updateLearningMemorizationType } from "@api/lessonsApi";
 import { updateCardStatisticsAsync } from "@api/lessonsApi";
 
 export function useMyLessonShortListLoader(limit: number | null = null) {
@@ -70,6 +70,19 @@ export function useCardStatisticsUpdate(lessonId: string) {
                 queryKey: ['cards', lessonId],
             });
 
+            queryClient.invalidateQueries({
+                queryKey: ['lessons', lessonId],
+            });
+        },
+    });
+}
+
+export function useMemorizationTypeUpdate(lessonId: string) {
+    const queryClient = useQueryClient();
+    
+    return useMutation({
+        mutationFn: updateLearningMemorizationType,
+        onSuccess: () => {
             queryClient.invalidateQueries({
                 queryKey: ['lessons', lessonId],
             });

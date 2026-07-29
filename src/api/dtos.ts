@@ -74,7 +74,7 @@ export interface AiLessonGeneratorRequest {
    * @maxLength 2000
    */
   userPrompt: string;
-  /** @format int32 */  
+  /** @format int32 */
   cardsCount?: number;
   /** @maxLength 2 */
   fromLanguage?: string | null;
@@ -145,6 +145,7 @@ export interface LessonResponse {
   /** @format int32 */
   progress: number;
   tags: string[];
+  memorizationType: LearningMemorizationType;
 }
 
 export interface LessonsShortListResponse {
