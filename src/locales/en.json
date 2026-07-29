@@ -175,7 +175,11 @@
             "CardsCountLabel": "Cards",
             "LoadingHint": "This can take a moment while we generate your cards...",
             "Generate": "Generate",
-            "Generating": "Generating..."
+            "Generating": "Generating...",
+            "PromptPlaceholderWithFile": "Optional — add instructions for how to use the file",
+            "AttachFile": "Attach a file",
+            "FileTypeError": "Unsupported file type. Allowed: {{types}}",
+            "FileSizeError": "File is too large. Max size is {{size}} MB."
         }
     }
 }

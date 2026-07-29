@@ -67,13 +67,20 @@ export interface AddTopicRequest {
 }
 
 export interface AiLessonGeneratorRequest {
+  /** @maxLength 100 */
   topic?: string | null;
-  /** @minLength 1 */
+  /**
+   * @minLength 1
+   * @maxLength 2000
+   */
   userPrompt: string;
-  /** @format int32 */
+  /** @format int32 */  
   cardsCount?: number;
+  /** @maxLength 2 */
   fromLanguage?: string | null;
+  /** @maxLength 2 */
   toLanguage?: string | null;
+  pictureUrl?: string | null;
 }
 
 export interface CardProgressResponse {

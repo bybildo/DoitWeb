@@ -1,7 +1,4 @@
 // @ts-nocheck
-
-import type { CardResponse } from "@api/dtos"
-
 export type CardInBuilder = {
     id: string;
     term?: string;
@@ -22,4 +19,14 @@ export type TextWithRoute = {
 export type OptionalCard = {
     card: CardResponse, 
     isCorrect: boolean 
+}
+
+//Свагер не бачить схему, тому пишу тут
+export interface AiLessonGeneratorWithFileRequest {
+    topic: string;
+    userPrompt?: string;
+    cardsCount: number;
+    fromLanguage?: string | null;
+    toLanguage?: string | null;
+    file: File;
 }

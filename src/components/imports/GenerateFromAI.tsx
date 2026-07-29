@@ -1,19 +1,24 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { AiLessonGeneratorRequest } from "@api/dtos";
 import type { CardResponse } from "@api/dtos";
-import { generateLesson } from "@api/importApi";
-
+import type { AiLessonGeneratorWithFileRequest } from "@app-types/types";
+import { generateLesson, generateLessonWithFile } from "@api/importApi";
 import { useAddLessonBuild } from "@contexts/AddLessonContext";
 import { useAddLessonUiLoader } from "@hooks/useAddLessonUiLoader";
 import SelectWithDropdown from "@components/SelectWithDropdown";
 import Spinner from "@components/ui/Spinner";
+import PaperclipIcon from "@components/icons/paperc";
+import FileIcon from "@components/icons/file";
+import CloseIcon from "@components/icons/close";
 
 const MAX_PROMPT_LENGTH = 2000;
 const MIN_CARDS = 1;
 const MAX_CARDS = 50;
 const DEFAULT_CARDS_COUNT = 10;
 const CARDS_STEP = 5;
+const MAX_FILE_SIZE_MB = 10;
+const ALLOWED_EXTENSIONS = [".txt", ".md", ".csv", ".json", ".xml", ".html", ".pdf", ".docx", ".pptx", ".jpg", ".jpeg", ".png", ".webp", ".xlsx" ];
 
 const PROMPT_SUGGESTIONS_KEYS = [
     "Import.Generate.Suggestions.Vocabulary",
@@ -37,32 +42,91 @@ export default function GenerateFromAI({ onCancel, onImport }: Props) {
         definitionLanguageCodeSearch, setDefinitionLanguageCodeSearch } =
         useAddLessonUiLoader(tags, topic, setTopic);
 
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
     const [userPrompt, setUserPrompt] = useState("");
     const [cardsCount, setCardsCount] = useState(DEFAULT_CARDS_COUNT);
+    const [attachedFile, setAttachedFile] = useState<File | null>(null);
+    const [fileError, setFileError] = useState<string | null>(null);
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    const canGenerate = userPrompt.trim().length > 0 && !isLoading;
+    const canGenerate = (userPrompt.trim().length > 0 || attachedFile !== null) && !isLoading;
 
     const adjustCardsCount = (delta: number) => {
         setCardsCount((prev) => Math.min(MAX_CARDS, Math.max(MIN_CARDS, prev + delta)));
     };
 
+    const getExtension = (fileName: string) => {
+        const dotIndex = fileName.lastIndexOf(".");
+        return dotIndex === -1 ? "" : fileName.slice(dotIndex).toLowerCase();
+    };
+
+    const formatFileSize = (bytes: number) => {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    };
+
+    const handleAttachClick = () => {
+        fileInputRef.current?.click();
+    };
+
+    const handleFileSelected = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        e.target.value = "";
+        if (!file) return;
+
+        const extension = getExtension(file.name);
+        if (!ALLOWED_EXTENSIONS.includes(extension)) {
+            setFileError(t("Import.Generate.FileTypeError", { types: ALLOWED_EXTENSIONS.join(", ") }));
+            return;
+        }
+
+        if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
+            setFileError(t("Import.Generate.FileSizeError", { size: MAX_FILE_SIZE_MB }));
+            return;
+        }
+
+        setFileError(null);
+        setAttachedFile(file);
+    };
+
+    const removeFile = () => {
+        setAttachedFile(null);
+        setFileError(null);
+    };
+
     const runGenerate = async () => {
-        if (!userPrompt.trim()) return;
+        if (!userPrompt.trim() && !attachedFile) return;
 
         setIsLoading(true);
         setError(null);
 
         try {
-            const request: AiLessonGeneratorRequest = {
-                topic: topic ?? null,
-                userPrompt: userPrompt.trim(),
-                cardsCount,
-                fromLanguage: termLanguageCode,
-                toLanguage: definitionLanguageCode
-            };
-            const cards: CardResponse[] = await generateLesson(request);
+            let cards: CardResponse[];
+
+            if (attachedFile) {
+                const request: AiLessonGeneratorWithFileRequest = {
+                    topic: topic ?? "",
+                    userPrompt: userPrompt.trim() || undefined,
+                    cardsCount,
+                    fromLanguage: termLanguageCode ?? null,
+                    toLanguage: definitionLanguageCode ?? null,
+                    file: attachedFile,
+                };
+                cards = await generateLessonWithFile(request);
+            } else {
+                const request: AiLessonGeneratorRequest = {
+                    topic: topic ?? null,
+                    userPrompt: userPrompt.trim(),
+                    cardsCount,
+                    fromLanguage: termLanguageCode,
+                    toLanguage: definitionLanguageCode,
+                };
+                cards = await generateLesson(request);
+            }
+
             onImport(cards);
         } catch (err: any) {
             setError(err.message);
@@ -93,7 +157,11 @@ export default function GenerateFromAI({ onCancel, onImport }: Props) {
                         onChange={(e) => setUserPrompt(e.target.value)}
                         maxLength={MAX_PROMPT_LENGTH}
                         disabled={isLoading}
-                        placeholder={t("Import.Generate.PromptPlaceholder")}
+                        placeholder={
+                            attachedFile
+                                ? t("Import.Generate.PromptPlaceholderWithFile")
+                                : t("Import.Generate.PromptPlaceholder")
+                        }
                         className="w-full min-h-[9cqw] resize-none outline-none rounded-[1cqw]
                         border-[1.5px] border-hint/25 focus:border-accent bg-primary placeholder:select-none
                         px-[1.3cqw] pt-[1.1cqw] pb-[1.8cqw] font-default font-normal text-addLesson-default
@@ -104,7 +172,7 @@ export default function GenerateFromAI({ onCancel, onImport }: Props) {
                     </p>
                 </div>
 
-                {!userPrompt && !isLoading && (
+                {!userPrompt && !attachedFile && !isLoading && (
                     <div className="flex flex-wrap gap-[0.6cqw]">
                         {PROMPT_SUGGESTIONS_KEYS.map((key) => (
                             <button
@@ -121,6 +189,60 @@ export default function GenerateFromAI({ onCancel, onImport }: Props) {
                         ))}
                     </div>
                 )}
+
+                  {/* Attach file row */}
+                <div className="flex flex-col gap-[0.6cqw]">
+                    <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept={ALLOWED_EXTENSIONS.join(",")}
+                        onChange={handleFileSelected}
+                        className="hidden"
+                    />
+
+                    {!attachedFile ? (
+                        <button
+                            type="button"
+                            onClick={handleAttachClick}
+                            disabled={isLoading}
+                            className="flex items-center gap-[0.6cqw] self-start select-none rounded-[0.7cqw]
+                            px-[1cqw] py-[0.6cqw] font-default font-medium text-addLesson-small text-hint
+                            border border-dashed border-hint/35 hover:border-accent/40 hover:text-accent hover:bg-accent/5
+                            transition-colors disabled:opacity-50"
+                        >
+                            <PaperclipIcon className="w-[1.3cqw] h-[1.3cqw]" />
+                            {t("Import.Generate.AttachFile")}
+                        </button>
+                    ) : (
+                        <div className="flex items-center gap-[0.8cqw] self-start rounded-[0.7cqw]
+                        border border-accent/25 bg-accent/5 px-[1cqw] py-[0.6cqw]">
+                            <FileIcon className="w-[1.4cqw] h-[1.4cqw] text-accent shrink-0" />
+                            <div className="flex flex-col leading-tight">
+                                <p className="select-none font-default font-medium text-addLesson-small text-text max-w-[18cqw] truncate">
+                                    {attachedFile.name}
+                                </p>
+                                <p className="select-none font-default text-[1.1cqw] text-hint">
+                                    {formatFileSize(attachedFile.size)}
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={removeFile}
+                                disabled={isLoading}
+                                className="flex items-center justify-center w-[1.8cqw] h-[1.8cqw] rounded-full
+                                text-hint hover:text-error hover:bg-error/10 transition-colors disabled:opacity-50"
+                            >
+                                <CloseIcon className="w-[1cqw] h-[1cqw]" />
+                            </button>
+                        </div>
+                    )}
+
+                    {fileError && (
+                        <p className="select-none font-default font-medium text-addLesson-small text-error">
+                            {fileError}
+                        </p>
+                    )}
+                </div>
             </div>
 
             {/* Settings card */}
@@ -183,6 +305,7 @@ export default function GenerateFromAI({ onCancel, onImport }: Props) {
                     <div className="flex flex-row gap-[1.7cqw] pt-[0.3cqw] border-t border-hint/15">
                         <SelectWithDropdown className="w-auto! h-[4cqw]! text-addLesson-default! mt-[1.2cqw]" type="outline"
                             buttonClassName="rounded-[0.8cqw]! px-[1.2cqw]! gap-[1cqw]! bg-primary!"
+                            dropdownClassName="!z-105"
                             searchString={termLanguageCodeSearch} setSearchString={setTermLanguageCodeSearch}
                             maxVisibleItems={3} items={languageCodes} selected={termLanguageCode} onSelect={setTermLanguageCode}
                             translatePath="LanguageCode" >
@@ -190,7 +313,7 @@ export default function GenerateFromAI({ onCancel, onImport }: Props) {
                         </SelectWithDropdown>
                         <SelectWithDropdown className="w-auto! h-[4cqw]! text-addLesson-default! mt-[1.2cqw]" type="outline"
                             buttonClassName="rounded-[0.8cqw]! px-[1.2cqw]! gap-[1cqw]! bg-primary!"
-                            dropdownClassName="!left-auto !right-0"
+                            dropdownClassName="!left-auto !right-0 !z-105"
                             searchString={definitionLanguageCodeSearch} setSearchString={setDefinitionLanguageCodeSearch}
                             maxVisibleItems={3} items={languageCodes} selected={definitionLanguageCode}
                             onSelect={setDefinitionLanguageCode} translatePath="LanguageCode">

@@ -2,7 +2,7 @@ import ArrowShortIcon from "@components/icons/arrowShort";
 import { useState, useRef, useEffect } from "react";
 import DropdownDefault from "@components/ui/DropdownDefault";
 import { useTranslation } from "react-i18next";
-
+import { createPortal } from "react-dom";
 type Props = {
     items: string[];
     className?: string;
