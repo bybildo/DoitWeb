@@ -17,14 +17,20 @@ import SetPrivacyDropdown from "@components/SetPrivacyDropdown";
 import ButtonWithCrossHover from "@components/ui/ButtonWithCrossHover";
 import ButtonWithDropdown from "@components/ButtonWithDropdown";
 import { useAddLessonUiLoader } from "@hooks/useAddLessonUiLoader";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Import from "@components/Import";
+import type { AddLessonCreationType } from "@app-types/types";
 
-export default function AddLessonPage({ className = "" }) {
+type Props = {
+    className?: string,
+    type?: AddLessonCreationType,
+};
+
+export default function AddLessonPage({ className = "", type = "new" }: Props) {
     const { t } = useTranslation();
     const { title, setTitle, description, errors, setErrors, privacy, setPrivacy, setDescription, cards, updateCard, swapCards,
         deleteCard, addCard, tags, addTag, removeTag, topic, setTopic, termLanguageCode, setTermLanguageCode, definitionLanguageCode,
-        setDefinitionLanguageCode, addCards } = useAddLessonBuild();
+        setDefinitionLanguageCode, addCards, setType } = useAddLessonBuild();
 
     const { tagSearch, setTagSearch, tagSearchElements, topicSearch, setTopicSearch,
         topicSearchElements, languageCodes, termLanguageCodeSearch, setTermLanguageCodeSearch, definitionLanguageCodeSearch,
@@ -33,6 +39,10 @@ export default function AddLessonPage({ className = "" }) {
     const sectionStyle = "flex flex-col rounded-[1.6cqw] bg-primary shadow-default py-[2.5cqw] px-[3.5cqw]";
 
     const [isImportOpen, setIsImportOpen] = useState(false);
+
+    useEffect(() => {
+        setType(type);
+    }, [type]);
 
     return (
         <div className={`@container flex flex-col items-center py-[1vw] ${className}`}>
@@ -147,7 +157,7 @@ export default function AddLessonPage({ className = "" }) {
                                     <ImportIcon className="w-auto h-[2.8cqw]" />
                                     <p className="text-addLesson-small font-semibold whitespace-nowrap" >{t("AddLesson.CardManagement.Import")}</p>
                                 </SimpleButton>
-                                {isImportOpen && <Import onClose={() => setIsImportOpen(false)} onImport={(cards) => {addCards(cards); setIsImportOpen(false);}} />}
+                                {isImportOpen && <Import onClose={() => setIsImportOpen(false)} onImport={(cards) => { addCards(cards); setIsImportOpen(false); }} />}
                             </div>
                             <SimpleButton className={`rounded-[0.8cqw]! px-[1.2cqw]! h-[4.5cqw] gap-[0.8cqw]!`} type="outline"
                                 onClick={swapCards}>

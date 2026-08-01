@@ -1,5 +1,5 @@
 import { apiClient } from './client';
-import type { AddLessonRequest, CardResponse, LessonResponse, LessonsShortListResponse, UpdateCardStatisticsRequest, UpdateLearningMemorizationRequest } from './dtos';
+import type { AddLessonDraftRequest, AddLessonRequest, CardResponse, LessonDraftResponse, LessonResponse, LessonsShortListResponse, UpdateCardStatisticsRequest, UpdateLearningMemorizationRequest } from './dtos';
 
 export const getMyLessonsShortListAsync = async (limit: number | null): Promise<LessonsShortListResponse[]> => {
     const response = await apiClient.get<LessonsShortListResponse[]>(`/lessons/myLessonsShortList`, { params: { limit } });
@@ -28,4 +28,19 @@ export const updateCardStatisticsAsync = async (data: UpdateCardStatisticsReques
 
 export const updateLearningMemorizationType = async (data: UpdateLearningMemorizationRequest) => {
     await apiClient.post(`/lessons/settings/updateMemorization`, data);
+};
+
+export const createLessonDraftAsync = async (data: AddLessonDraftRequest) => {
+    const response = await apiClient.post('/lessons/drafts', data);
+    return response.data;
+};
+
+export const getLessonDraftAsync = async (id: string): Promise<LessonDraftResponse> => {
+    const response = await apiClient.get(`/lessons/drafts/${id}`);
+    return response.data;
+};
+
+export const deleteLessonDraftAsync = async (id: string) => {
+    const response = await apiClient.delete(`/lessons/drafts/${id}`);
+    return response.data;
 };

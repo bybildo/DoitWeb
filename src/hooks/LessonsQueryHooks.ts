@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createLessonAsync, getCardsListAsync, getLessonAsync, getMyLessonsShortListAsync, updateLearningMemorizationType } from "@api/lessonsApi";
+import { createLessonAsync, createLessonDraftAsync, deleteLessonDraftAsync, getCardsListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsShortListAsync, updateLearningMemorizationType } from "@api/lessonsApi";
 import { updateCardStatisticsAsync } from "@api/lessonsApi";
 
 export function useMyLessonShortListLoader(limit: number | null = null) {
@@ -16,14 +16,13 @@ export function useMyLessonShortListLoader(limit: number | null = null) {
     });
 }
 
-export function useCreateLesson(addError: (message: string) => void, onSuccess: () => void) {
+export function useCreateLesson(addError: (message: string) => void) {
     const queryClient = useQueryClient();
 
     return useMutation({
         mutationFn: createLessonAsync,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['lessons', 'shortList'] });
-            onSuccess();
         },
 
         onError: (error) => {
@@ -79,7 +78,7 @@ export function useCardStatisticsUpdate(lessonId: string) {
 
 export function useMemorizationTypeUpdate(lessonId: string) {
     const queryClient = useQueryClient();
-    
+
     return useMutation({
         mutationFn: updateLearningMemorizationType,
         onSuccess: () => {
@@ -87,5 +86,49 @@ export function useMemorizationTypeUpdate(lessonId: string) {
                 queryKey: ['lessons', lessonId],
             });
         },
+    });
+}
+
+export function useCreateLessonDraft(addError: (message: string) => void) {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: createLessonDraftAsync,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['lessonsDrafts', 'draftShortList'] });
+        },
+
+        onError: (error) => {
+            addError(error.message);
+        }
+    });
+}
+
+export function useLessonsDraftLoader(id: string, enabled: boolean) {
+    return useQuery({
+        queryKey: ['lessonsDrafts', id],
+        queryFn: () => getLessonDraftAsync(id),
+
+        enabled: enabled,
+        retry: false,
+        staleTime: Infinity,
+        gcTime: 1000 * 60 * 30,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
+    });
+}
+
+export function useDeleteLessonsDraft(id: string, addError: (message: string) => void) {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: () => deleteLessonDraftAsync(id),
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['lessonsDrafts', id, 'draftShortList'] });
+        },
+
+        onError: (error) => {
+            addError(error.message);
+        }
     });
 }

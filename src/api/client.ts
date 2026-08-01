@@ -5,7 +5,7 @@ $env:NODE_TLS_REJECT_UNAUTHORIZED=0; npx swagger-typescript-api generate -p http
 */
 
 export const apiClient = axios.create({
-    baseURL: 'https://localhost:5000/api',
+    baseURL: '/api',
     headers: {
         'Content-Type': 'application/json'
     },

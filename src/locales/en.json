@@ -1,7 +1,8 @@
 {
     "Global": {
         "Errors": {
-            "ServerOffline": "Server is offline. Please check your internet connection."
+            "ServerOffline": "Server is offline. Please check your internet connection.",
+            "DraftNotFound": "Draft not found."
         }
     },
     "UI": {
@@ -31,7 +32,8 @@
         },
         "Cap": {
             "Back": "Back",
-            "Draft": "Save Draft",
+            "DeleteDraft": "Delete Draft",
+            "SaveDraft": "Save Draft",
             "Save": "Save Lesson"
         },
         "Title": "Create a lesson",

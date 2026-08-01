@@ -2,16 +2,36 @@ import ArrowIcon from "./icons/arrow";
 import { useTranslation } from "react-i18next";
 import AccentLightButton from "./ui/AccentLightButton";
 import DoneIcon from "./icons/done";
+import { useAddLessonBuild } from "@contexts/AddLessonContext";
+import { useNavigate } from "react-router-dom";
 
 type Props = {
     className?: string,
-    OnBack?: () => void
-    onDraft?: () => void
-    onSave?: () => void
 }
 
-export default function AddLessonCap({ className, OnBack, onDraft, onSave }: Props) {
+export default function AddLessonCap({ className}: Props) {
+    const navigate = useNavigate();
     const { t } = useTranslation();
+    const { type, saveLesson, saveDraft, deleteDraft } = useAddLessonBuild();
+
+    const onSave = async () => {
+        const result = await saveLesson();
+        if (result) navigate('/');
+    }
+
+    const onBack = () => {
+        navigate(-1);
+    }
+
+    const onSaveDraft = async () => {
+        await saveDraft();
+        navigate('/');
+    }
+
+    const onDeleteDraft = async () => {
+        await deleteDraft();
+        navigate('/');
+    }
 
     return (
         <div
@@ -20,7 +40,7 @@ export default function AddLessonCap({ className, OnBack, onDraft, onSave }: Pro
         >
             <button
                 className="flex flex-row items-center group align-center gap-[12cqh]"
-                onClick={OnBack}
+                onClick={onBack}
             >
                 <div
                     className="aspect-square h-[54cqh] p-[9.6cqh] flex items-center shadow-default rounded-full bg-primary
@@ -32,11 +52,21 @@ export default function AddLessonCap({ className, OnBack, onDraft, onSave }: Pro
             </button>
 
             <div className="flex flex-row gap-[24cqh]">
+                {
+                    type === "draft" &&
+                    <button
+                        className="text-text/65 text-[24cqh] hover:opacity-80 transition-[transform,opacity] duration-200 active:scale-97"
+                        onClick={onDeleteDraft}
+                    >
+                        {t('AddLesson.Cap.DeleteDraft')}
+                    </button>
+                }
+
                 <button
                     className="text-text/65 text-[24cqh] hover:opacity-80 transition-[transform,opacity] duration-200 active:scale-97"
-                    onClick={onDraft}
+                    onClick={onSaveDraft}
                 >
-                    {t('AddLesson.Cap.Draft')}
+                    {t('AddLesson.Cap.SaveDraft')}
                 </button>
 
                 <AccentLightButton

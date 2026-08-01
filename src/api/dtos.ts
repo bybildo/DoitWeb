@@ -42,6 +42,19 @@ export enum CardProgressStatusType {
   Relearning = "Relearning",
 }
 
+export interface AddLessonDraftRequest {
+  /** @format uuid */
+  id?: string | null;
+  title?: string | null;
+  description?: string | null;
+  topic?: string | null;
+  fromLanguage?: string | null;
+  toLanguage?: string | null;
+  cards?: DraftCard[] | null;
+  privacy?: PrivacyType;
+  tags?: string[] | null;
+}
+
 export interface AddLessonRequest {
   /**
    * @minLength 1
@@ -120,6 +133,24 @@ export interface CardWithProgressResponse {
   index: number;
   card: CardResponse;
   progress: CardProgressResponse;
+}
+
+export interface DraftCard {
+  term?: string | null;
+  definition?: string | null;
+}
+
+export interface LessonDraftResponse {
+  /** @format uuid */
+  id: string;
+  title: string | null;
+  description: string | null;
+  topic: string | null;
+  fromLanguage: string | null;
+  toLanguage: string | null;
+  cards: DraftCard[] | null;
+  privacy: PrivacyType;
+  tags: string[] | null;
 }
 
 export interface LessonResponse {
