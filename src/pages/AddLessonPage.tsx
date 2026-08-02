@@ -20,6 +20,8 @@ import { useAddLessonUiLoader } from "@hooks/useAddLessonUiLoader";
 import { useEffect, useState } from "react";
 import Import from "@components/Import";
 import type { AddLessonCreationType } from "@app-types/types";
+import { LessonMeshCover } from "@components/CSSMeshGradients";
+import PhotoUpload from "@components/PhotoUpload";
 
 type Props = {
     className?: string,
@@ -30,7 +32,8 @@ export default function AddLessonPage({ className = "", type = "new" }: Props) {
     const { t } = useTranslation();
     const { title, setTitle, description, errors, setErrors, privacy, setPrivacy, setDescription, cards, updateCard, swapCards,
         deleteCard, addCard, tags, addTag, removeTag, topic, setTopic, termLanguageCode, setTermLanguageCode, definitionLanguageCode,
-        setDefinitionLanguageCode, addCards, setType } = useAddLessonBuild();
+        setDefinitionLanguageCode, addCards, setType, imageState, handleSetImageState, imageGeneratorRef, setUploadedImage,
+        uploadedImage } = useAddLessonBuild();
 
     const { tagSearch, setTagSearch, tagSearchElements, topicSearch, setTopicSearch,
         topicSearchElements, languageCodes, termLanguageCodeSearch, setTermLanguageCodeSearch, definitionLanguageCodeSearch,
@@ -48,12 +51,20 @@ export default function AddLessonPage({ className = "", type = "new" }: Props) {
         <div className={`@container flex flex-col items-center py-[1vw] ${className}`}>
             <div className="@container w-[clamp(30vw,55rem,90vw)]">
                 <div className="flex flex-col gap-[3cqw] text-text">
-                    <div className={`gap-[0.2cqw] ${sectionStyle}`}>
-                        <div className="flex flex-row justify-between items-center">
-                            <p className="select-none font-default font-semibold text-addLesson-header">{t("AddLesson.Title")}</p>
-                            <SetPrivacyDropdown value={privacy} onChange={setPrivacy} />
+                    <div className="flex flex-row gap-[1.5cqw]">
+                        <div className={`gap-[0.2cqw] w-full ${sectionStyle}`}>
+                            <div className="flex flex-row justify-between items-center">
+                                <p className="select-none font-default font-semibold text-addLesson-header">{t("AddLesson.Title")}</p>
+                                <SetPrivacyDropdown value={privacy} onChange={setPrivacy} />
+                            </div>
+                            <p className="select-none text-hint font-default font-normal text-addLesson-default">{t("AddLesson.TitlePlaceholder")}</p>
                         </div>
-                        <p className="select-none text-hint font-default font-normal text-addLesson-default">{t("AddLesson.TitlePlaceholder")}</p>
+                        <div className={`relative w-[24cqw] ${sectionStyle} p-[0.5cqw]!`} onContextMenu={handleSetImageState}>
+                            {imageState === "generating" ?
+                                <LessonMeshCover ref={imageGeneratorRef} /> :
+                                <PhotoUpload className="h-full overflow-hidden" exportFile={uploadedImage}
+                                    setFile={setUploadedImage} onRemove={() => setUploadedImage(null)} />}
+                        </div>
                     </div>
 
                     <div className={`gap-[2.5cqw] ${sectionStyle}`}>

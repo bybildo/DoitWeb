@@ -1,14 +1,15 @@
-import type { AddLessonCreationType, CardInBuilder } from "@app-types/types";
+import type { AddLessonCreationType, CardInBuilder, UpdateLessonImageRequest } from "@app-types/types";
 import type { LessonValidationErrors } from "@domain/validators/AddLessonValidation.type";
 import { PrivacyType, type AddLessonDraftRequest, type AddLessonRequest, type CardRequest, type LessonDraftResponse } from "@api/dtos";
 import { validateLesson } from "@domain/validators/AddLessonValidator";
 import { useAddCardsBuilder } from "@hooks/useAddCardsBuilder";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useGlobalBuild } from "./GlobalContext";
-import { useCreateLesson, useCreateLessonDraft, useDeleteLessonsDraft, useLessonsDraftLoader } from "@hooks/LessonsQueryHooks";
+import { useCreateLesson, useCreateLessonDraft, useDeleteLessonsDraft, useLessonsDraftLoader, useUpdateLessonImage } from "@hooks/LessonsQueryHooks";
 import { MAX_TAG_TEXT_LENGTH, MAX_TAGS_LENGTH, MIN_TAG_TEXT_LENGTH } from "@constants/length";
 import { useNavigate, useParams } from "react-router-dom";
 import { t } from "i18next";
+import type { LessonMeshCoverHandle } from "@components/CSSMeshGradients";
 // Чомусь topic null
 // сереалізувати картки
 
@@ -16,7 +17,13 @@ export function AddLessonProvider({ children }: any) {
     const { id } = useParams();
     const navigate = useNavigate();
 
+    const [isOprationEnd, setOperationIsEnd] = useState(false);
     const [type, setType] = useState<AddLessonCreationType>("new");
+
+    const [imageState, setImageState] = useState<"generating" | "uploaded">("generating");
+    const [uploadedImage, setUploadedImage] = useState<File | null>(null);
+    const imageGeneratorRef = useRef<LessonMeshCoverHandle>(null);
+
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [privacy, setPrivacy] = useState(PrivacyType.Private);
@@ -29,11 +36,13 @@ export function AddLessonProvider({ children }: any) {
     const { addError } = useGlobalBuild();
     const { data: draft, isError: isDraftError, isPending: isDraftPending } = useLessonsDraftLoader(id!, !!id && type === "draft");
     const { mutateAsync: createLesson, isPending: createLessonIsPending } = useCreateLesson(addError);
+    const { mutateAsync: updateImageLesson } = useUpdateLessonImage(addError);
     const { mutateAsync: createLessonDraft, isPending: createLessonDraftIsPending } = useCreateLessonDraft(addError);
     const { mutateAsync: deleteLessonDraft, isPending: deleteLessonDraftIsPending } = useDeleteLessonsDraft(id!, addError);
 
     const saveLesson = async (): Promise<boolean> => {
-        if (createLessonIsPending) return false;
+        if (createLessonIsPending || createLessonDraftIsPending) return false;
+        if (isOprationEnd) return false;
 
         const normlizedCards = cardNormlize(cards);
         const lessonValidationResult = validateLesson(title, description, normlizedCards);
@@ -42,6 +51,9 @@ export function AddLessonProvider({ children }: any) {
             setErrors(lessonValidationResult.errors);
             return false;
         }
+
+        if (!uploadedImage && imageState === "uploaded")
+            setImageState("generating");
 
         setErrors(undefined);
 
@@ -53,15 +65,29 @@ export function AddLessonProvider({ children }: any) {
             toLanguage: definitionLanguageCode,
             cards: cardsAdapter(normlizedCards),
             privacy: privacy,
-            tags: tags
+            tags: tags,
+            ...(id && type === "draft" && { fromDraftId: id }),
         };
 
-        await createLesson(AddLessonRequestData);
+        const lessonId = await createLesson(AddLessonRequestData);
+        setOperationIsEnd(true);
+
+        if (lessonId) {
+            const image = await getImageAsync();
+            if (image) {
+                updateImageLesson({ lessonId, imageFile: image } as UpdateLessonImageRequest)
+                    .catch((e) => {
+                        console.error("Background image download failed:", e);
+                    });
+            }
+        }
+
         return true;
     };
 
     const saveDraft = async (): Promise<void> => {
-        if (createLessonDraftIsPending) return;
+        if (createLessonDraftIsPending || createLessonIsPending) return;
+        if (isOprationEnd) return;
 
         const normlizedCards = cardNormlize(cards);
 
@@ -77,6 +103,7 @@ export function AddLessonProvider({ children }: any) {
         };
 
         await createLessonDraft(AddLessonDraftRequestData);
+        setOperationIsEnd(true);
         return;
     }
 
@@ -129,6 +156,22 @@ export function AddLessonProvider({ children }: any) {
         draft.cards && addCards(draft.cards.map(card => ({ term: card.term ?? "", definition: card.definition ?? "" })));
     }
 
+    function handleSetImageState(e: React.MouseEvent) {
+        e.preventDefault();
+        if (imageState === "uploaded") setImageState("generating");
+        else setImageState("uploaded");
+    };
+
+    async function getImageAsync(): Promise<File | null> {
+        if (imageState === "uploaded" && uploadedImage) {
+            return uploadedImage;
+        }
+
+        if (!imageGeneratorRef.current) return null;
+        const image = await imageGeneratorRef.current.exportToWebp();
+        return image;
+    }
+
     useEffect(() => {
         errors?.allErrors?.map(msg => addError(msg));
     }, [errors?.allErrors]);
@@ -141,7 +184,8 @@ export function AddLessonProvider({ children }: any) {
         <AddLessonContext.Provider value={{
             type, setType, title, setTitle, description, saveLesson, setDescription, cards, privacy, setPrivacy, addCards,
             updateCard, deleteCard, addCard, errors, setErrors, swapCards, tags, addTag, removeTag, topic, setTopic, termLanguageCode,
-            setTermLanguageCode, definitionLanguageCode, setDefinitionLanguageCode, saveDraft, deleteDraft
+            setTermLanguageCode, definitionLanguageCode, setDefinitionLanguageCode, saveDraft, deleteDraft, imageState, handleSetImageState,
+            imageGeneratorRef, setUploadedImage, uploadedImage
         }}>
             {children}
         </AddLessonContext.Provider>
@@ -150,8 +194,14 @@ export function AddLessonProvider({ children }: any) {
 const AddLessonContext = createContext<AddLessonContextType | null>(null);
 
 type AddLessonContextType = {
-    type: "new" | "draft";
-    setType: (v: "new" | "draft") => void;
+    type: AddLessonCreationType;
+    setType: (v: AddLessonCreationType) => void;
+
+    imageState: "uploaded" | "generating";
+    handleSetImageState: (e: React.MouseEvent) => void;
+    uploadedImage: File | null;
+    setUploadedImage: (v: File | null) => void;
+    imageGeneratorRef: any;
 
     title: string;
     setTitle: (v: string) => void;

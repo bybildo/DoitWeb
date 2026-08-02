@@ -6,7 +6,15 @@
         }
     },
     "UI": {
-        "NoResults": "No results found"
+        "NoResults": "No results found",
+        "PhotoUpload": {
+            "DragHere": "Drag a photo here",
+            "OrClick": "or click to browse",
+            "Formats": "PNG, JPEG or WEBP, up to 5MB",
+            "Replace": "Replace photo",
+            "TypeError": "Unsupported format. Use PNG, JPEG or WEBP.",
+            "SizeError": "File is too large. Max size is {{size}}MB."
+        }
     },
     "Cap": {
         "TextInput": "Search for lessons or topics..."

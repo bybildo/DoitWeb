@@ -1,3 +1,4 @@
+import type { UpdateLessonImageRequest } from '@app-types/types';
 import { apiClient } from './client';
 import type { AddLessonDraftRequest, AddLessonRequest, CardResponse, LessonDraftResponse, LessonResponse, LessonsShortListResponse, UpdateCardStatisticsRequest, UpdateLearningMemorizationRequest } from './dtos';
 
@@ -6,9 +7,23 @@ export const getMyLessonsShortListAsync = async (limit: number | null): Promise<
     return response.data;
 };
 
-export const createLessonAsync = async (data: AddLessonRequest) => {
+export const createLessonAsync = async (data: AddLessonRequest): Promise<string> => {
     const response = await apiClient.post('/lessons', data);
     return response.data;
+};
+
+export const updateLessonImageAsync = async (data: UpdateLessonImageRequest) => {
+    const formData = new FormData();
+
+    formData.append('lessonId', data.lessonId.toString());
+    formData.append('imageFile', data.imageFile);
+
+    const response = await fetch('/api/lessons/imageUpdate ', {
+        method: 'POST',
+        body: formData,
+    });
+
+    return response.body;
 };
 
 export const getLessonAsync = async (id: string): Promise<LessonResponse> => {

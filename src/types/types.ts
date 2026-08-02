@@ -17,8 +17,8 @@ export type TextWithRoute = {
 }
 
 export type OptionalCard = {
-    card: CardResponse, 
-    isCorrect: boolean 
+    card: CardResponse,
+    isCorrect: boolean
 }
 
 export type AddLessonCreationType = "new" | "draft";
@@ -31,4 +31,10 @@ export interface AiLessonGeneratorWithFileRequest {
     fromLanguage?: string | null;
     toLanguage?: string | null;
     file: File;
+}
+
+// Свагер не бачить схему
+export interface UpdateLessonImageRequest {
+    lessonId : string;
+    imageFile : File;
 }

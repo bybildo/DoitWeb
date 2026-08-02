@@ -72,6 +72,10 @@ export interface AddLessonRequest {
   cards: CardRequest[];
   /** @maxItems 5 */
   tags?: string[] | null;
+  /** @format uuid */
+  fromDraftId?: string | null;
+  /** @format uri */
+  imageUrl?: string | null;
 }
 
 export interface AddTopicRequest {
@@ -166,17 +170,19 @@ export interface LessonResponse {
   authorName: string;
   /** @minLength 1 */
   authorAvatar: string;
+  /** @minLength 1 */
+  lessonImage: string;
   privacy: PrivacyType;
   teachingMethods: TeachingMethodsType[];
   /** @format date-time */
   createdAt: string;
   /** @format date-time */
   lastRepetitionAt: string | null;
-  cards: CardWithProgressResponse[];
   /** @format int32 */
   progress: number;
   tags: string[];
   memorizationType: LearningMemorizationType;
+  cards: CardWithProgressResponse[];
 }
 
 export interface LessonsShortListResponse {
@@ -190,6 +196,8 @@ export interface LessonsShortListResponse {
   topic: string;
   /** @format int32 */
   cardsCount: number;
+  /** @minLength 1 */
+  imageUrl: string;
   /** @format int32 */
   progress?: number | null;
 }

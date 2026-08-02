@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createLessonAsync, createLessonDraftAsync, deleteLessonDraftAsync, getCardsListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsShortListAsync, updateLearningMemorizationType } from "@api/lessonsApi";
+import { createLessonAsync, createLessonDraftAsync, deleteLessonDraftAsync, getCardsListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsShortListAsync, updateLearningMemorizationType, updateLessonImageAsync } from "@api/lessonsApi";
 import { updateCardStatisticsAsync } from "@api/lessonsApi";
 
 export function useMyLessonShortListLoader(limit: number | null = null) {
@@ -21,6 +21,21 @@ export function useCreateLesson(addError: (message: string) => void) {
 
     return useMutation({
         mutationFn: createLessonAsync,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['lessons', 'shortList'] });
+        },
+
+        onError: (error) => {
+            addError(error.message);
+        }
+    });
+}
+
+export function useUpdateLessonImage(addError: (message: string) => void) {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: updateLessonImageAsync,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['lessons', 'shortList'] });
         },

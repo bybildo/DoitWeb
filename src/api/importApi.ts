@@ -23,7 +23,6 @@ export async function generateLessonWithFile(data: AiLessonGeneratorWithFileRequ
     if (data.fromLanguage) formData.append('FromLanguage', data.fromLanguage);
     if (data.toLanguage) formData.append('ToLanguage', data.toLanguage);
 
-
     const response = await fetch('https://localhost:5000/api/generateLesson/file', {
         method: 'POST',
         body: formData,
