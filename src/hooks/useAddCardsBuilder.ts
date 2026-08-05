@@ -4,11 +4,17 @@ import type { CardInBuilder } from '@app-types/types';
 import { v4 as guid } from 'uuid';
 
 function getCardPosition(index: number, length: number): CardInBuilder['position'] {
-    if (length === 1) return 'Begin'; 
+    if (length === 1) return 'Begin';
     if (index === 0) return 'Begin';
     if (index === length - 1) return 'End';
     return 'Middle';
 }
+
+const recalculateCards = (cards: CardInBuilder[]): CardInBuilder[] => {
+    var changed = recalculatePositions(cards);
+    changed = recalculateHints(changed);
+    return changed;
+};
 
 const recalculatePositions = (cards: CardInBuilder[]): CardInBuilder[] => {
     let changed = false;
@@ -16,7 +22,6 @@ const recalculatePositions = (cards: CardInBuilder[]): CardInBuilder[] => {
     const result = cards.map((card, index) => {
         const position = getCardPosition(index, cards.length);
         if (card.position === position) return card;
-
         changed = true;
         return { ...card, position };
     });
@@ -24,9 +29,24 @@ const recalculatePositions = (cards: CardInBuilder[]): CardInBuilder[] => {
     return changed ? result : cards;
 };
 
+const recalculateHints = (cards: CardInBuilder[]): CardInBuilder[] => {
+    let changed = false;
+
+    const result = cards.map((card) => {
+        if (!card.definition) return card;
+
+        if (card.hint === null) return card;
+
+        changed = true;
+        return { ...card, hint: null };
+    });
+
+    return changed ? result : cards;
+};
+
 export function useAddCardsBuilder() {
     const [cards, setCards] = useState<CardInBuilder[]>([
-        { id: guid(), term: '', definition: '', position: 'Begin' }
+        { id: guid(), term: '', definition: '', hint: null, position: 'Begin' }
     ]);
 
     const prevLengthRef = useRef(cards.length);
@@ -55,41 +75,42 @@ export function useAddCardsBuilder() {
                 updatedCards.push({ id: guid(), term: '', definition: '', position: 'End' });
             }
 
-            return recalculatePositions(updatedCards);
+            return recalculateCards(updatedCards);
         });
     }, []);
 
     const swapCards = useCallback(() => {
         setCards(prevCards =>
-            prevCards.map(card => ({ ...card, term: card.definition, definition: card.term }))
+            prevCards.map(card => ({ ...card, term: card.definition, definition: card.term, hint: null }))
         );
     }, []);
 
     const deleteCard = useCallback((idToDelete: string) => {
         setCards(prev => {
             if (prev.length <= 1) return prev;
-            
+
             const filtered = prev.filter(card => card.id !== idToDelete);
-            return recalculatePositions(filtered);
+            return recalculateCards(filtered);
         });
     }, []);
 
     const addCard = useCallback(() => {
         setCards(prev => {
             if (prev.length >= MAX_CARD_LENGTH) return prev;
-            return recalculatePositions([...prev, { id: guid(), term: '', definition: '', position: 'End' }]);
+            return recalculateCards([...prev, { id: guid(), term: '', definition: '', position: 'End' }]);
         });
     }, []);
 
     const addCards = useCallback((newCards: { term: string, definition: string }[]) => {
         setCards(prev => {
-            const keptCards = prev.filter(card => 
+            const keptCards = prev.filter(card =>
                 card.term!.trim() !== '' || card.definition!.trim() !== ''
             );
 
             const mappedNewCards = newCards.map<CardInBuilder>(card => ({
                 id: guid(),
-                ...card,
+                term: card.term,
+                definition: card.definition,
                 position: 'Middle'
             }));
 
@@ -101,7 +122,7 @@ export function useAddCardsBuilder() {
 
             const limitedCards = combined.slice(0, MAX_CARD_LENGTH);
 
-            return recalculatePositions(limitedCards);
+            return recalculateCards(limitedCards);
         });
     }, []);
 

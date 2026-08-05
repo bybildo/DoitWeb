@@ -3,6 +3,7 @@ export type CardInBuilder = {
     id: string;
     term?: string;
     definition?: string;
+    hint?: string | null;
     position?: "Begin" | "Middle" | "End";
 }
 

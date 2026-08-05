@@ -12,7 +12,7 @@ import { MAX_TITLE_LENGTH, MAX_DESCRIPTION_LENGTH, MAX_TAGS_LENGTH } from "@cons
 
 import { useTranslation } from "react-i18next"
 import { useAddLessonBuild } from "@contexts/AddLessonContext";
-import { getAddLessonError } from "@utils/ErrorHelper";
+import { getAddLessonError } from "@utils/errorHelper";
 import SetPrivacyDropdown from "@components/SetPrivacyDropdown";
 import ButtonWithCrossHover from "@components/ui/ButtonWithCrossHover";
 import ButtonWithDropdown from "@components/ButtonWithDropdown";
@@ -33,7 +33,7 @@ export default function AddLessonPage({ className = "", type = "new" }: Props) {
     const { title, setTitle, description, errors, setErrors, privacy, setPrivacy, setDescription, cards, updateCard, swapCards,
         deleteCard, addCard, tags, addTag, removeTag, topic, setTopic, termLanguageCode, setTermLanguageCode, definitionLanguageCode,
         setDefinitionLanguageCode, addCards, setType, imageState, handleSetImageState, imageGeneratorRef, setUploadedImage,
-        uploadedImage } = useAddLessonBuild();
+        uploadedImage, translateAll } = useAddLessonBuild();
 
     const { tagSearch, setTagSearch, tagSearchElements, topicSearch, setTopicSearch,
         topicSearchElements, languageCodes, termLanguageCodeSearch, setTermLanguageCodeSearch, definitionLanguageCodeSearch,
@@ -170,11 +170,18 @@ export default function AddLessonPage({ className = "", type = "new" }: Props) {
                                 </SimpleButton>
                                 {isImportOpen && <Import onClose={() => setIsImportOpen(false)} onImport={(cards) => { addCards(cards); setIsImportOpen(false); }} />}
                             </div>
-                            <SimpleButton className={`rounded-[0.8cqw]! px-[1.2cqw]! h-[4.5cqw] gap-[0.8cqw]!`} type="outline"
-                                onClick={swapCards}>
-                                <ArrowSwapIcon className="w-auto h-[1.7cqw]" />
-                                <p className="text-addLesson-small font-semibold whitespace-nowrap" >{t("AddLesson.CardManagement.Swap")}</p>
-                            </SimpleButton>
+                            <div className="flex flex-row gap-[1.5cqw]">
+                                {topic == "Language" &&
+                                    <SimpleButton className={`rounded-[0.8cqw]! px-[1.2cqw]! h-[4.5cqw] gap-[0.8cqw]!`} type="outline"
+                                        onClick={translateAll}>
+                                        <p className="text-addLesson-small font-semibold whitespace-nowrap" >Auto</p>
+                                    </SimpleButton>}
+                                <SimpleButton className={`rounded-[0.8cqw]! px-[1.2cqw]! h-[4.5cqw] gap-[0.8cqw]!`} type="outline"
+                                    onClick={swapCards}>
+                                    <ArrowSwapIcon className="w-auto h-[1.7cqw]" />
+                                    <p className="text-addLesson-small font-semibold whitespace-nowrap" >{t("AddLesson.CardManagement.Swap")}</p>
+                                </SimpleButton>
+                            </div>
                         </div>
                     </div>
 

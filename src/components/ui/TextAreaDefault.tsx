@@ -16,6 +16,7 @@ type Props = {
   value?: string;
   onChange?: (value: string) => void;
   onKeyDown?: (e: React.KeyboardEvent<HTMLTextAreaElement>) => void;
+  onBlur?: (e: React.FocusEvent<HTMLTextAreaElement>) => void;
 
   minRows?: number;
   leading?: string;
@@ -36,6 +37,7 @@ const TextAreaDefault = forwardRef<HTMLTextAreaElement, Props>(
       value = "",
       onChange = () => { },
       onKeyDown = () => { },
+      onBlur = () => { },
       minRows = 1,
       leading = "3cqw",
       paddingV = "0.7vw",
@@ -102,6 +104,7 @@ const TextAreaDefault = forwardRef<HTMLTextAreaElement, Props>(
           rows={minRows}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={onKeyDown}
+          onBlur={onBlur}
           style={{
             minHeight: `calc(${leading} * ${minRows} + ${paddingV} * 2)`,
             lineHeight: leading,

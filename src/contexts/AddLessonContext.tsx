@@ -1,6 +1,6 @@
 import type { AddLessonCreationType, CardInBuilder, UpdateLessonImageRequest } from "@app-types/types";
 import type { LessonValidationErrors } from "@domain/validators/AddLessonValidation.type";
-import { PrivacyType, type AddLessonDraftRequest, type AddLessonRequest, type CardRequest, type LessonDraftResponse } from "@api/dtos";
+import { PrivacyType, type AddLessonDraftRequest, type AddLessonRequest, type CardRequest, type TranslatePhraseRequest, type TranslatePhrasesListRequest } from "@api/dtos";
 import { validateLesson } from "@domain/validators/AddLessonValidator";
 import { useAddCardsBuilder } from "@hooks/useAddCardsBuilder";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
@@ -10,6 +10,7 @@ import { MAX_TAG_TEXT_LENGTH, MAX_TAGS_LENGTH, MIN_TAG_TEXT_LENGTH } from "@cons
 import { useNavigate, useParams } from "react-router-dom";
 import { t } from "i18next";
 import type { LessonMeshCoverHandle } from "@components/CSSMeshGradients";
+import { translatePhrase, translatePhrases } from "@api/translatorApi";
 // Чомусь topic null
 // сереалізувати картки
 
@@ -107,6 +108,14 @@ export function AddLessonProvider({ children }: any) {
         return;
     }
 
+    function onSwapCards() {
+        swapCards();
+
+        const def = definitionLanguageCode;
+        setDefinitionLanguageCode(termLanguageCode);
+        setTermLanguageCode(def);
+    }
+
     const deleteDraft = async (): Promise<void> => {
         if (type !== "draft" || !id) return;
         if (deleteLessonDraftIsPending) return;
@@ -172,6 +181,79 @@ export function AddLessonProvider({ children }: any) {
         return image;
     }
 
+    async function translate(cardId: string) {
+        if (topic !== "Language") return;
+
+        const card = cards.find(c => c.id === cardId);
+        if (!card || card.definition) return;
+
+        if (!card.term) {
+            updateCard(cardId, "hint", "");
+            return;
+        }
+
+        if (termLanguageCode == definitionLanguageCode) {
+            updateCard(cardId, "hint", card.term);
+        }
+
+        const request: TranslatePhraseRequest = {
+            phrase: card.term,
+            fromLanguage: termLanguageCode,
+            toLanguage: definitionLanguageCode
+        }
+
+        const translatedDefinition = await translatePhrase(request);
+
+        updateCard(cardId, "hint", translatedDefinition);
+    }
+
+    async function translateAll(type: "definition" | "hint" = "definition") {
+        if (topic !== "Language") return;
+
+        const cardsToTranslate = cards.filter(c =>
+            c.term && c.term.trim() !== "" && (!c.definition || c.definition.trim() === "")
+        );
+
+        if (cardsToTranslate.length === 0) return;
+
+        if (termLanguageCode === definitionLanguageCode) {
+            cardsToTranslate.forEach(card => {
+               if (type === "hint") {
+                        updateCard(card.id, "hint", card.term ?? "");
+                    }
+                    else
+                        updateCard(card.id, "definition", card.term ?? "");
+            });
+            return;
+        }
+
+        const phrasesToTranslate = cardsToTranslate.map(c => c.term).filter((term): term is string => !!term);;
+
+        const request: TranslatePhrasesListRequest = {
+            phrases: phrasesToTranslate,
+            fromLanguage: termLanguageCode,
+            toLanguage: definitionLanguageCode
+        };
+
+        try {
+            const translatedDefinitions = await translatePhrases(request);
+
+            cardsToTranslate.forEach((card, index) => {
+                const translatedText = translatedDefinitions[index];
+                if (translatedText) {
+                    if (type === "hint") {
+                        updateCard(card.id, "hint", translatedText);
+                    }
+                    else
+                        updateCard(card.id, "definition", translatedText);
+                }
+            });
+
+        } catch (error) {
+            console.error("Mass translation error:", error);
+        }
+    }
+
     useEffect(() => {
         errors?.allErrors?.map(msg => addError(msg));
     }, [errors?.allErrors]);
@@ -180,12 +262,16 @@ export function AddLessonProvider({ children }: any) {
         loadDraft();
     }, [draft, isDraftError, isDraftPending]);
 
+    useEffect(() => {
+        translateAll("hint");
+    }, [termLanguageCode, definitionLanguageCode]);
+
     return (
         <AddLessonContext.Provider value={{
             type, setType, title, setTitle, description, saveLesson, setDescription, cards, privacy, setPrivacy, addCards,
-            updateCard, deleteCard, addCard, errors, setErrors, swapCards, tags, addTag, removeTag, topic, setTopic, termLanguageCode,
+            updateCard, deleteCard, addCard, errors, setErrors, swapCards: onSwapCards, tags, addTag, removeTag, topic, setTopic, termLanguageCode,
             setTermLanguageCode, definitionLanguageCode, setDefinitionLanguageCode, saveDraft, deleteDraft, imageState, handleSetImageState,
-            imageGeneratorRef, setUploadedImage, uploadedImage
+            imageGeneratorRef, setUploadedImage, uploadedImage, translatePhrase: translate, translateAll
         }}>
             {children}
         </AddLessonContext.Provider>
@@ -234,6 +320,9 @@ type AddLessonContextType = {
 
     errors: LessonValidationErrors | undefined;
     setErrors: React.Dispatch<React.SetStateAction<LessonValidationErrors | undefined>>;
+
+    translatePhrase: (cardId: string) => Promise<void>;
+    translateAll: () => Promise<void>;
 
     saveLesson: () => Promise<boolean>;
     saveDraft: () => Promise<void>;

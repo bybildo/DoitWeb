@@ -227,6 +227,35 @@ export interface TopicResponse {
   text: string;
 }
 
+export interface TranslatePhraseRequest {
+  /** @minLength 1 */
+  phrase: string;
+  /**
+   * @minLength 1
+   * @maxLength 2
+   */
+  fromLanguage: string;
+  /**
+   * @minLength 1
+   * @maxLength 2
+   */
+  toLanguage: string;
+}
+
+export interface TranslatePhrasesListRequest {
+  phrases: string[];
+  /**
+   * @minLength 1
+   * @maxLength 2
+   */
+  fromLanguage: string;
+  /**
+   * @minLength 1
+   * @maxLength 2
+   */
+  toLanguage: string;
+}
+
 export interface UpdateCardStatisticsRequest {
   /** @format int64 */
   cardId: number;

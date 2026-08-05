@@ -6,7 +6,7 @@ import TrashIcon from "./icons/trash";
 import { t } from "i18next";
 import { MAX_LETTER_IN_CARD_LENGTH } from "@constants/length";
 
-type props = {
+type Props = {
     hasError?: boolean;
     index: number;
     cardsLength: number;
@@ -14,51 +14,67 @@ type props = {
     updateCard: (id: string, key: keyof CardInBuilder, value: string) => void;
     deleteCard: (idToDelete: string) => void;
 
-    setTermRef: (index: number, el: HTMLTextAreaElement | null) => void;
-    setDefRef: (index: number, el: HTMLTextAreaElement | null) => void;
-    syncHeights: (index: number) => void;
+    setTermRef: (id: string, el: HTMLTextAreaElement | null) => void;
+    setDefRef: (id: string, el: HTMLTextAreaElement | null) => void;
+    syncHeights: (id: string) => void;
     focusNext: (index: number, direction: "up" | "down" | "left" | "right" | "next" | "addNext") => void;
+    onTermBlur: (id: string) => Promise<void>;
 }
 
 const textAreaStyle = `shadow-none! border-0! border-hint border-b-[0.13cqw]! rounded-none! w-full text-addLesson-default! 
     -translate-y-[0.6cqw]! outline-none! focus-within:border-text/80 transition-colors duration-200! resize-none!`;
 
-const AddCard = memo(({ index, hasError = false, cardsLength, card, updateCard, deleteCard, setTermRef, setDefRef, syncHeights, focusNext }: props) => {
+const AddCard = memo(({ index, hasError = false, cardsLength, card, onTermBlur, updateCard, deleteCard, setTermRef, setDefRef, syncHeights, focusNext }: Props) => {
+    useLayoutEffect(() => {
+        syncHeights(card.id);
+    }, [card.term, card.definition, syncHeights, card.id]);
 
     useLayoutEffect(() => {
-        syncHeights(index);
-    }, [card.term, card.definition, syncHeights, index]);
-
-    useLayoutEffect(() => {
-        const handler = () => syncHeights(index);
+        const handler = () => syncHeights(card.id);
         window.addEventListener("resize", handler);
         return () => window.removeEventListener("resize", handler);
-    }, [syncHeights, index]);
+    }, [syncHeights, card.id]);
 
-    const onKeyDown = useCallback((e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-        if (e.altKey || e.key === "Tab") {
-            e.preventDefault();
-        }
+    const handleTranslate = useCallback(() => {
+        if (!card.hint) return;
 
-        if (e.altKey || e.ctrlKey || e.metaKey) {
-            if (e.key === "ArrowUp") focusNext(index, "up");
-            if (e.key === "ArrowDown") focusNext(index, "down");
-            if (e.key === "ArrowLeft") focusNext(index, "left");
-            if (e.key === "ArrowRight") focusNext(index, "right");
+        updateCard(card.id, "definition", card.hint);
+        updateCard(card.id, "hint", "");
+    }, [card.id, card.hint, updateCard]);
 
-            if (e.key === "Tab" || e.key === "Enter") {
+    const onKeyDown = useCallback(
+        (e: React.KeyboardEvent<HTMLTextAreaElement>, field: "term" | "definition") => {
+            if (e.key === "Tab") {
                 e.preventDefault();
-                focusNext(index, "addNext");
+                if (!card.hint && field === "definition")
+                    handleTranslate();
+                else
+                    focusNext(index, "next");
+                return;
             }
-        } else if (e.key === "Tab" || (e.key === "Enter" && !e.shiftKey)) {
-            e.preventDefault();
-            focusNext(index, "next");
-        }
-    }, [focusNext, index]);
+
+            if (e.altKey || e.ctrlKey || e.metaKey) {
+                if (e.key === "ArrowUp") focusNext(index, "up");
+                if (e.key === "ArrowDown") focusNext(index, "down");
+                if (e.key === "ArrowLeft") focusNext(index, "left");
+                if (e.key === "ArrowRight") focusNext(index, "right");
+
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    focusNext(index, "addNext");
+                }
+            } else if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                focusNext(index, "next");
+            }
+        },
+        [focusNext, index, handleTranslate]
+    );
 
     const handleDelete = useCallback(() => {
         deleteCard(card.id);
     }, [card.id, deleteCard]);
+
 
     return (
         <div className={`relative flex flex-col w-full py-[4.4cqw] bg-primary transition-[box-shadow,colors] 
@@ -81,14 +97,15 @@ const AddCard = memo(({ index, hasError = false, cardsLength, card, updateCard, 
                 <div className="flex flex-row justify-evenly">
                     <div className="relative w-[40%]!">
                         <TextAreaDefault
-                            ref={(el) => setTermRef(index, el)}
+                            ref={(el) => setTermRef(card.id, el)}
                             className={textAreaStyle}
                             leading="2.4cqw"
                             value={card.term}
                             paddingV="0.2cqw"
                             onChange={(value) => updateCard(card.id, 'term', value)}
                             placeholder={t("AddLesson.Card.TermPlaceholder")}
-                            onKeyDown={onKeyDown} />
+                            onKeyDown={(e) => onKeyDown(e, "term")}
+                            onBlur={() => onTermBlur(card.id)} />
                         <p className={`select-none absolute text-error text-addLesson-default w-full text-end transition-[opacity,colors] duration-100
                         ${(card.term?.length ?? 0) > MAX_LETTER_IN_CARD_LENGTH - 50 ? "opacity-100" : "opacity-0"}
                         ${(card.term?.length ?? 0) > MAX_LETTER_IN_CARD_LENGTH ? "text-error font-medium animate-shake" : "text-hint"}`}>
@@ -96,18 +113,30 @@ const AddCard = memo(({ index, hasError = false, cardsLength, card, updateCard, 
                     </div>
                     <div className="relative w-[40%]!">
                         <TextAreaDefault
-                            ref={(el) => setDefRef(index, el)}
+                            ref={(el) => setDefRef(card.id, el)}
                             className={textAreaStyle}
                             leading="2.4cqw"
                             paddingV="0.3cqw"
                             value={card.definition}
                             onChange={(value) => updateCard(card.id, 'definition', value)}
                             placeholder={t("AddLesson.Card.DefinitionPlaceholder")}
-                            onKeyDown={onKeyDown} />
+                            onKeyDown={(e) => onKeyDown(e, "definition")} />
                         <p className={`select-none absolute text-error text-addLesson-default w-full text-end transition-[opacity,colors] duration-100
                         ${(card.definition?.length ?? 0) > MAX_LETTER_IN_CARD_LENGTH - 50 ? "opacity-100" : "opacity-0"}
                         ${(card.definition?.length ?? 0) > MAX_LETTER_IN_CARD_LENGTH ? "text-error font-medium animate-shake" : "text-hint"}`}>
                             {card.definition?.length}/{MAX_LETTER_IN_CARD_LENGTH}</p>
+                        <div onClick={handleTranslate} className={`overflow-hidden transition-all duration-300 ease-in-out cursor-pointer
+                                     ${card.hint ? "max-h-[8cqw] opacity-100 mt-[0.5cqw]" : "max-h-0 opacity-0 mt-0"}`}>
+                            <div className="flex flex-row items-center justify-between gap-[0.8cqw] px-[1cqw] py-[0.5cqw] rounded-[0.8cqw] bg-accent/10 border border-accent/20">
+                                <p className="text-accent text-addLesson-small font-medium select-none truncate">
+                                    {card.hint}
+                                </p>
+                                <div className="flex items-center justify-center gap-[0.3cqw] bg-primary rounded-[0.4cqw] 
+                                px-[0.6cqw] py-[0.2cqw] border border-accent/30">
+                                    <p className="text-accent text-[0.8cqw] font-bold tracking-wider select-none uppercase">Tab</p>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

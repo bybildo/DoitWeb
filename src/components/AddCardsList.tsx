@@ -1,35 +1,48 @@
 import type { CardInBuilder } from "@app-types/types";
 import AddCard from "./AddCard"
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useMemo, useRef, useLayoutEffect } from "react";
 import { useAddLessonBuild } from "@contexts/AddLessonContext";
 
-type props = {
+type Props = {
     cards: CardInBuilder[];
     updateCard: (id: string, key: keyof CardInBuilder, value: string) => void;
     deleteCard: (idToDelete: string) => void;
     addCard: () => void;
 }
 
-export default function AddCardsList({ cards, updateCard, deleteCard, addCard }: props) {
-    const { errors, setErrors } = useAddLessonBuild();
-    const termRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
-    const defRefs = useRef<(HTMLTextAreaElement | null)[]>([]);
+export default function AddCardsList({ cards, updateCard, deleteCard, addCard }: Props) {
+    const { errors, setErrors, translatePhrase } = useAddLessonBuild();
+
+    const termRefs = useRef<Map<string, HTMLTextAreaElement>>(new Map());
+    const defRefs = useRef<Map<string, HTMLTextAreaElement>>(new Map());
+
+    const cardsRef = useRef(cards);
+    useLayoutEffect(() => {
+        cardsRef.current = cards;
+    }, [cards]);
 
     const errorSet = useMemo(() => {
         return new Set(errors?.problemCards?.cardIds ?? []);
     }, [errors?.problemCards?.cardIds]);
-
-    const setTermRef = useCallback((index: number, el: HTMLTextAreaElement | null) => {
-        termRefs.current[index] = el;
+    
+    const setTermRef = useCallback((id: string, el: HTMLTextAreaElement | null) => {
+        if (el) termRefs.current.set(id, el);
+        else termRefs.current.delete(id);
     }, []);
-
-    const setDefRef = useCallback((index: number, el: HTMLTextAreaElement | null) => {
-        defRefs.current[index] = el;
+    
+    const setDefRef = useCallback((id: string, el: HTMLTextAreaElement | null) => {
+        if (el) defRefs.current.set(id, el);
+        else defRefs.current.delete(id);
     }, []);
+    
+    const translatePhraseRef = useRef(translatePhrase);
+    useLayoutEffect(() => {
+        translatePhraseRef.current = translatePhrase;
+    }, [translatePhrase]);
 
-    const syncHeights = useCallback((index: number) => {
-        const term = termRefs.current[index];
-        const def = defRefs.current[index];
+    const syncHeights = useCallback((id: string) => {
+        const term = termRefs.current.get(id);
+        const def = defRefs.current.get(id);
 
         if (!term || !def) return;
 
@@ -42,42 +55,56 @@ export default function AddCardsList({ cards, updateCard, deleteCard, addCard }:
         def.style.height = `${maxHeight}px`;
     }, []);
 
+    const onTermBlur = useCallback(async (id: string) => {
+        await translatePhraseRef.current(id);
+    }, []);
+
     const focusNext = useCallback((index: number, direction: "up" | "down" | "left" | "right" | "next" | "addNext") => {
+        const currentId = cardsRef.current[index]?.id;
+        const prevId = cardsRef.current[index - 1]?.id;
+
+        const currentTerm = currentId ? termRefs.current.get(currentId) : null;
+        const currentDef = currentId ? defRefs.current.get(currentId) : null;
+
+        const prevTerm = prevId ? termRefs.current.get(prevId) : null;
+        const prevDef = prevId ? defRefs.current.get(prevId) : null;
+
         switch (direction) {
             case "up":
-                if (termRefs.current[index] === document.activeElement)
-                    termRefs.current[index - 1]?.focus();
-                else
-                    defRefs.current[index - 1]?.focus();
+                if (currentTerm === document.activeElement) prevTerm?.focus();
+                else prevDef?.focus();
                 break;
             case "down":
-                if (termRefs.current[index] === document.activeElement)
-                    termRefs.current[index + 1]?.focus();
-                else
-                    defRefs.current[index + 1]?.focus();
+                const nextIdDown = cardsRef.current[index + 1]?.id;
+                const nextTermDown = nextIdDown ? termRefs.current.get(nextIdDown) : null;
+                const nextDefDown = nextIdDown ? defRefs.current.get(nextIdDown) : null;
+
+                if (currentTerm === document.activeElement) nextTermDown?.focus();
+                else nextDefDown?.focus();
                 break;
             case "left":
-                if (termRefs.current[index] === document.activeElement)
-                    defRefs.current[index - 1]?.focus();
-                else
-                    termRefs.current[index]?.focus();
+                if (currentTerm === document.activeElement) prevDef?.focus();
+                else currentTerm?.focus();
                 break;
             case "right":
             case "addNext":
             case "next":
-                if (termRefs.current[index] === document.activeElement) {
-                    defRefs.current[index]?.focus();
+                if (currentTerm === document.activeElement) {
+                    currentDef?.focus();
                 } else {
-                    if (direction === "addNext" && index === cards.length - 1) {
+                    if (direction === "addNext" && index === cardsRef.current.length - 1) {
                         addCard();
                     }
                     setTimeout(() => {
-                        termRefs.current[index + 1]?.focus();
-                    }, 0);
+                        const nextId = cardsRef.current[index + 1]?.id;
+                        if (nextId) {
+                            termRefs.current.get(nextId)?.focus();
+                        }
+                    }, 50);
                 }
                 break;
         }
-    }, [addCard, cards.length]);
+    }, [addCard]);
 
     const removeError = useCallback((id: string) => {
         setErrors(prev => {
@@ -113,6 +140,7 @@ export default function AddCardsList({ cards, updateCard, deleteCard, addCard }:
                     setDefRef={setDefRef}
                     syncHeights={syncHeights}
                     focusNext={focusNext}
+                    onTermBlur={onTermBlur}
                 />
             ))}
         </div>
