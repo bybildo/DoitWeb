@@ -1,10 +1,14 @@
 // @ts-nocheck
+export type CardImage = File | string | null;
+
 export type CardInBuilder = {
     id: string;
     term?: string;
     definition?: string;
     hint?: string | null;
     position?: "Begin" | "Middle" | "End";
+    termImage?: CardImage;
+    definitionImage?: CardImage;
 }
 
 export type ErrorItem = {

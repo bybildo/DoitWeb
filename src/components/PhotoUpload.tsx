@@ -1,5 +1,7 @@
 import { useRef, useState, useCallback, use, useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import CloseIcon from "./icons/close";
+import ImageIcon from "./icons/image";
 
 const ALLOWED_TYPES = ["image/png", "image/jpeg", "image/webp"];
 const MAX_FILE_SIZE_MB = 5;
@@ -149,23 +151,5 @@ export default function PhotoUpload({ setFile, exportFile: file, onRemove, class
                 </p>
             )}
         </div>
-    );
-}
-
-function ImageIcon({ className = "" }: { className?: string }) {
-    return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} xmlns="http://www.w3.org/2000/svg">
-            <rect x="3" y="3" width="18" height="18" rx="2" stroke="currentColor" strokeWidth="1.8" />
-            <circle cx="8.5" cy="8.5" r="1.5" stroke="currentColor" strokeWidth="1.8" />
-            <path d="M21 15l-5-5L5 21" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-    );
-}
-
-function CloseIcon({ className = "" }: { className?: string }) {
-    return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} xmlns="http://www.w3.org/2000/svg">
-            <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        </svg>
     );
 }

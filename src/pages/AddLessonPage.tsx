@@ -31,8 +31,8 @@ type Props = {
 
 export default function AddLessonPage({ className = "", type = "new" }: Props) {
     const { t } = useTranslation();
-    const { title, setTitle, description, errors, setErrors, privacy, setPrivacy, setDescription, cards, updateCard, swapCards,
-        deleteCard, addCard, tags, addTag, removeTag, topic, setTopic, termLanguageCode, setTermLanguageCode, definitionLanguageCode,
+    const { title, setTitle, description, errors, setErrors, privacy, setPrivacy, setDescription, cards, swapCards,
+        tags, addTag, removeTag, topic, setTopic, termLanguageCode, setTermLanguageCode, definitionLanguageCode,
         setDefinitionLanguageCode, addCards, setType, imageState, handleSetImageState, imageGeneratorRef, setUploadedImage,
         uploadedImage, translateAll } = useAddLessonBuild();
 
@@ -196,7 +196,7 @@ export default function AddLessonPage({ className = "", type = "new" }: Props) {
                         </div>
                     </div>
 
-                    <AddCardsList cards={cards} updateCard={updateCard} deleteCard={deleteCard} addCard={addCard} />
+                    <AddCardsList />
                 </div>
             </div>
         </div>

@@ -1,6 +1,6 @@
 import type { AddLessonCreationType, CardInBuilder, UpdateLessonImageRequest } from "@app-types/types";
 import type { LessonValidationErrors } from "@domain/validators/AddLessonValidation.type";
-import { PrivacyType, type AddLessonDraftRequest, type AddLessonRequest, type CardRequest, type TranslatePhraseRequest, type TranslatePhrasesListRequest } from "@api/dtos";
+import { PrivacyType, type AddLessonDraftRequest, type AddLessonRequest, type CardRequest, type TranslatePhraseRequest, type TranslatePhrasesListRequest, type UploadImageRequest } from "@api/dtos";
 import { validateLesson } from "@domain/validators/AddLessonValidator";
 import { useAddCardsBuilder } from "@hooks/useAddCardsBuilder";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
@@ -11,6 +11,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { t } from "i18next";
 import type { LessonMeshCoverHandle } from "@components/CSSMeshGradients";
 import { translatePhrase, translatePhrases } from "@api/translatorApi";
+import { UploadImages } from "@api/imageApi";
 // Чомусь topic null
 // сереалізувати картки
 
@@ -29,11 +30,10 @@ export function AddLessonProvider({ children }: any) {
     const [description, setDescription] = useState("");
     const [privacy, setPrivacy] = useState(PrivacyType.Private);
     const {
-        cards, updateCard, deleteCard, addCard, addCards, swapCards,
-        clearAllTerms, clearAllDefinitions, removeEmptyCards,
-        removeAllCards, removeDuplicates, sortAlphabetically,
-    } = useAddCardsBuilder(); 
-    
+        cards, updateCard, deleteCard, addCard, addCards, swapCards, clearAllTerms, clearAllDefinitions,
+        removeEmptyCards, removeAllCards, removeDuplicates, sortAlphabetically, setCardImage
+    } = useAddCardsBuilder();
+
     const [tags, setTags] = useState<string[]>([]);
     const [topic, setTopic] = useState("");
     const [termLanguageCode, setTermLanguageCode] = useState("en");
@@ -75,20 +75,21 @@ export function AddLessonProvider({ children }: any) {
             ...(id && type === "draft" && { fromDraftId: id }),
         };
 
-        const lessonId = await createLesson(AddLessonRequestData);
-        setOperationIsEnd(true);
+        await ImageUpload();
+        // const lessonId = await createLesson(AddLessonRequestData);
+        // setOperationIsEnd(true);
 
-        if (lessonId) {
-            const image = await getImageAsync();
-            if (image) {
-                updateImageLesson({ lessonId, imageFile: image } as UpdateLessonImageRequest)
-                    .catch((e) => {
-                        console.error("Background image download failed:", e);
-                    });
-            }
-        }
+        // if (lessonId) {
+        //     const image = await getImageAsync();
+        //     if (image) {
+        //         updateImageLesson({ lessonId, imageFile: image } as UpdateLessonImageRequest)
+        //             .catch((e) => {
+        //                 console.error("Background image download failed:", e);
+        //             });
+        //     }
+        // }
 
-        return true;
+        return false;
     };
 
     const saveDraft = async (): Promise<void> => {
@@ -111,6 +112,43 @@ export function AddLessonProvider({ children }: any) {
         await createLessonDraft(AddLessonDraftRequestData);
         setOperationIsEnd(true);
         return;
+    }
+
+    async function ImageUpload() {
+        try {
+            console.log("Починаємо підготовку файлів...");
+            const uploadRequests: UploadImageRequest[] = [];
+
+            cards.forEach((card, index) => {
+                if (card.termImage instanceof File) {
+                    uploadRequests.push({
+                        key: `${card.id}-term`,
+                        name: index + "-term",
+                        file: card.termImage
+                    });
+                }
+
+                if (card.definitionImage instanceof File) {
+                    uploadRequests.push({
+                        key: `${card.id}-def`,
+                        name: index + "-def",
+                        file: card.definitionImage
+                    });
+                }
+            });
+
+            if (uploadRequests.length === 0) {
+                console.log("Немає нових файлів для завантаження (тільки null або існуючі string-URL).");
+                return;
+            }
+
+            console.log("Сформований масив для відправки:", uploadRequests);
+
+            const response = await UploadImages(uploadRequests);
+            console.log("Успіх! Відповідь сервера:", response);
+        } catch (error) {
+            console.error("Помилка під час завантаження:", error);
+        }
     }
 
     function onSwapCards() {
@@ -273,10 +311,10 @@ export function AddLessonProvider({ children }: any) {
 
     return (
         <AddLessonContext.Provider value={{
-            type, setType, title, setTitle, description, saveLesson, setDescription, cards, updateCard, deleteCard, addCard, addCards, clearAllTerms, clearAllDefinitions, 
+            type, setType, title, setTitle, description, saveLesson, setDescription, cards, updateCard, deleteCard, addCard, addCards, clearAllTerms, clearAllDefinitions,
             removeEmptyCards, removeAllCards, removeDuplicates, sortAlphabetically, privacy, setPrivacy, errors, setErrors, swapCards: onSwapCards, tags, addTag, removeTag,
-             topic, setTopic, termLanguageCode, setTermLanguageCode, definitionLanguageCode, setDefinitionLanguageCode, saveDraft, deleteDraft, imageState, handleSetImageState,
-            imageGeneratorRef, setUploadedImage, uploadedImage, translatePhrase: translate, translateAll, 
+            topic, setTopic, termLanguageCode, setTermLanguageCode, definitionLanguageCode, setDefinitionLanguageCode, saveDraft, deleteDraft, imageState, handleSetImageState,
+            imageGeneratorRef, setUploadedImage, uploadedImage, translatePhrase: translate, translateAll, setCardImage
         }}>
             {children}
         </AddLessonContext.Provider>
@@ -309,6 +347,7 @@ type AddLessonContextType = {
     swapCards: any;
     addCard: any;
     addCards: (cards: { term: string, definition: string }[]) => void;
+    setCardImage: (id: string, field: 'term' | 'definition', file: File | null) => void;
 
     tags: string[];
     addTag: (tag: string) => void;

@@ -274,3 +274,17 @@ export interface UpdateLearningMemorizationRequest {
   lessonId: string;
   memorizationType: LearningMemorizationType;
 }
+
+export interface UploadImageRequest {
+  /** @minLength 1 */
+  key: string;
+  /** @minLength 1 */
+  name: string;
+  /** @format binary */
+  file: File;
+}
+
+export interface UploadImageResponse {
+  key?: string | null;
+  url?: string | null;
+}

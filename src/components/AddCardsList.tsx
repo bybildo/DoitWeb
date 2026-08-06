@@ -3,15 +3,8 @@ import AddCard from "./AddCard"
 import { useCallback, useMemo, useRef, useLayoutEffect } from "react";
 import { useAddLessonBuild } from "@contexts/AddLessonContext";
 
-type Props = {
-    cards: CardInBuilder[];
-    updateCard: (id: string, key: keyof CardInBuilder, value: string) => void;
-    deleteCard: (idToDelete: string) => void;
-    addCard: () => void;
-}
-
-export default function AddCardsList({ cards, updateCard, deleteCard, addCard }: Props) {
-    const { errors, setErrors, translatePhrase } = useAddLessonBuild();
+export default function AddCardsList() {
+    const {cards, updateCard, deleteCard, addCard, errors, setErrors, translatePhrase, setCardImage } = useAddLessonBuild();
 
     const termRefs = useRef<Map<string, HTMLTextAreaElement>>(new Map());
     const defRefs = useRef<Map<string, HTMLTextAreaElement>>(new Map());
@@ -141,6 +134,7 @@ export default function AddCardsList({ cards, updateCard, deleteCard, addCard }:
                     syncHeights={syncHeights}
                     focusNext={focusNext}
                     onTermBlur={onTermBlur}
+                    setCardImage={setCardImage}
                 />
             ))}
         </div>

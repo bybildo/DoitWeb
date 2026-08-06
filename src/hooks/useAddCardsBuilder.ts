@@ -141,7 +141,7 @@ export function useAddCardsBuilder() {
 
         return cards;
     };
-    
+
     const clearAllTerms = useCallback(() => {
         setCards(prev => {
             const cleared = prev.map(card => ({ ...card, term: '' }));
@@ -207,9 +207,20 @@ export function useAddCardsBuilder() {
         });
     }, []);
 
+    const setCardImage = useCallback((id: string, field: 'term' | 'definition', file: File | null) => {
+        setCards(prev => {
+            const index = prev.findIndex(card => card.id === id);
+            if (index === -1) return prev;
+
+            const key = field === 'term' ? 'termImage' : 'definitionImage';
+            const updated = [...prev];
+            updated[index] = { ...updated[index], [key]: file };
+            return updated;
+        });
+    }, []);
+
     return {
-        cards, updateCard, swapCards, deleteCard, addCard, addCards,
-        clearAllTerms, clearAllDefinitions, removeEmptyCards,
-        removeAllCards, removeDuplicates, sortAlphabetically,
+        cards, updateCard, swapCards, deleteCard, addCard, addCards, clearAllTerms, clearAllDefinitions,
+        removeEmptyCards, removeAllCards, removeDuplicates, sortAlphabetically, setCardImage
     };
 };
