@@ -28,7 +28,12 @@ export function AddLessonProvider({ children }: any) {
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [privacy, setPrivacy] = useState(PrivacyType.Private);
-    const { cards, updateCard, deleteCard, addCard, addCards, swapCards } = useAddCardsBuilder();
+    const {
+        cards, updateCard, deleteCard, addCard, addCards, swapCards,
+        clearAllTerms, clearAllDefinitions, removeEmptyCards,
+        removeAllCards, removeDuplicates, sortAlphabetically,
+    } = useAddCardsBuilder(); 
+    
     const [tags, setTags] = useState<string[]>([]);
     const [topic, setTopic] = useState("");
     const [termLanguageCode, setTermLanguageCode] = useState("en");
@@ -218,11 +223,11 @@ export function AddLessonProvider({ children }: any) {
 
         if (termLanguageCode === definitionLanguageCode) {
             cardsToTranslate.forEach(card => {
-               if (type === "hint") {
-                        updateCard(card.id, "hint", card.term ?? "");
-                    }
-                    else
-                        updateCard(card.id, "definition", card.term ?? "");
+                if (type === "hint") {
+                    updateCard(card.id, "hint", card.term ?? "");
+                }
+                else
+                    updateCard(card.id, "definition", card.term ?? "");
             });
             return;
         }
@@ -268,10 +273,10 @@ export function AddLessonProvider({ children }: any) {
 
     return (
         <AddLessonContext.Provider value={{
-            type, setType, title, setTitle, description, saveLesson, setDescription, cards, privacy, setPrivacy, addCards,
-            updateCard, deleteCard, addCard, errors, setErrors, swapCards: onSwapCards, tags, addTag, removeTag, topic, setTopic, termLanguageCode,
-            setTermLanguageCode, definitionLanguageCode, setDefinitionLanguageCode, saveDraft, deleteDraft, imageState, handleSetImageState,
-            imageGeneratorRef, setUploadedImage, uploadedImage, translatePhrase: translate, translateAll
+            type, setType, title, setTitle, description, saveLesson, setDescription, cards, updateCard, deleteCard, addCard, addCards, clearAllTerms, clearAllDefinitions, 
+            removeEmptyCards, removeAllCards, removeDuplicates, sortAlphabetically, privacy, setPrivacy, errors, setErrors, swapCards: onSwapCards, tags, addTag, removeTag,
+             topic, setTopic, termLanguageCode, setTermLanguageCode, definitionLanguageCode, setDefinitionLanguageCode, saveDraft, deleteDraft, imageState, handleSetImageState,
+            imageGeneratorRef, setUploadedImage, uploadedImage, translatePhrase: translate, translateAll, 
         }}>
             {children}
         </AddLessonContext.Provider>
@@ -323,6 +328,13 @@ type AddLessonContextType = {
 
     translatePhrase: (cardId: string) => Promise<void>;
     translateAll: () => Promise<void>;
+
+    clearAllTerms: () => void;
+    clearAllDefinitions: () => void;
+    removeEmptyCards: () => void;
+    removeAllCards: () => void;
+    removeDuplicates: () => void;
+    sortAlphabetically: () => void;
 
     saveLesson: () => Promise<boolean>;
     saveDraft: () => Promise<void>;

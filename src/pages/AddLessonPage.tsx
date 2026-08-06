@@ -22,6 +22,7 @@ import Import from "@components/Import";
 import type { AddLessonCreationType } from "@app-types/types";
 import { LessonMeshCover } from "@components/CSSMeshGradients";
 import PhotoUpload from "@components/PhotoUpload";
+import CardsToolbar from "@components/CardsToolbar";
 
 type Props = {
     className?: string,
@@ -42,6 +43,8 @@ export default function AddLessonPage({ className = "", type = "new" }: Props) {
     const sectionStyle = "flex flex-col rounded-[1.6cqw] bg-primary shadow-default py-[2.5cqw] px-[3.5cqw]";
 
     const [isImportOpen, setIsImportOpen] = useState(false);
+    const [isCardToolbarOpen, setIsCardToolbarOpen] = useState(false);
+
 
     useEffect(() => {
         setType(type);
@@ -162,7 +165,15 @@ export default function AddLessonPage({ className = "", type = "new" }: Props) {
                     <div className={`flex flex-col gap-[3cqw]`}>
                         <div className="flex flex-row justify-between items-center">
                             <div className="flex flex-row items-center gap-[2cqw]">
-                                <p className="select-none text-hint text-addLesson-default" >{cards.length - 1} {t("AddLesson.CardManagement.Cards")}</p>
+                                <div className="relative inline-block">
+                                    <p className="select-none text-hint text-addLesson-default cursor-pointer hover:text-text transition-colors"
+                                        onClick={() => setIsCardToolbarOpen(true)}>
+                                        {cards.length - 1} {t("AddLesson.CardManagement.Cards")}
+                                    </p>
+                                    {isCardToolbarOpen && (
+                                        <CardsToolbar onClose={() => setIsCardToolbarOpen(false)} />
+                                    )}
+                                </div>
                                 <SimpleButton className={`rounded-[0.8cqw]! px-[1.2cqw]! h-[4.5cqw] gap-[0.8cqw]!`} type="outline"
                                     onClick={() => setIsImportOpen(true)}>
                                     <ImportIcon className="w-auto h-[2.8cqw]" />

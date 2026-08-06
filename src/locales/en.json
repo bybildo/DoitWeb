@@ -63,6 +63,15 @@
             "To": "To"
         },
         "CardManagement": {
+            "Toolbar": {
+                "ClearTerms": "Clear all terms",
+                "ClearDefinitions": "Clear all definitions",
+                "RemoveEmpty": "Remove empty cards",
+                "RemoveDuplicates": "Remove duplicates",
+                "Sort": "Sort alphabetically",
+                "RemoveAll": "Remove all cards",
+                "ConfirmRemoveAll": "Click again to confirm"
+            },
             "Import": "Import",
             "Cards": "Cards",
             "Swap": "Swap"

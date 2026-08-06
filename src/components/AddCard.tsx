@@ -46,7 +46,7 @@ const AddCard = memo(({ index, hasError = false, cardsLength, card, onTermBlur, 
         (e: React.KeyboardEvent<HTMLTextAreaElement>, field: "term" | "definition") => {
             if (e.key === "Tab") {
                 e.preventDefault();
-                if (!card.hint && field === "definition")
+                if (card.hint && field === "definition")
                     handleTranslate();
                 else
                     focusNext(index, "next");

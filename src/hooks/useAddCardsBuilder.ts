@@ -126,5 +126,90 @@ export function useAddCardsBuilder() {
         });
     }, []);
 
-    return { cards, updateCard, swapCards, deleteCard, addCard, addCards };
-}
+
+    const ensureTrailingEmptyCard = (cards: CardInBuilder[]): CardInBuilder[] => {
+        if (cards.length === 0) {
+            return [{ id: guid(), term: '', definition: '', hint: null, position: 'Begin' }];
+        }
+
+        const last = cards[cards.length - 1];
+        const lastHasContent = (last.term?.trim() ?? '') !== '' || (last.definition?.trim() ?? '') !== '';
+
+        if (lastHasContent && cards.length < MAX_CARD_LENGTH) {
+            return [...cards, { id: guid(), term: '', definition: '', hint: null, position: 'End' }];
+        }
+
+        return cards;
+    };
+    
+    const clearAllTerms = useCallback(() => {
+        setCards(prev => {
+            const cleared = prev.map(card => ({ ...card, term: '' }));
+            return recalculateCards(cleared);
+        });
+    }, []);
+
+    const clearAllDefinitions = useCallback(() => {
+        setCards(prev => {
+            const cleared = prev.map(card => ({ ...card, definition: '' }));
+            return recalculateCards(cleared);
+        });
+    }, []);
+
+    const removeEmptyCards = useCallback(() => {
+        setCards(prev => {
+            const filtered = prev.filter(card =>
+                (card.term?.trim() ?? '') !== '' || (card.definition?.trim() ?? '') !== ''
+            );
+            return recalculateCards(ensureTrailingEmptyCard(filtered));
+        });
+    }, []);
+
+    const removeAllCards = useCallback(() => {
+        setCards([{ id: guid(), term: '', definition: '', hint: null, position: 'Begin' }]);
+    }, []);
+
+    const removeDuplicates = useCallback(() => {
+        setCards(prev => {
+            const seen = new Set<string>();
+            const deduped: CardInBuilder[] = [];
+
+            for (const card of prev) {
+                const key = (card.term ?? '').trim().toLowerCase();
+
+                // Порожні терміни (незаповнена картка в кінці) не рахуємо дублікатами
+                if (key === '' || !seen.has(key)) {
+                    if (key !== '') seen.add(key);
+                    deduped.push(card);
+                }
+            }
+
+            return recalculateCards(ensureTrailingEmptyCard(deduped));
+        });
+    }, []);
+
+    const sortAlphabetically = useCallback(() => {
+        setCards(prev => {
+            // Тримаємо порожню "хвостову" картку окремо, щоб не заважала сортуванню
+            const withContent = prev.filter(card =>
+                (card.term?.trim() ?? '') !== '' || (card.definition?.trim() ?? '') !== ''
+            );
+            const empty = prev.filter(card =>
+                (card.term?.trim() ?? '') === '' && (card.definition?.trim() ?? '') === ''
+            );
+
+            const sorted = [...withContent].sort((a, b) =>
+                (a.term ?? '').localeCompare(b.term ?? '', undefined, { sensitivity: 'base' })
+            );
+
+            const result = empty.length > 0 ? [...sorted, empty[0]] : ensureTrailingEmptyCard(sorted);
+            return recalculateCards(result);
+        });
+    }, []);
+
+    return {
+        cards, updateCard, swapCards, deleteCard, addCard, addCards,
+        clearAllTerms, clearAllDefinitions, removeEmptyCards,
+        removeAllCards, removeDuplicates, sortAlphabetically,
+    };
+};
