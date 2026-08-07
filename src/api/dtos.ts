@@ -45,13 +45,17 @@ export enum CardProgressStatusType {
 export interface AddLessonDraftRequest {
   /** @format uuid */
   id?: string | null;
+  /** @maxLength 200 */
   title?: string | null;
+  /** @maxLength 500 */
   description?: string | null;
   topic?: string | null;
   fromLanguage?: string | null;
   toLanguage?: string | null;
-  cards?: DraftCard[] | null;
+  /** @maxItems 300 */
+  cards?: CardRequest[] | null;
   privacy?: PrivacyType;
+  /** @maxItems 5 */
   tags?: string[] | null;
 }
 
@@ -111,16 +115,14 @@ export interface CardProgressResponse {
 }
 
 export interface CardRequest {
-  /**
-   * @minLength 1
-   * @maxLength 300
-   */
-  term: string;
-  /**
-   * @minLength 1
-   * @maxLength 300
-   */
-  definition: string;
+  /** @maxLength 300 */
+  term?: string | null;
+  /** @maxLength 300 */
+  definition?: string | null;
+  /** @format uri */
+  termImageUrl?: string | null;
+  /** @format uri */
+  definitionImageUrl?: string | null;
 }
 
 export interface CardResponse {
@@ -141,7 +143,9 @@ export interface CardWithProgressResponse {
 
 export interface DraftCard {
   term?: string | null;
+  termImageUrl?: string | null;
   definition?: string | null;
+  definitionImageUrl?: string | null;
 }
 
 export interface LessonDraftResponse {
@@ -285,6 +289,8 @@ export interface UploadImageRequest {
 }
 
 export interface UploadImageResponse {
-  key?: string | null;
-  url?: string | null;
+  /** @minLength 1 */
+  key: string;
+  /** @minLength 1 */
+  url: string;
 }

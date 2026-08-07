@@ -170,7 +170,6 @@ const AddCard = memo(({ index, hasError = false, cardsLength, card, onTermBlur, 
                         ${(card.definition?.length ?? 0) > MAX_LETTER_IN_CARD_LENGTH ? "text-error font-medium animate-shake" : "text-hint"}`}>
                             {card.definition?.length}/{MAX_LETTER_IN_CARD_LENGTH}</p>
 
-                        <ImagePreview image={card.definitionImage} onRemove={() => handleRemoveImage("definition")} />
 
                         <div onClick={handleTranslate} className={`overflow-hidden transition-all duration-300 ease-in-out cursor-pointer
                                      ${card.hint ? "max-h-[8cqw] opacity-100 mt-[0.5cqw]" : "max-h-0 opacity-0 mt-0"}`}>
@@ -184,6 +183,8 @@ const AddCard = memo(({ index, hasError = false, cardsLength, card, onTermBlur, 
                                 </div>
                             </div>
                         </div>
+
+                        <ImagePreview image={card.definitionImage} onRemove={() => handleRemoveImage("definition")} />
                     </div>
                 </div>
             </div>

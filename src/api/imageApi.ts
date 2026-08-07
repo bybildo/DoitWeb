@@ -1,6 +1,6 @@
 import type { UploadImageRequest, UploadImageResponse } from "./dtos";
 
-export const UploadImages = async (data: UploadImageRequest[]): Promise<UploadImageResponse> => {
+export const UploadCardsImages = async (data: UploadImageRequest[]): Promise<UploadImageResponse[]> => {
     const formData = new FormData();
 
     data.forEach((item, index) => {

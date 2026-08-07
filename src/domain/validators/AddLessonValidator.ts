@@ -6,7 +6,7 @@ function validateFieldCards(cards: CardInBuilder[]): CardFieldError {
     const result: CardFieldError = { cardIds: [], cardIndexes: [] };
 
     cards.forEach((card, index) => {
-        if (card.term?.trim() == '' || card.definition?.trim() == '') {
+        if ((card.term?.trim() == '' && card.termImage == null ) || (card.definition?.trim() == '' && card.definitionImage == null )) {
             result.cardIds.push(card.id);
             result.cardIndexes.push(index);
         }

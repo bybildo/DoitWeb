@@ -1,19 +1,17 @@
 import type { AddLessonCreationType, CardInBuilder, UpdateLessonImageRequest } from "@app-types/types";
 import type { LessonValidationErrors } from "@domain/validators/AddLessonValidation.type";
-import { PrivacyType, type AddLessonDraftRequest, type AddLessonRequest, type CardRequest, type TranslatePhraseRequest, type TranslatePhrasesListRequest, type UploadImageRequest } from "@api/dtos";
+import { PrivacyType, type AddLessonDraftRequest, type AddLessonRequest, type CardRequest, type TranslatePhraseRequest, type TranslatePhrasesListRequest, type UploadImageRequest, type UploadImageResponse } from "@api/dtos";
 import { validateLesson } from "@domain/validators/AddLessonValidator";
 import { useAddCardsBuilder } from "@hooks/useAddCardsBuilder";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useGlobalBuild } from "./GlobalContext";
-import { useCreateLesson, useCreateLessonDraft, useDeleteLessonsDraft, useLessonsDraftLoader, useUpdateLessonImage } from "@hooks/LessonsQueryHooks";
+import { useCreateLesson, useCreateLessonDraft, useDeleteLessonsDraft, useLessonsDraftLoader, useUpdateLessonImage, useUploadCardsImages } from "@hooks/LessonsQueryHooks";
 import { MAX_TAG_TEXT_LENGTH, MAX_TAGS_LENGTH, MIN_TAG_TEXT_LENGTH } from "@constants/length";
 import { useNavigate, useParams } from "react-router-dom";
 import { t } from "i18next";
 import type { LessonMeshCoverHandle } from "@components/CSSMeshGradients";
 import { translatePhrase, translatePhrases } from "@api/translatorApi";
-import { UploadImages } from "@api/imageApi";
-// Чомусь topic null
-// сереалізувати картки
+import { UploadCardsImages } from "@api/imageApi";
 
 export function AddLessonProvider({ children }: any) {
     const { id } = useParams();
@@ -45,12 +43,13 @@ export function AddLessonProvider({ children }: any) {
     const { mutateAsync: updateImageLesson } = useUpdateLessonImage(addError);
     const { mutateAsync: createLessonDraft, isPending: createLessonDraftIsPending } = useCreateLessonDraft(addError);
     const { mutateAsync: deleteLessonDraft, isPending: deleteLessonDraftIsPending } = useDeleteLessonsDraft(id!, addError);
+    const { mutateAsync: uploadCardsImages, isPending: uploadCardsImagesIsPending } = useUploadCardsImages(addError);
 
     const saveLesson = async (): Promise<boolean> => {
-        if (createLessonIsPending || createLessonDraftIsPending) return false;
+        if (createLessonIsPending || createLessonDraftIsPending || uploadCardsImagesIsPending) return false;
         if (isOprationEnd) return false;
 
-        const normlizedCards = cardNormlize(cards);
+        let normlizedCards = cardNormlize(cards);
         const lessonValidationResult = validateLesson(title, description, normlizedCards);
 
         if (!lessonValidationResult.ok) {
@@ -62,6 +61,9 @@ export function AddLessonProvider({ children }: any) {
             setImageState("generating");
 
         setErrors(undefined);
+
+        const updatedCards = await CardImageUpload();
+        normlizedCards = cardNormlize(updatedCards!);
 
         const AddLessonRequestData: AddLessonRequest = {
             title: title,
@@ -75,28 +77,30 @@ export function AddLessonProvider({ children }: any) {
             ...(id && type === "draft" && { fromDraftId: id }),
         };
 
-        await ImageUpload();
-        // const lessonId = await createLesson(AddLessonRequestData);
-        // setOperationIsEnd(true);
+        const lessonId = await createLesson(AddLessonRequestData);
+        normlizedCards = cardNormlize(cards);
 
-        // if (lessonId) {
-        //     const image = await getImageAsync();
-        //     if (image) {
-        //         updateImageLesson({ lessonId, imageFile: image } as UpdateLessonImageRequest)
-        //             .catch((e) => {
-        //                 console.error("Background image download failed:", e);
-        //             });
-        //     }
-        // }
+        setOperationIsEnd(true);
 
-        return false;
+        if (lessonId) {
+            const image = await getImageAsync();
+            if (image) {
+                updateImageLesson({ lessonId, imageFile: image } as UpdateLessonImageRequest)
+                    .catch((e) => {
+                        console.error("Background image download failed:", e);
+                    });
+            }
+        }
+
+        return true;
     };
 
     const saveDraft = async (): Promise<void> => {
-        if (createLessonDraftIsPending || createLessonIsPending) return;
+        if (createLessonDraftIsPending || createLessonIsPending || uploadCardsImagesIsPending) return;
         if (isOprationEnd) return;
 
-        const normlizedCards = cardNormlize(cards);
+        const updatedCards = await CardImageUpload();
+        const normlizedCards = cardNormlize(updatedCards!);
 
         const AddLessonDraftRequestData: AddLessonDraftRequest = {
             title: title,
@@ -114,41 +118,67 @@ export function AddLessonProvider({ children }: any) {
         return;
     }
 
-    async function ImageUpload() {
-        try {
-            console.log("Починаємо підготовку файлів...");
-            const uploadRequests: UploadImageRequest[] = [];
+    async function CardImageUpload() {
+        const uploadRequests: UploadImageRequest[] = [];
 
-            cards.forEach((card, index) => {
-                if (card.termImage instanceof File) {
-                    uploadRequests.push({
-                        key: `${card.id}-term`,
-                        name: index + "-term",
-                        file: card.termImage
-                    });
-                }
+        cards.forEach((card, index) => {
+            if (card.termImage instanceof File) {
+                uploadRequests.push({
+                    key: `${card.id}-term`,
+                    name: `${index}-term`,
+                    file: card.termImage,
+                });
+            }
 
-                if (card.definitionImage instanceof File) {
-                    uploadRequests.push({
-                        key: `${card.id}-def`,
-                        name: index + "-def",
-                        file: card.definitionImage
-                    });
-                }
-            });
+            if (card.definitionImage instanceof File) {
+                uploadRequests.push({
+                    key: `${card.id}-def`,
+                    name: `${index}-def`,
+                    file: card.definitionImage,
+                });
+            }
+        });
 
-            if (uploadRequests.length === 0) {
-                console.log("Немає нових файлів для завантаження (тільки null або існуючі string-URL).");
+        if (uploadRequests.length === 0) {
+            return;
+        }
+
+        const response = await uploadCardsImages(uploadRequests);
+
+        let updatedCards = [...cards];
+
+        response.forEach((res) => {
+            const separatorIndex = res.key.lastIndexOf('-');
+
+            const cardId = res.key.slice(0, separatorIndex);
+            const imageType = res.key.slice(separatorIndex + 1);
+
+            if (!cardId || !imageType) {
                 return;
             }
 
-            console.log("Сформований масив для відправки:", uploadRequests);
+            if (imageType === 'term') {
+                updateCard(cardId, 'termImage', res.url);
 
-            const response = await UploadImages(uploadRequests);
-            console.log("Успіх! Відповідь сервера:", response);
-        } catch (error) {
-            console.error("Помилка під час завантаження:", error);
-        }
+                updatedCards = updatedCards.map((card) =>
+                    card.id === cardId
+                        ? { ...card, termImage: res.url }
+                        : card
+                );
+            }
+
+            if (imageType === 'def') {
+                updateCard(cardId, 'definitionImage', res.url);
+
+                updatedCards = updatedCards.map((card) =>
+                    card.id === cardId
+                        ? { ...card, definitionImage: res.url }
+                        : card
+                );
+            }
+        });
+
+        return updatedCards;
     }
 
     function onSwapCards() {
@@ -172,7 +202,10 @@ export function AddLessonProvider({ children }: any) {
 
     function cardsAdapter(cards: CardInBuilder[]): CardRequest[] {
         return cards.map(card => ({
-            term: card.term, definition: card.definition
+            term: card.term,
+            definition: card.definition,
+            termImageUrl: typeof card.termImage === "string" ? card.termImage : null,
+            definitionImageUrl: typeof card.definitionImage === "string" ? card.definitionImage : null
         }) as CardRequest);
     }
 
@@ -308,6 +341,14 @@ export function AddLessonProvider({ children }: any) {
     useEffect(() => {
         translateAll("hint");
     }, [termLanguageCode, definitionLanguageCode]);
+
+    useEffect(() => {
+        if (topic !== "Language") {
+            cards.forEach(card => {
+                updateCard(card.id, "hint", "");
+            })
+        }
+    }, [topic]);
 
     return (
         <AddLessonContext.Provider value={{

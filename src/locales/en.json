@@ -36,7 +36,8 @@
             "CardsTooMany": "Cards are too many",
             "CardsTooLong": "Cards are too long",
             "CardsNotField": "Cards field is invalid",
-            "NotFieldAndTooLongCards": "Cards field is invalid and too long"
+            "NotFieldAndTooLongCards": "Cards field is invalid and too long",
+            "UploadImageError" :"Error loading images."
         },
         "Cap": {
             "Back": "Back",

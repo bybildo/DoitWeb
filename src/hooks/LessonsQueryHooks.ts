@@ -1,6 +1,8 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createLessonAsync, createLessonDraftAsync, deleteLessonDraftAsync, getCardsListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsShortListAsync, updateLearningMemorizationType, updateLessonImageAsync } from "@api/lessonsApi";
 import { updateCardStatisticsAsync } from "@api/lessonsApi";
+import { t } from "i18next";
+import { UploadCardsImages } from "@api/imageApi";
 
 export function useMyLessonShortListLoader(limit: number | null = null) {
     return useQuery({
@@ -144,6 +146,16 @@ export function useDeleteLessonsDraft(id: string, addError: (message: string) =>
 
         onError: (error) => {
             addError(error.message);
+        }
+    });
+}
+
+export function useUploadCardsImages(addError: (message: string) => void) {
+    return useMutation({
+        mutationFn: UploadCardsImages,
+        onError: (error) => {
+            addError(t("AddLesson.Errors.UploadImageError"));
+            console.error("Error loading images", error);
         }
     });
 }

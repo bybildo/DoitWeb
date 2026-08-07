@@ -207,17 +207,39 @@ export function useAddCardsBuilder() {
         });
     }, []);
 
-    const setCardImage = useCallback((id: string, field: 'term' | 'definition', file: File | null) => {
-        setCards(prev => {
-            const index = prev.findIndex(card => card.id === id);
-            if (index === -1) return prev;
+    const setCardImage = useCallback(
+        (id: string, field: 'term' | 'definition', file: File | null) => {
+            setCards(prevCards => {
+                const index = prevCards.findIndex(card => card.id === id);
+                if (index === -1) return prevCards;
 
-            const key = field === 'term' ? 'termImage' : 'definitionImage';
-            const updated = [...prev];
-            updated[index] = { ...updated[index], [key]: file };
-            return updated;
-        });
-    }, []);
+                const key = field === 'term' ? 'termImage' : 'definitionImage';
+
+                const updatedCards = [...prevCards];
+                updatedCards[index] = {
+                    ...updatedCards[index],
+                    [key]: file,
+                };
+
+                const isLastCard = index === prevCards.length - 1;
+                const hasImage = file instanceof File;
+                const canAddMore = prevCards.length < MAX_CARD_LENGTH;
+
+                if (isLastCard && hasImage && canAddMore) {
+                    updatedCards.push({
+                        id: guid(),
+                        term: '',
+                        definition: '',
+                        hint: null,
+                        position: 'End',
+                    });
+                }
+
+                return recalculateCards(updatedCards);
+            });
+        },
+        []
+    );
 
     return {
         cards, updateCard, swapCards, deleteCard, addCard, addCards, clearAllTerms, clearAllDefinitions,
