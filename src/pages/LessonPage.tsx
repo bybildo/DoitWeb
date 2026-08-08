@@ -205,8 +205,10 @@ function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) 
 
     const filtered = useMemo(() => cardsWithProgress
         .filter(c => activeTab === "all" || c.progress.status === activeTab)
-        .filter(c => c.card?.term?.toLowerCase().includes(query.toLowerCase())
-            || c.card?.definition?.toLowerCase().includes(query.toLowerCase())),
+        .filter(c => query === "" ||
+            c.card?.term?.toLowerCase().includes(query.toLowerCase()) ||
+            c.card?.definition?.toLowerCase().includes(query.toLowerCase())
+        ),
         [cardsWithProgress, activeTab, query]);
 
     const tabs: { key: "all" | CardProgressStatusType; isEnabled: boolean; label: string }[] = [
@@ -216,6 +218,34 @@ function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) 
         { key: CardProgressStatusType.Review, isEnabled: counts.review > 0, label: `${t("Lesson.Review")} · ${counts.review}` },
         { key: CardProgressStatusType.New, isEnabled: counts.new > 0, label: `${t("Lesson.New")} · ${counts.new}` },
     ];
+
+    const [imageSize, setImageSize] = useState<"small" | "medium" | "large" | "full">("small");
+
+    const handleImageLeftClick = () => {
+        setImageSize(prev => {
+            if (prev === "small") return "medium";
+            if (prev === "medium") return "large";
+            if (prev === "large") return "full";
+            return "small";
+        });
+    };
+
+    const handleImageRightClick = (e: React.MouseEvent) => {
+        e.preventDefault();
+        setImageSize(prev => {
+            if (prev === "full") return "large";
+            if (prev === "large") return "medium";
+            if (prev === "medium") return "small";
+            return "full";
+        })
+    }
+
+    const IMAGE_SIZE_CLASSES = {
+        small: "h-[4cqw] w-[6cqw]",
+        medium: "h-[8cqw] w-[12cqw]",
+        large: "h-[14cqw] w-[21cqw]",
+        full: "w-full h-auto object-contain"
+    };
 
     return (
         <div className="flex flex-col gap-lessonG-medium">
@@ -272,9 +302,37 @@ function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) 
                      py-lessonCS-small border-b border-text/5 last:border-b-0">
                             <p className="text-lesson-small text-hint">{index + 1}</p>
 
-                            <p className="text-lesson-default">{cardWithProgress.card?.term}</p>
+                            <div className="flex flex-col gap-[0.5cqw] py-[0.2cqw]">
+                                {cardWithProgress.card?.term && (
+                                    <p className="text-lesson-default">{cardWithProgress.card.term}</p>
+                                )}
+                                {cardWithProgress.card?.termImageUrl && (
+                                    <img
+                                        src={cardWithProgress.card.termImageUrl}
+                                        alt="Term"
+                                        onClick={handleImageLeftClick}
+                                        onContextMenu={handleImageRightClick}
+                                        className={`${IMAGE_SIZE_CLASSES[imageSize]} object-cover rounded-lesson-small border border-hint/20 bg-text/5 
+                                        cursor-pointer hover:brightness-95 transition-all duration-300 ease-in-out origin-top-left select-none`}
+                                    />
+                                )}
+                            </div>
 
-                            <p className="text-lesson-default text-hint">{cardWithProgress.card?.definition}</p>
+                            <div className="flex flex-col gap-[0.5cqw] py-[0.2cqw]">
+                                {cardWithProgress.card?.definition && (
+                                    <p className="text-lesson-default text-hint">{cardWithProgress.card.definition}</p>
+                                )}
+                                {cardWithProgress.card?.definitionImageUrl && (
+                                    <img
+                                        src={cardWithProgress.card.definitionImageUrl}
+                                        alt="Definition"
+                                        onClick={handleImageLeftClick}
+                                        onContextMenu={handleImageRightClick}
+                                        className={`${IMAGE_SIZE_CLASSES[imageSize]} object-cover rounded-lesson-small border border-hint/20 bg-text/5
+                                         cursor-pointer hover:brightness-95 transition-all duration-300 ease-in-out origin-top-left select-none`}
+                                    />
+                                )}
+                            </div>
 
                             <div>
                                 <span className={`text-lesson-small font-semibold py-lessonSS-small px-lessonSS-medium rounded-lesson-small

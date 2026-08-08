@@ -140,7 +140,7 @@ export function AddLessonProvider({ children }: any) {
         });
 
         if (uploadRequests.length === 0) {
-            return;
+            return cards;
         }
 
         const response = await uploadCardsImages(uploadRequests);
@@ -355,7 +355,7 @@ export function AddLessonProvider({ children }: any) {
             type, setType, title, setTitle, description, saveLesson, setDescription, cards, updateCard, deleteCard, addCard, addCards, clearAllTerms, clearAllDefinitions,
             removeEmptyCards, removeAllCards, removeDuplicates, sortAlphabetically, privacy, setPrivacy, errors, setErrors, swapCards: onSwapCards, tags, addTag, removeTag,
             topic, setTopic, termLanguageCode, setTermLanguageCode, definitionLanguageCode, setDefinitionLanguageCode, saveDraft, deleteDraft, imageState, handleSetImageState,
-            imageGeneratorRef, setUploadedImage, uploadedImage, translatePhrase: translate, translateAll, setCardImage
+            imageGeneratorRef, setUploadedImage, uploadedImage, translatePhrase: translate, translateAll, setCardImage, uploadCardsImagesIsPending 
         }}>
             {children}
         </AddLessonContext.Provider>
@@ -372,6 +372,7 @@ type AddLessonContextType = {
     uploadedImage: File | null;
     setUploadedImage: (v: File | null) => void;
     imageGeneratorRef: any;
+    uploadCardsImagesIsPending : boolean;
 
     title: string;
     setTitle: (v: string) => void;

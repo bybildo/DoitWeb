@@ -2,7 +2,7 @@ import { CardSideType, type CardResponse, type UpdateCardStatisticsRequest } fro
 import type { OptionalCard } from "@app-types/types";
 import { useCardStatisticsUpdate } from "@hooks/LessonsQueryHooks";
 import { useCardsListLoader } from "@hooks/LessonsQueryHooks";
-import { shuffle } from "@utils/Shuffle";
+import { shuffle } from "@utils/shuffle";
 import { createContext, useContext, useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 
@@ -40,11 +40,17 @@ export function TeachingMethodsProvider({ children }: any) {
             if (currentSide === TypeOptions.Term)
                 startOver(shuffle(cards.map(card => ({ ...card, side: CardSideType.Term }))));
             else if (currentSide === TypeOptions.Definition)
-                startOver(shuffle(cards.map(card => ({ ...card, term: card.definition, definition: card.term, side: CardSideType.Definition }))));
+                startOver(shuffle(cards.map(card => ({
+                    ...card, term: card.definition, definition: card.term,
+                    termImageUrl: card.definitionImageUrl, definitionImageUrl: card.termImageUrl, side: CardSideType.Definition
+                }))));
             else if (currentSide === TypeOptions.Mixed) {
                 const shaffledCards = shuffle([...cards]);
                 const firstHalfCards = shaffledCards.slice(0, Math.floor(shaffledCards.length / 2))
-                    .map(card => ({ ...card, term: card.definition, definition: card.term, side: CardSideType.Definition }));
+                    .map(card => ({
+                        ...card, term: card.definition, definition: card.term,
+                        termImageUrl: card.definitionImageUrl, definitionImageUrl: card.termImageUrl, side: CardSideType.Definition
+                    }));
                 const secondHalfCards = shaffledCards.slice(Math.floor(shaffledCards.length / 2))
                     .map(card => ({ ...card, side: CardSideType.Term }));
                 startOver(shuffle([...firstHalfCards, ...secondHalfCards]));
@@ -65,8 +71,8 @@ export function TeachingMethodsProvider({ children }: any) {
         if (!correctCard)
             return [];
 
-        const incorrectCards = shuffledCards
-            .filter(card => card.id !== correctCard.id)
+       const incorrectCards = shuffledCards
+            .filter(card => card.id !== correctCard.id && (card.definition || card.definitionImageUrl))
             .map(card => ({
                 card,
                 isCorrect: false,

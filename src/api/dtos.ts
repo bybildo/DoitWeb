@@ -128,10 +128,10 @@ export interface CardRequest {
 export interface CardResponse {
   /** @format int64 */
   id: number;
-  /** @minLength 1 */
-  term: string;
-  /** @minLength 1 */
-  definition: string;
+  term?: string | null;
+  definition?: string | null;
+  termImageUrl?: string | null;
+  definitionImageUrl?: string | null;
 }
 
 export interface CardWithProgressResponse {

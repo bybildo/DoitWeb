@@ -54,28 +54,54 @@ export default function ChooseWord() {
 
     return (
         <div className="flex h-full w-full flex-col items-center justify-center">
-            <p className="text-text mx-auto my-[4vh] mt-[9vh] block w-[90%] min-h-[13vh] text-center text-[6vh] font-medium break-words">
-                {card.term}
-            </p>
+            
+            {/* Головний термін та його картинка */}
+            <div className="mx-auto my-[4vh] mt-[9vh] flex w-[90%] min-h-[13vh] flex-col items-center justify-center gap-[2vh]">
+                {card.termImageUrl && (
+                    <img 
+                        src={card.termImageUrl} 
+                        alt="Term" 
+                        className="max-h-[15vh] max-w-full rounded-[1.5vh] object-contain shadow-sm pointer-events-none select-none" 
+                    />
+                )}
+                {card.term && (
+                    <p className="text-text text-center text-[6vh] font-medium break-words">
+                        {card.term}
+                    </p>
+                )}
+            </div>
 
+            {/* Сітка з варіантами відповідей */}
             <div className="grid w-[80%] grid-cols-2 gap-0">
                 {optionCards.map((option, index) => {
                     const isWrong = wrongIndices.has(index);
                     const isChosenCorrect = correctIndex === index;
 
                     return (
-                        <p
+                        <div
                             key={option.card.id}
                             onClick={() => handleOptionClick(index)}
-                            className={`text-text mx-[0.5vw] my-[1vh] block min-h-[14vh] max-h-[14vh] cursor-pointer overflow-hidden
+                            className={`text-text mx-[0.5vw] my-[1vh] flex min-h-[14vh] max-h-[14vh] flex-col items-center justify-center gap-[1vh] cursor-pointer overflow-hidden
                                 rounded-[1vh] border border-transparent shadow-default px-[1.35vw] py-[1.4vh]
-                                text-[2.7vh] font-normal break-words
+                                text-[2.7vh] font-normal break-words text-center
                                 ${isWrong ? 'opacity-30 animate-[chooseWordWrong_0.2s_ease-in-out]' : ''}
                                 ${isChosenCorrect
                                     ? 'animate-[chooseWordCorrect_0.9s_ease-in-out] border-[0.4vh] border-[#32cd3294] bg-[#32cd325d] px-[1.1vw] py-[1vh]'
-                                    : ''}`}>
-                            {option.card.definition}
-                        </p>
+                                    : ''}`}
+                        >
+                            {option.card.definitionImageUrl && (
+                                <img 
+                                    src={option.card.definitionImageUrl} 
+                                    alt="Definition" 
+                                    className="max-h-[13vh] max-w-full rounded-[0.8vh] object-contain pointer-events-none select-none"
+                                />
+                            )}
+                            {option.card.definition && (
+                                <span className="line-clamp-2">
+                                    {option.card.definition}
+                                </span>
+                            )}
+                        </div>
                     );
                 })}
             </div>

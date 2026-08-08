@@ -87,6 +87,9 @@
             "AutoTranslate": "Auto-translate definitions",
             "Publicity": "Privacy",
             "Swap": "Swap terms and definitions"
+        },
+        "Loading" : {
+            "UploadImage" : "Uploading images..."
         }
     },
     "Lesson": {

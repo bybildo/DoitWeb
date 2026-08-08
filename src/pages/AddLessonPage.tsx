@@ -23,6 +23,7 @@ import type { AddLessonCreationType } from "@app-types/types";
 import { LessonMeshCover } from "@components/CSSMeshGradients";
 import PhotoUpload from "@components/PhotoUpload";
 import CardsToolbar from "@components/CardsToolbar";
+import Spinner from "@components/ui/Spinner";
 
 type Props = {
     className?: string,
@@ -34,7 +35,7 @@ export default function AddLessonPage({ className = "", type = "new" }: Props) {
     const { title, setTitle, description, errors, setErrors, privacy, setPrivacy, setDescription, cards, swapCards,
         tags, addTag, removeTag, topic, setTopic, termLanguageCode, setTermLanguageCode, definitionLanguageCode,
         setDefinitionLanguageCode, addCards, setType, imageState, handleSetImageState, imageGeneratorRef, setUploadedImage,
-        uploadedImage, translateAll } = useAddLessonBuild();
+        uploadedImage, translateAll, uploadCardsImagesIsPending } = useAddLessonBuild();
 
     const { tagSearch, setTagSearch, tagSearchElements, topicSearch, setTopicSearch,
         topicSearchElements, languageCodes, termLanguageCodeSearch, setTermLanguageCodeSearch, definitionLanguageCodeSearch,
@@ -51,7 +52,13 @@ export default function AddLessonPage({ className = "", type = "new" }: Props) {
     }, [type]);
 
     return (
-        <div className={`@container flex flex-col items-center py-[1vw] ${className}`}>
+        <div className={`@container relative flex flex-col items-center py-[1vw] ${className}`}>
+            { uploadCardsImagesIsPending &&
+                <div className="absolute flex flex-row gap-[0.3vw] align-center items-center justify-end right-[1.9vw] top-[-0.5vw]">
+                    <Spinner className="w-auto h-[0.8cqw] text-accent" />
+                    <p className="text-[0.8vw] text-accent font-semibold">{t("AddLesson.Loading.UploadImage")}</p>
+                </div>
+            }
             <div className="@container w-[clamp(30vw,55rem,90vw)]">
                 <div className="flex flex-col gap-[3cqw] text-text">
                     <div className="flex flex-row gap-[1.5cqw]">

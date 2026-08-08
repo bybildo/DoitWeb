@@ -68,11 +68,16 @@ export function useAddCardsBuilder() {
             updatedCards[index] = { ...updatedCards[index], [key]: value };
 
             const isLastCard = index === prevCards.length - 1;
-            const hasContent = value.trim() !== '';
+            const hasContent = typeof value === 'string' && value.trim() !== '';
             const canAddMore = prevCards.length < MAX_CARD_LENGTH;
 
             if (isLastCard && hasContent && canAddMore) {
-                updatedCards.push({ id: guid(), term: '', definition: '', position: 'End' });
+                updatedCards.push({
+                    id: guid(),
+                    term: '',
+                    definition: '',
+                    position: 'End',
+                });
             }
 
             return recalculateCards(updatedCards);

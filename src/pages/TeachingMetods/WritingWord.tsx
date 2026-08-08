@@ -21,7 +21,7 @@ export default function WritingWord() {
     const { card, sumbitResult, nextCard } = useLearningManager(TeachingMethodsType.Writing);
 
     const containerRef = useRef<HTMLDivElement>(null);
-    const backspaceIntervalRef = useRef<ReturnType<typeof setInterval>>(null);
+    const backspaceIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
     const startTimeRef = useRef(Date.now());
 
     const [userText, setUserText] = useState('');
@@ -33,6 +33,11 @@ export default function WritingWord() {
     useEffect(() => {
         if (!card) return;
 
+        if (!card.definition || card.definition.trim() === '') {
+            nextCard();
+            return;
+        }
+        
         containerRef.current?.focus();
         setIsCorrect(false);
         setIsWrong(false);
@@ -55,7 +60,7 @@ export default function WritingWord() {
         setIsLocked(true);
         const durationMs = Date.now() - startTimeRef.current;
         // локальна здогадка — лише для статистики, фінальний вердикт приходить від сервера
-        const clientGuess = normalize(userText) === normalize(card.definition);
+        const clientGuess = normalize(userText) === normalize(card.definition!);
 
         const isServerCorrect = await sumbitResult(clientGuess, durationMs, 0, userText);
         finishAnswer(isServerCorrect);
@@ -75,13 +80,13 @@ export default function WritingWord() {
         if (!card) return;
 
         if (correct) {
-            setUserText(correctUserText(userText, card.definition));
+            setUserText(correctUserText(userText, card.definition!));
             setIsCorrect(true);
             setTimeout(nextCard, CORRECT_ANIM_MS);
         }
         else {
             setIsWrong(true);
-            setTimeout(() => setUserText(card.definition), 20);
+            setTimeout(() => setUserText(card.definition!), 20);
             setTimeout(nextCard, WRONG_ANIM_MS);
         }
     }
@@ -177,11 +182,22 @@ export default function WritingWord() {
             onKeyDown={handleKeyDown}
             className="relative flex h-full w-full flex-col items-center justify-center outline-none text-text select-none">
 
-            <p className="mx-auto mt-[15vh] block w-[90%] max-h-[13vh] text-center text-[6vh] font-medium break-words overflow-hidden select-text">
-                {card.term}
-            </p>
+            <div className="mx-auto mt-[10vh] flex w-[90%] max-h-[20vh] flex-col items-center justify-center gap-[2vh]">
+                {card.termImageUrl && (
+                    <img 
+                        src={card.termImageUrl} 
+                        alt="Term" 
+                        className="max-h-[12vh] max-w-full rounded-[1.5vh] object-contain shadow-sm pointer-events-none" 
+                    />
+                )}
+                {card.term && (
+                    <p className="block text-center text-[6vh] font-medium break-words overflow-hidden select-text">
+                        {card.term}
+                    </p>
+                )}
+            </div>
 
-            <div className="mb-[8vh] flex min-h-[25vh] w-full flex-col items-center justify-center break-words">
+            <div className="mb-[8vh] flex min-h-[25vh] w-full flex-col items-center justify-center break-words mt-[5vh]">
                 <p
                     className={`max-w-full text-center text-[7vh] leading-[7.5vh] whitespace-pre-wrap
                         ${isWrong ? 'animate-compile-word-wrong text-[rgba(255,99,99,0.85)]' : ''}`}>
