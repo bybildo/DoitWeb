@@ -131,13 +131,15 @@ export interface CardResponse {
   term?: string | null;
   definition?: string | null;
   termImageUrl?: string | null;
+  termAudioUrl?: string | null;
   definitionImageUrl?: string | null;
+  definitionAudioUrl?: string | null;
 }
 
 export interface CardWithProgressResponse {
   /** @format int32 */
   index: number;
-  card: CardResponse;
+   card: CardResponse;
   progress: CardProgressResponse;
 }
 
@@ -202,6 +204,7 @@ export interface LessonsShortListResponse {
   cardsCount: number;
   /** @minLength 1 */
   imageUrl: string;
+  isHavePictures: boolean;
   /** @format int32 */
   progress?: number | null;
 }

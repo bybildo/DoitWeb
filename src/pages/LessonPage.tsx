@@ -1,5 +1,6 @@
 import { CardProgressStatusType, LearningMemorizationType, PrivacyType, type CardWithProgressResponse } from "@api/dtos";
 import type { TextWithRoute } from "@app-types/types";
+import AudioButton from "@components/AudioButton";
 import CalendarIcon from "@components/icons/calendar";
 import CardsSetIcon from "@components/icons/cardsSet";
 import ClockIcon from "@components/icons/clock";
@@ -304,7 +305,12 @@ function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) 
 
                             <div className="flex flex-col gap-[0.5cqw] py-[0.2cqw]">
                                 {cardWithProgress.card?.term && (
-                                    <p className="text-lesson-default">{cardWithProgress.card.term}</p>
+                                    <div className="flex items-center gap-[0.6cqw]">
+                                        <p className="text-lesson-default">{cardWithProgress.card.term}</p>
+                                        {cardWithProgress.card?.termAudioUrl && (
+                                            <AudioButton src={cardWithProgress.card.termAudioUrl} />
+                                        )}
+                                    </div>
                                 )}
                                 {cardWithProgress.card?.termImageUrl && (
                                     <img
@@ -313,14 +319,19 @@ function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) 
                                         onClick={handleImageLeftClick}
                                         onContextMenu={handleImageRightClick}
                                         className={`${IMAGE_SIZE_CLASSES[imageSize]} object-cover rounded-lesson-small border border-hint/20 bg-text/5 
-                                        cursor-pointer hover:brightness-95 transition-all duration-300 ease-in-out origin-top-left select-none`}
+                                            cursor-pointer hover:brightness-95 transition-all duration-300 ease-in-out origin-top-left select-none`}
                                     />
                                 )}
                             </div>
 
                             <div className="flex flex-col gap-[0.5cqw] py-[0.2cqw]">
                                 {cardWithProgress.card?.definition && (
-                                    <p className="text-lesson-default text-hint">{cardWithProgress.card.definition}</p>
+                                    <div className="flex items-center gap-[0.6cqw]">
+                                        <p className="text-lesson-default text-hint">{cardWithProgress.card.definition}</p>
+                                        {cardWithProgress.card?.definitionAudioUrl && (
+                                            <AudioButton src={cardWithProgress.card.definitionAudioUrl} />
+                                        )}
+                                    </div>
                                 )}
                                 {cardWithProgress.card?.definitionImageUrl && (
                                     <img
@@ -329,11 +340,10 @@ function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) 
                                         onClick={handleImageLeftClick}
                                         onContextMenu={handleImageRightClick}
                                         className={`${IMAGE_SIZE_CLASSES[imageSize]} object-cover rounded-lesson-small border border-hint/20 bg-text/5
-                                         cursor-pointer hover:brightness-95 transition-all duration-300 ease-in-out origin-top-left select-none`}
+                                            cursor-pointer hover:brightness-95 transition-all duration-300 ease-in-out origin-top-left select-none`}
                                     />
                                 )}
                             </div>
-
                             <div>
                                 <span className={`text-lesson-small font-semibold py-lessonSS-small px-lessonSS-medium rounded-lesson-small
                                  ${STATUS_STYLE[status]}`}>

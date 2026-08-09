@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import CardsIcon from "./icons/cards";
 import ProcentBar from "./ui/ProcentBar";
 import type { LessonsShortListResponse } from "@api/dtos";
+import ImageIcon from "./icons/image";
 
 type Props = {
     className?: string;
@@ -26,8 +27,9 @@ export default function RecentLesson({ className = "", lessonsList }: Props) {
                         alt=""
                     />
                 )};
-                <div className="relative z-10 flex bg-primary/80 rounded-small px-[0.5cqw] py-[0.25cqw]">
+                <div className="relative z-10 flex flex-row items-center gap-[0.3cqw] bg-primary/80 rounded-small px-[0.5cqw] py-[0.25cqw]">
                     <p className="text-home-default">{lessonsList.topic}</p>
+                    {lessonsList.isHavePictures && <ImageIcon className="w-auto h-[0.8cqw]" />}
                 </div>
             </div>
 

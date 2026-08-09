@@ -7,7 +7,7 @@ export const UploadCardsImages = async (data: UploadImageRequest[]): Promise<Upl
         formData.append(`requests[${index}].Key`, item.key);
         formData.append(`requests[${index}].File`, item.file);
         formData.append(`requests[${index}].Name`, item.name);
-    });//змінити
+    });
 
     const response = await fetch('/api/images/uploadCardsImages', { 
         method: 'POST',
