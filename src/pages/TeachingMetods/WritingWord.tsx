@@ -1,7 +1,9 @@
 import { TeachingMethodsType } from '@api/dtos';
 import { useLearningManager } from '@hooks/useLearningManager';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { IoIosBackspace } from 'react-icons/io';
+import SpeakerIcon from '@components/icons/speaker';
+import { t } from 'i18next';
 
 const CORRECT_ANIM_MS = 1500;
 const WRONG_ANIM_MS = 1500;
@@ -17,18 +19,40 @@ const normalize = (str = '') =>
         .replace(/\s+/g, ' ')
         .toLowerCase();
 
-export default function WritingWord() {
-    const { card, sumbitResult, nextCard } = useLearningManager(TeachingMethodsType.Writing);
+type Props = {
+    type?: "default" | "audition";
+}
+
+export default function WritingWord({ type = "default" }: Props) {
+    const { card, sumbitResult, nextCard } = useLearningManager(type === "default" ? TeachingMethodsType.Writing : TeachingMethodsType.AuditionWriting);
 
     const containerRef = useRef<HTMLDivElement>(null);
     const backspaceIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
     const startTimeRef = useRef(Date.now());
+    const audioRef = useRef<HTMLAudioElement | null>(null);
 
     const [userText, setUserText] = useState('');
     const [symbols, setSymbols] = useState<string[]>([]);
     const [isCorrect, setIsCorrect] = useState(false);
     const [isWrong, setIsWrong] = useState(false);
     const [isLocked, setIsLocked] = useState(false);
+    const [isPlaying, setIsPlaying] = useState(false);
+
+    const isAudition = type === "audition";
+
+    const playTermAudio = useCallback((src: string) => {
+        if (audioRef.current) {
+            audioRef.current.pause();
+        }
+
+        const audio = new Audio(src);
+        audioRef.current = audio;
+
+        audio.addEventListener('ended', () => setIsPlaying(false));
+        audio.addEventListener('play', () => setIsPlaying(true));
+
+        audio.play().catch(() => setIsPlaying(false));
+    }, []);
 
     useEffect(() => {
         if (!card) return;
@@ -37,7 +61,12 @@ export default function WritingWord() {
             nextCard();
             return;
         }
-        
+
+        if (isAudition && !card.termAudioUrl) {
+            nextCard();
+            return;
+        }
+
         containerRef.current?.focus();
         setIsCorrect(false);
         setIsWrong(false);
@@ -47,6 +76,15 @@ export default function WritingWord() {
         const uniqueSymbols = [...new Set(card.definition.toUpperCase().replace(/\s+/g, ''))].sort();
         setSymbols(uniqueSymbols);
         setUserText(card.definition.split(' ').map((word) => PLACEHOLDER.repeat(word.length)).join('  '));
+
+        if (isAudition && card.termAudioUrl) {
+            playTermAudio(card.termAudioUrl);
+        }
+
+        return () => {
+            audioRef.current?.pause();
+            audioRef.current = null;
+        };
     }, [card?.id]);
 
     useEffect(() => {
@@ -173,6 +211,11 @@ export default function WritingWord() {
         backspaceIntervalRef.current = null;
     }
 
+    function handleReplayAudio(e: React.MouseEvent) {
+        e.stopPropagation();
+        if (card?.termAudioUrl) playTermAudio(card.termAudioUrl);
+    }
+
     if (!card) return <div>Loading...</div>;
 
     return (
@@ -183,17 +226,33 @@ export default function WritingWord() {
             className="relative flex h-full w-full flex-col items-center justify-center outline-none text-text select-none">
 
             <div className="mx-auto mt-[10vh] flex w-[90%] max-h-[20vh] flex-col items-center justify-center gap-[2vh]">
-                {card.termImageUrl && (
-                    <img 
-                        src={card.termImageUrl} 
-                        alt="Term" 
-                        className="max-h-[12vh] max-w-full rounded-[1.5vh] object-contain shadow-sm pointer-events-none" 
-                    />
-                )}
-                {card.term && (
-                    <p className="block text-center text-[6vh] font-medium break-words overflow-hidden select-text">
-                        {card.term}
-                    </p>
+                {isAudition ? (
+                    <button
+                        type="button"
+                        onClick={handleReplayAudio}
+                        className={`flex items-center justify-center w-[12vh] h-[12vh] rounded-full
+                        transition-all duration-200 cursor-pointer
+                        ${isPlaying
+                                ? "bg-accent/15 text-accent scale-105"
+                                : "bg-accent/8 text-accent hover:bg-accent/12 hover:scale-105"}`}
+                    >
+                        <SpeakerIcon className={`w-[5vh] h-[5vh] ${isPlaying ? "animate-pulse" : ""}`} />
+                    </button>
+                ) : (
+                    <>
+                        {card.termImageUrl && (
+                            <img
+                                src={card.termImageUrl}
+                                alt="Term"
+                                className="max-h-[12vh] max-w-full rounded-[1.5vh] object-contain shadow-sm pointer-events-none"
+                            />
+                        )}
+                        {card.term && (
+                            <p className="block text-center text-[6vh] font-medium break-words overflow-hidden select-text">
+                                {card.term}
+                            </p>
+                        )}
+                    </>
                 )}
             </div>
 
@@ -219,7 +278,7 @@ export default function WritingWord() {
                     onClick={onSkip}
                     className="mt-[1.5vh] max-h-[3vh] cursor-pointer overflow-hidden text-[2vh] opacity-60
                         transition-opacity duration-100 ease-in-out hover:opacity-90 active:scale-95">
-                    Не знаю
+                    {t('TeachingMethod.Process.dontKnow')}
                 </p>
             </div>
 

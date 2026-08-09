@@ -1,4 +1,5 @@
 import { TeachingMethodsType, type CardResponse } from "@api/dtos";
+import AudioButton from "@components/AudioButton";
 import { useLearningManager } from "@hooks/useLearningManager";
 import { useEffect, useRef, useState } from "react";
 
@@ -158,6 +159,12 @@ function CardFace({ card, rotation }: CardFaceProps) {
             style={{ transform: `rotateY(${rotation}deg)` }}>
 
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 rounded-3xl bg-primary p-8 text-center text-3xl text-text shadow-default [backface-visibility:hidden]">
+                {card.termAudioUrl && (
+                    <div className="absolute top-6 right-6 z-10">
+                        <AudioButton src={card.termAudioUrl} />
+                    </div>
+                )}
+
                 {card.termImageUrl && (
                     <img
                         src={card.termImageUrl}
@@ -169,6 +176,12 @@ function CardFace({ card, rotation }: CardFaceProps) {
             </div>
 
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 rounded-3xl bg-primary p-8 text-center text-3xl text-text shadow-default [transform:rotateY(180deg)] [backface-visibility:hidden]">
+                {card.definitionAudioUrl && (
+                    <div className="absolute top-6 right-6 z-10">
+                        <AudioButton src={card.definitionAudioUrl} />
+                    </div>
+                )}
+
                 {card.definitionImageUrl && (
                     <img
                         src={card.definitionImageUrl}

@@ -10,8 +10,10 @@ export default function TeachingMethodsRouter() {
 
     const teachingRoutes = [
         { type: TeachingMethodsType.FlashCards, component: <FlashCardsPage /> },
-        { type: TeachingMethodsType.Choosing, component: <ChooseWord />},
-        { type: TeachingMethodsType.Writing, component: <WritingWord />},
+        { type: TeachingMethodsType.Choosing, component: <ChooseWord type="default" />},
+        { type: TeachingMethodsType.Writing, component: <WritingWord type="default" />},
+        { type: TeachingMethodsType.AuditionChoosing, component: <ChooseWord type="audition" />},
+        { type: TeachingMethodsType.AuditionWriting, component: <WritingWord type="audition" />},
     ];
 
     return (

@@ -1,29 +1,66 @@
 import { TeachingMethodsType } from '@api/dtos';
 import { useLearningManager } from '@hooks/useLearningManager';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
+import SpeakerIcon from '@components/icons/speaker';
 
 const OPTIONS_LENGTH = 6;
 const WRONG_ANIM_MS = 200;
 const CORRECT_ANIM_MS = 900;
 
-export default function ChooseWord() {
-    const { card, optionCards, sumbitAndNext } = useLearningManager(TeachingMethodsType.Choosing, OPTIONS_LENGTH);
+type Props = {
+    type?: "default" | "audition";
+}
+
+export default function ChooseWord({ type = "default" }: Props) {
+    const { card, optionCards, sumbitAndNext, nextCard } = useLearningManager(type === "default" ? TeachingMethodsType.Choosing : TeachingMethodsType.AuditionChoosing, OPTIONS_LENGTH);
 
     const startTimeRef = useRef(Date.now());
+    const audioRef = useRef<HTMLAudioElement | null>(null);
 
     const [wrongIndices, setWrongIndices] = useState<Set<number>>(new Set());
     const [correctIndex, setCorrectIndex] = useState<number | null>(null);
     const [isLocked, setIsLocked] = useState(false);
     const [mistakesCount, setMistakesCount] = useState(0);
+    const [isPlaying, setIsPlaying] = useState(false);
+
+    const isAudition = type === "audition";
+
+    const playTermAudio = useCallback((src: string) => {
+        if (audioRef.current) {
+            audioRef.current.pause();
+        }
+
+        const audio = new Audio(src);
+        audioRef.current = audio;
+
+        audio.addEventListener('ended', () => setIsPlaying(false));
+        audio.addEventListener('play', () => setIsPlaying(true));
+
+        audio.play().catch(() => setIsPlaying(false));
+    }, []);
 
     useEffect(() => {
         if (!card) return;
+
+        if (isAudition && !card.termAudioUrl) {
+            nextCard();
+            return;
+        }
 
         setWrongIndices(new Set());
         setCorrectIndex(null);
         setIsLocked(false);
         setMistakesCount(0);
         startTimeRef.current = Date.now();
+
+        if (isAudition && card.termAudioUrl) {
+            playTermAudio(card.termAudioUrl);
+        }
+
+        return () => {
+            audioRef.current?.pause();
+            audioRef.current = null;
+        };
     }, [card?.id]);
 
     function handleOptionClick(index: number) {
@@ -50,24 +87,45 @@ export default function ChooseWord() {
         }
     }
 
+    function handleReplayAudio(e: React.MouseEvent) {
+        e.stopPropagation();
+        if (card?.termAudioUrl) playTermAudio(card.termAudioUrl);
+    }
+
     if (!card) return <div>Loading...</div>;
 
     return (
         <div className="flex h-full w-full flex-col items-center justify-center">
-            
-            {/* Головний термін та його картинка */}
+
+            {/* Головний термін та його картинка / динамік у режимі audition */}
             <div className="mx-auto my-[4vh] mt-[9vh] flex w-[90%] min-h-[13vh] flex-col items-center justify-center gap-[2vh]">
-                {card.termImageUrl && (
-                    <img 
-                        src={card.termImageUrl} 
-                        alt="Term" 
-                        className="max-h-[15vh] max-w-full rounded-[1.5vh] object-contain shadow-sm pointer-events-none select-none" 
-                    />
-                )}
-                {card.term && (
-                    <p className="text-text text-center text-[6vh] font-medium break-words">
-                        {card.term}
-                    </p>
+                {isAudition ? (
+                    <button
+                        type="button"
+                        onClick={handleReplayAudio}
+                        className={`flex items-center justify-center w-[12vh] h-[12vh] rounded-full
+                        transition-all duration-200 cursor-pointer
+                        ${isPlaying
+                                ? "bg-accent/15 text-accent scale-105"
+                                : "bg-accent/8 text-accent hover:bg-accent/12 hover:scale-105"}`}
+                    >
+                        <SpeakerIcon className={`w-[5vh] h-[5vh] ${isPlaying ? "animate-pulse" : ""}`} />
+                    </button>
+                ) : (
+                    <>
+                        {card.termImageUrl && (
+                            <img
+                                src={card.termImageUrl}
+                                alt="Term"
+                                className="max-h-[15vh] max-w-full rounded-[1.5vh] object-contain shadow-sm pointer-events-none select-none"
+                            />
+                        )}
+                        {card.term && (
+                            <p className="text-text text-center text-[6vh] font-medium break-words">
+                                {card.term}
+                            </p>
+                        )}
+                    </>
                 )}
             </div>
 
@@ -90,9 +148,9 @@ export default function ChooseWord() {
                                     : ''}`}
                         >
                             {option.card.definitionImageUrl && (
-                                <img 
-                                    src={option.card.definitionImageUrl} 
-                                    alt="Definition" 
+                                <img
+                                    src={option.card.definitionImageUrl}
+                                    alt="Definition"
                                     className="max-h-[13vh] max-w-full rounded-[0.8vh] object-contain pointer-events-none select-none"
                                 />
                             )}

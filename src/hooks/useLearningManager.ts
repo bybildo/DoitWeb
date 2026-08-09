@@ -1,5 +1,5 @@
 import type { OptionalCard } from "@app-types/types";
-import { CardSideType, type CardResponse, type TeachingMethodsType, type UpdateCardStatisticsRequest } from "@api/dtos";
+import { CardSideType, type TeachingMethodsType, type UpdateCardStatisticsRequest } from "@api/dtos";
 import { useTeachingMethodsBuild } from "@contexts/TeachingMethodsContext";
 import { useEffect, useState } from 'react';
 

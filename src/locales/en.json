@@ -37,7 +37,7 @@
             "CardsTooLong": "Cards are too long",
             "CardsNotField": "Cards field is invalid",
             "NotFieldAndTooLongCards": "Cards field is invalid and too long",
-            "UploadImageError" :"Error loading images."
+            "UploadImageError": "Error loading images."
         },
         "Cap": {
             "Back": "Back",
@@ -88,8 +88,8 @@
             "Publicity": "Privacy",
             "Swap": "Swap terms and definitions"
         },
-        "Loading" : {
-            "UploadImage" : "Uploading images..."
+        "Loading": {
+            "UploadImage": "Uploading images..."
         }
     },
     "Lesson": {
@@ -120,16 +120,20 @@
             "description": "Classic term → definition review with a memory rating after each card."
         },
         "Choosing": {
-            "title": "Study",
+            "title": "Choosing",
             "description": "Choose the correct definition among several options — a quick knowledge check."
         },
         "Writing": {
             "title": "Writing",
             "description": "Enter the answer manually — trains spelling and precise memorization."
         },
-        "Audition": {
-            "title": "Listening",
-            "description": "Listen to the pronunciation and type the heard word — for improving listening comprehension."
+        "AuditionChoosing": {
+            "title": "Listening & Choosing",
+            "description": "Listen to the word and choose the correct definition among several options."
+        },
+        "AuditionWriting": {
+            "title": "Listening & Writing",
+            "description": "Listen to the word and type its definition manually."
         },
         "Mixed": {
             "title": "Mixed Mode",
@@ -138,6 +142,9 @@
         "Fsrs": {
             "title": "Quick Review",
             "description": "Only cards due for repetition today — 5 minutes a day."
+        },
+        "Process":{
+            "dontKnow": "I don't know"
         }
     },
     "LanguageCode": {

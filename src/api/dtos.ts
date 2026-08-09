@@ -14,7 +14,8 @@ export enum TeachingMethodsType {
   FlashCards = "FlashCards",
   Choosing = "Choosing",
   Writing = "Writing",
-  Audition = "Audition",
+  AuditionChoosing = "AuditionChoosing",
+  AuditionWriting = "AuditionWriting",
   Mixed = "Mixed",
   Fsrs = "Fsrs",
 }
@@ -139,7 +140,7 @@ export interface CardResponse {
 export interface CardWithProgressResponse {
   /** @format int32 */
   index: number;
-   card: CardResponse;
+  card: CardResponse;
   progress: CardProgressResponse;
 }
 
