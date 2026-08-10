@@ -18,6 +18,7 @@ export enum TeachingMethodsType {
   AuditionWriting = "AuditionWriting",
   Matching = "Matching",
   TrueOrFalse = "TrueOrFalse",
+  Memory = "Memory",
 }
 
 export enum PrivacyType {

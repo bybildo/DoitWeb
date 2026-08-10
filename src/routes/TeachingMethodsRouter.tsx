@@ -3,6 +3,7 @@ import { useTeachingMethodsBuild } from "@contexts/TeachingMethodsContext";
 import ChooseWord from "@pages/TeachingMetods/ChooseWord";
 import FlashCardsPage from "@pages/TeachingMetods/FlashCardsPage";
 import MatchPairs from "@pages/TeachingMetods/MatchPairs";
+import MemoryGame from "@pages/TeachingMetods/MemoryGame";
 import TrueOrFalse from "@pages/TeachingMetods/TrueOrFalse";
 import WritingWord from "@pages/TeachingMetods/WritingWord";
 import { Navigate, Route, Routes } from "react-router-dom";
@@ -17,7 +18,8 @@ export default function TeachingMethodsRouter() {
         { type: TeachingMethodsType.AuditionChoosing, component: <ChooseWord type="audition" />},
         { type: TeachingMethodsType.AuditionWriting, component: <WritingWord type="audition" />},
         { type: TeachingMethodsType.Matching, component: <MatchPairs />},
-        { type: TeachingMethodsType.TrueOrFalse, component: <TrueOrFalse />}
+        { type: TeachingMethodsType.TrueOrFalse, component: <TrueOrFalse />},
+        { type: TeachingMethodsType.Memory, component: <MemoryGame />}
     ];
 
     return (

@@ -147,6 +147,12 @@
             "true": "True",
             "false": "False"
         },
+        "Memory": {
+            "title": "Memory",
+            "description": "A tile-matching memory game where you flip cards and find matching pairs.",
+            "findPairs": "Find a pair",
+            "startNow": "Start now"
+        },
         "Process": {
             "dontKnow": "I don't know"
         }
