@@ -139,6 +139,14 @@
             "title": "Matching",
             "description": "Connect terms with their correct definitions from two separate columns as fast as possible."
         },
+        "TrueOrFalse": {
+            "title": "True or False",
+            "description": "Decide whether each statement is true or false — a quick way to test your knowledge.",
+            "term": "Term",
+            "definition": "Definition",
+            "true": "True",
+            "false": "False"
+        },
         "Process": {
             "dontKnow": "I don't know"
         }

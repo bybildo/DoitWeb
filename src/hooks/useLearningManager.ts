@@ -40,6 +40,7 @@ export function useLearningManager(methodType: TeachingMethodsType, optionsLengt
             cardSide: card!.side ?? CardSideType.Term
         }
 
+        console.log(newStatistics);
         return await save(newStatistics);
     }
 
