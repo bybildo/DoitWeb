@@ -29,10 +29,10 @@ export function useLearningManager(methodType: TeachingMethodsType, optionsLengt
         setCurrentCardIndex(currentIndex - 1);
     }
 
-    async function sumbitResult(isCorrect: boolean, durationMs: number, mistakesCount: number = 0, userAnswer: string | null = null): Promise<boolean> {
+    async function sumbitResult(isCorrect: boolean, durationMs: number, mistakesCount: number = 0, userAnswer: string | null = null, overrideCardId: number | null = null): Promise<boolean> {
         const newStatistics: UpdateCardStatisticsRequest = {
             teachingMethod: methodType,
-            cardId: card!.id,
+            cardId: overrideCardId ?? card!.id,
             isCorrect: isCorrect,
             durationMs: durationMs,
             mistakesCount: mistakesCount,
@@ -43,8 +43,8 @@ export function useLearningManager(methodType: TeachingMethodsType, optionsLengt
         return await save(newStatistics);
     }
 
-    async function sumbitAndNext(isCorrect: boolean, durationMs: number, mistakesCount: number = 0, userAnswer: string | null = null): Promise<boolean> {
-        const result = await sumbitResult(isCorrect, durationMs, mistakesCount, userAnswer);
+    async function sumbitAndNext(isCorrect: boolean, durationMs: number, mistakesCount: number = 0, userAnswer: string | null = null, overrideCardId: number | null = null): Promise<boolean> {
+        const result = await sumbitResult(isCorrect, durationMs, mistakesCount, userAnswer, overrideCardId);
         nextCard();
 
         return result;

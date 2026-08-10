@@ -2,6 +2,7 @@ import { TeachingMethodsType } from "@api/dtos";
 import { useTeachingMethodsBuild } from "@contexts/TeachingMethodsContext";
 import ChooseWord from "@pages/TeachingMetods/ChooseWord";
 import FlashCardsPage from "@pages/TeachingMetods/FlashCardsPage";
+import MatchPairs from "@pages/TeachingMetods/MatchPairs";
 import WritingWord from "@pages/TeachingMetods/WritingWord";
 import { Navigate, Route, Routes } from "react-router-dom";
 
@@ -14,6 +15,7 @@ export default function TeachingMethodsRouter() {
         { type: TeachingMethodsType.Writing, component: <WritingWord type="default" />},
         { type: TeachingMethodsType.AuditionChoosing, component: <ChooseWord type="audition" />},
         { type: TeachingMethodsType.AuditionWriting, component: <WritingWord type="audition" />},
+        { type: TeachingMethodsType.Matching, component: <MatchPairs />}
     ];
 
     return (

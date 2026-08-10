@@ -135,15 +135,11 @@
             "title": "Listening & Writing",
             "description": "Listen to the word and type its definition manually."
         },
-        "Mixed": {
-            "title": "Mixed Mode",
-            "description": "Alternating all task types in one session for maximum memory engagement."
+        "Matching": {
+            "title": "Matching",
+            "description": "Connect terms with their correct definitions from two separate columns as fast as possible."
         },
-        "Fsrs": {
-            "title": "Quick Review",
-            "description": "Only cards due for repetition today — 5 minutes a day."
-        },
-        "Process":{
+        "Process": {
             "dontKnow": "I don't know"
         }
     },

@@ -16,8 +16,7 @@ export enum TeachingMethodsType {
   Writing = "Writing",
   AuditionChoosing = "AuditionChoosing",
   AuditionWriting = "AuditionWriting",
-  Mixed = "Mixed",
-  Fsrs = "Fsrs",
+  Matching = "Matching",
 }
 
 export enum PrivacyType {
