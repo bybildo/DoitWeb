@@ -1,6 +1,6 @@
 import type { AddLessonCreationType, CardInBuilder, UpdateLessonImageRequest } from "@app-types/types";
 import type { LessonValidationErrors } from "@domain/validators/AddLessonValidation.type";
-import { PrivacyType, type AddLessonDraftRequest, type AddLessonRequest, type CardRequest, type TranslatePhraseRequest, type TranslatePhrasesListRequest, type UploadImageRequest, type UploadImageResponse } from "@api/dtos";
+import { PrivacyType, type AddLessonDraftRequest, type AddLessonRequest, type CardRequest, type CardResponse, type TranslatePhraseRequest, type TranslatePhrasesListRequest, type UploadImageRequest, type UploadImageResponse } from "@api/dtos";
 import { validateLesson } from "@domain/validators/AddLessonValidator";
 import { useAddCardsBuilder } from "@hooks/useAddCardsBuilder";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
@@ -238,7 +238,13 @@ export function AddLessonProvider({ children }: any) {
         draft.toLanguage && setDefinitionLanguageCode(draft.toLanguage);
         draft.privacy && setPrivacy(draft.privacy);
         draft.tags && setTags(draft.tags);
-        draft.cards && addCards(draft.cards.map(card => ({ term: card.term ?? "", definition: card.definition ?? "" })));
+        draft.cards && addCards(draft.cards.map(card => ({
+            id: 0,
+            term: card.term ?? "",
+            definition: card.definition ?? "",
+            termImageUrl: card.termImageUrl ?? null,
+            definitionImageUrl: card.definitionImageUrl ?? null
+        })));
     }
 
     function handleSetImageState(e: React.MouseEvent) {
@@ -355,7 +361,7 @@ export function AddLessonProvider({ children }: any) {
             type, setType, title, setTitle, description, saveLesson, setDescription, cards, updateCard, deleteCard, addCard, addCards, clearAllTerms, clearAllDefinitions,
             removeEmptyCards, removeAllCards, removeDuplicates, sortAlphabetically, privacy, setPrivacy, errors, setErrors, swapCards: onSwapCards, tags, addTag, removeTag,
             topic, setTopic, termLanguageCode, setTermLanguageCode, definitionLanguageCode, setDefinitionLanguageCode, saveDraft, deleteDraft, imageState, handleSetImageState,
-            imageGeneratorRef, setUploadedImage, uploadedImage, translatePhrase: translate, translateAll, setCardImage, uploadCardsImagesIsPending 
+            imageGeneratorRef, setUploadedImage, uploadedImage, translatePhrase: translate, translateAll, setCardImage, uploadCardsImagesIsPending
         }}>
             {children}
         </AddLessonContext.Provider>
@@ -372,7 +378,7 @@ type AddLessonContextType = {
     uploadedImage: File | null;
     setUploadedImage: (v: File | null) => void;
     imageGeneratorRef: any;
-    uploadCardsImagesIsPending : boolean;
+    uploadCardsImagesIsPending: boolean;
 
     title: string;
     setTitle: (v: string) => void;
@@ -388,7 +394,7 @@ type AddLessonContextType = {
     deleteCard: any;
     swapCards: any;
     addCard: any;
-    addCards: (cards: { term: string, definition: string }[]) => void;
+    addCards: (cards: CardResponse[]) => void;
     setCardImage: (id: string, field: 'term' | 'definition', file: File | null) => void;
 
     tags: string[];

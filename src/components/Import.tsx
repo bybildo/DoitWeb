@@ -3,11 +3,7 @@ import { useTranslation } from "react-i18next";
 import ImportFromText from "./imports/ImportFromText";
 import ImportFromQuizlet from "./imports/ImportFromQuizlet";
 import GenerateFromAI from "./imports/GenerateFromAI";
-
-type Card = {
-    term: string;
-    definition: string;
-};
+import type { CardResponse } from "@api/dtos";
 
 type ImportMethod = "text" | "quizlet" | "generate" | "file";
 
@@ -26,7 +22,7 @@ const METHODS: MethodConfig[] = [
 
 type Props = {
     onClose: () => void;
-    onImport: (cards: Card[]) => void;
+    onImport: (cards: CardResponse[]) => void;
 };
 
 export default function Import({ onClose, onImport }: Props) {

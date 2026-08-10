@@ -1,19 +1,15 @@
+import type { CardResponse } from "@api/dtos";
 import CheckIcon from "@components/icons/check";
 import CopyIcon from "@components/icons/copy";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-
-type Card = {
-    term: string;
-    definition: string;
-};
 
 type SeparatorOption = "default" | "custom";
 type ImportFormat = "text" | "json";
 
 type Props = {
     onCancel: () => void;
-    onImport: (cards: Card[]) => void;
+    onImport: (cards: CardResponse[]) => void;
 };
 
 const JSON_EXAMPLE = `[
@@ -140,8 +136,8 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
     }
 
     function getCards(isExample: true): void;
-    function getCards(isExample: false): Card[];
-    function getCards(isExample: boolean): Card[] | void {
+    function getCards(isExample: false): CardResponse[];
+    function getCards(isExample: boolean): CardResponse[] | void {
         const userInput = textareaRef.current?.value ?? "";
 
         if (userInput === "") {
@@ -191,7 +187,7 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
         return cards;
     }
 
-    function parseJsonCards(): Card[] {
+    function parseJsonCards(): CardResponse[] {
         const userInput = textareaRef.current?.value ?? "";
         if (userInput.trim() === "") return [];
 
@@ -206,7 +202,7 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
             throw new Error(t("Import.Text.JsonNotArray"));
         }
 
-        const cards: Card[] = parsed.map((item, index) => {
+        const cards: CardResponse[] = parsed.map((item, index) => {
             if (
                 typeof item !== "object" ||
                 item === null ||
@@ -215,13 +211,13 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
             ) {
                 throw new Error(t("Import.Text.JsonInvalidItem", { index: index + 1 }));
             }
-            return { term: (item as any).term, definition: (item as any).definition };
+            return { id: 0, term: (item as any).term, definition: (item as any).definition };
         });
 
         return cards;
     }
 
-    function parseJson(isExample: boolean): Card[] | void {
+    function parseJson(isExample: boolean): CardResponse[] | void {
         try {
             const cards = parseJsonCards();
             setJsonError(null);

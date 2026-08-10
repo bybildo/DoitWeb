@@ -29,7 +29,7 @@ const PROMPT_SUGGESTIONS_KEYS = [
 
 type Props = {
     onCancel: () => void;
-    onImport: (cards: { term: string; definition: string }[]) => void;
+    onImport: (Cards: CardResponse[]) => void;
 };
 
 export default function GenerateFromAI({ onCancel, onImport }: Props) {

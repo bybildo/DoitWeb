@@ -2,6 +2,7 @@ import { useCallback, useState, useRef, useEffect } from 'react';
 import { MAX_CARD_LENGTH } from '@constants/length';
 import type { CardInBuilder } from '@app-types/types';
 import { v4 as guid } from 'uuid';
+import type { CardResponse } from '@api/dtos';
 
 function getCardPosition(index: number, length: number): CardInBuilder['position'] {
     if (length === 1) return 'Begin';
@@ -106,7 +107,7 @@ export function useAddCardsBuilder() {
         });
     }, []);
 
-    const addCards = useCallback((newCards: { term: string, definition: string }[]) => {
+    const addCards = useCallback((newCards: CardResponse[]) => {
         setCards(prev => {
             const keptCards = prev.filter(card =>
                 card.term!.trim() !== '' || card.definition!.trim() !== ''
@@ -114,8 +115,10 @@ export function useAddCardsBuilder() {
 
             const mappedNewCards = newCards.map<CardInBuilder>(card => ({
                 id: guid(),
-                term: card.term,
-                definition: card.definition,
+                term: card.term ?? '',
+                definition: card.definition ?? '',
+                termImage: card.termImageUrl ?? null,
+                definitionImage: card.definitionImageUrl ?? null,
                 position: 'Middle'
             }));
 

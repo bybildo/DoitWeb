@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 
 type Props = {
     onCancel: () => void;
-    onImport: (cards: { term: string; definition: string }[]) => void;
+    onImport: (cards: CardResponse[]) => void;
 };
 
 export default function ImportFromQuizlet({ onCancel, onImport }: Props) {
