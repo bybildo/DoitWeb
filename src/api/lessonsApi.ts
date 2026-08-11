@@ -1,6 +1,6 @@
 import type { UpdateLessonImageRequest } from '@app-types/types';
 import { apiClient } from './client';
-import type { AddLessonDraftRequest, AddLessonRequest, CardResponse, LessonDraftResponse, LessonResponse, LessonsShortListResponse, UpdateCardStatisticsRequest, UpdateLearningMemorizationRequest } from './dtos';
+import type { AddLessonDraftRequest, AddLessonRequest, CardResponse, LessonDraftResponse, LessonResponse, LessonsShortListResponse, UpdateCardStatisticsRequest, UpdateFavoriteRequest, UpdateLearningMemorizationRequest } from './dtos';
 
 export const getMyLessonsShortListAsync = async (limit: number | null): Promise<LessonsShortListResponse[]> => {
     const response = await apiClient.get<LessonsShortListResponse[]>(`/lessons/myLessonsShortList`, { params: { limit } });
@@ -39,11 +39,7 @@ export const getCardsListAsync = async (id: string): Promise<CardResponse[]> => 
 export const updateCardStatisticsAsync = async (data: UpdateCardStatisticsRequest): Promise<boolean> => {
     const response = await apiClient.patch(`/statistics`, data);
     return response.data;
-};
-
-export const updateLearningMemorizationType = async (data: UpdateLearningMemorizationRequest) => {
-    await apiClient.post(`/lessons/settings/updateMemorization`, data);
-};
+};;
 
 export const createLessonDraftAsync = async (data: AddLessonDraftRequest) => {
     const response = await apiClient.post('/lessons/drafts', data);
@@ -59,3 +55,11 @@ export const deleteLessonDraftAsync = async (id: string) => {
     const response = await apiClient.delete(`/lessons/drafts/${id}`);
     return response.data;
 };
+
+export const updateLearningMemorizationType = async (data: UpdateLearningMemorizationRequest) => {
+    await apiClient.post(`/lessons/settings/updateMemorization`, data);
+}
+
+export const updateFavorite = async (data: UpdateFavoriteRequest) => {
+    await apiClient.post(`/lessons/settings/updateFavorite`, data);
+}

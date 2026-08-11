@@ -1,6 +1,7 @@
 import { CardProgressStatusType, LearningMemorizationType, PrivacyType, type CardWithProgressResponse } from "@api/dtos";
 import type { TextWithRoute } from "@app-types/types";
 import AudioButton from "@components/AudioButton";
+import FavoriteButton from "@components/FavoriteButton";
 import CalendarIcon from "@components/icons/calendar";
 import CardsSetIcon from "@components/icons/cardsSet";
 import ClockIcon from "@components/icons/clock";
@@ -11,11 +12,11 @@ import SettingIcon from "@components/icons/setting";
 import MemorizationTypeSettings from "@components/MemorizationTypeSettings";
 import CircularProgressBar from "@components/ui/CircularProgressBar";
 import SimpleButton from "@components/ui/SimpleButton";
-import { useLessonsLoader } from "@hooks/LessonsQueryHooks";
+import { useFavoriteUpdate, useLessonsLoader } from "@hooks/LessonsQueryHooks";
 import { formateProgressStatus } from "@utils/CardLearningFormatter";
 import { DateFormatter } from "@utils/DateFormatter";
 import { privacyIcon } from "@utils/UiHelper";
-import { Fragment, useEffect, useMemo, useState } from "react";
+import { Fragment, use, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -38,6 +39,7 @@ export default function LessonPage() {
     const navigate = useNavigate();
 
     const { data: lesson, isLoading, isError } = useLessonsLoader(id!);
+
     const { t } = useTranslation();
 
     const routes: TextWithRoute[] = [
@@ -45,8 +47,7 @@ export default function LessonPage() {
         { text: "Урок 2", route: "/lesson/2" },
     ];
 
-    const PrivacyIcon = lesson ? privacyIcon(lesson.privacy) : null;
-
+    const [isFavorite, setIsFavorite] = useState(false);
     const [currentMethodPage, setCurrentMethodPage] = useState(0);
 
     const methods = lesson?.teachingMethods || [];
@@ -60,9 +61,15 @@ export default function LessonPage() {
         navigate(method);
     }
 
-    if (isLoading) return <div>Загрузка</div>;
-    if (isError) return <div>Ошибка</div>;
+    useEffect(() => {
+        setIsFavorite(lesson?.isFavorite || false);
+    }, [lesson]);
+
+    if (isLoading) return <div>Завантаження</div>;
+    if (isError) return <div>Помилка</div>;
     if (!lesson) return <div></div>;
+
+    const PrivacyIcon = lesson ? privacyIcon(lesson.privacy) : null;
 
     return (
         <div className={`@container flex flex-col items-center py-[1vw]}`}>
@@ -89,15 +96,19 @@ export default function LessonPage() {
                                 </div>
 
                                 <div className="flex flex-col gap-lessonG-regular">
-                                    <p className="text-lesson-header font-semibold">{lesson?.title}</p>
+                                    <div className="flex flex-row items-center gap-lessonG-regular">
+                                        <p className="text-lesson-header font-semibold">{lesson?.title}</p>
+                                        <FavoriteButton className="w-auto h-[2.2cqw]" isFavorite={isFavorite} setIsFavorite={setIsFavorite} lessonId={id!} />
+                                    </div>
                                     <p className="text-lesson-default text-hint">{lesson?.description}</p>
                                 </div>
 
                                 <div className="flex flex-row flex-wrap gap-lessonG-large">
                                     <LessonInformationElement title={t("Lesson.Author")} info={lesson?.authorName} img={lesson?.authorAvatar} SvgElement={PersonIcon} />
                                     <LessonInformationElement title={t("Lesson.Cards")} info={lesson?.cards?.length + ""} SvgElement={CardsSetIcon} />
-                                    <LessonInformationElement title={t("Lesson.Created")} info={DateFormatter.toAbsolute(lesson?.createdAt)} SvgElement={CalendarIcon} />
-                                    {lesson?.lastRepetitionAt && <LessonInformationElement title={t("Lesson.LastRepetition")} info={lesson?.lastRepetitionAt} SvgElement={ClockIcon} />}
+                                    {lesson?.lastRepetitionAt ?
+                                        <LessonInformationElement title={t("Lesson.LastRepetition")} info={DateFormatter.toAbsolute(lesson?.lastRepetitionAt)} SvgElement={ClockIcon} />
+                                        : <LessonInformationElement title={t("Lesson.Created")} info={DateFormatter.toAbsolute(lesson?.createdAt)} SvgElement={CalendarIcon} />}
                                 </div>
                             </div>
                             <div className="flex flex-col gap-lessonG-medium w-[20%] items-center">

@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createLessonAsync, createLessonDraftAsync, deleteLessonDraftAsync, getCardsListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsShortListAsync, updateLearningMemorizationType, updateLessonImageAsync } from "@api/lessonsApi";
+import { createLessonAsync, createLessonDraftAsync, deleteLessonDraftAsync, getCardsListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsShortListAsync, updateFavorite, updateLearningMemorizationType, updateLessonImageAsync } from "@api/lessonsApi";
 import { updateCardStatisticsAsync } from "@api/lessonsApi";
 import { t } from "i18next";
 import { UploadCardsImages } from "@api/imageApi";
@@ -93,19 +93,6 @@ export function useCardStatisticsUpdate(lessonId: string) {
     });
 }
 
-export function useMemorizationTypeUpdate(lessonId: string) {
-    const queryClient = useQueryClient();
-
-    return useMutation({
-        mutationFn: updateLearningMemorizationType,
-        onSuccess: () => {
-            queryClient.invalidateQueries({
-                queryKey: ['lessons', lessonId],
-            });
-        },
-    });
-}
-
 export function useCreateLessonDraft(addError: (message: string) => void) {
     const queryClient = useQueryClient();
 
@@ -157,5 +144,31 @@ export function useUploadCardsImages(addError: (message: string) => void) {
             addError(t("AddLesson.Errors.UploadImageError"));
             console.error("Error loading images", error);
         }
+    });
+}
+
+export function useMemorizationTypeUpdate(lessonId: string) {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: updateLearningMemorizationType,
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ['lessons', lessonId],
+            });
+        },
+    });
+}
+
+export function useFavoriteUpdate(lessonId: string) {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: updateFavorite,
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ['lessons', 'shortList', lessonId],
+            });
+        },
     });
 }

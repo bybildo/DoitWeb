@@ -184,13 +184,14 @@ export interface LessonResponse {
   teachingMethods: TeachingMethodsType[];
   /** @format date-time */
   createdAt: string;
-  /** @format date-time */
-  lastRepetitionAt: string | null;
   /** @format int32 */
   progress: number;
   tags: string[];
   memorizationType: LearningMemorizationType;
   cards: CardWithProgressResponse[];
+  isFavorite: boolean;
+  /** @format date-time */
+  lastRepetitionAt: string | null;
 }
 
 export interface LessonsShortListResponse {
@@ -278,6 +279,12 @@ export interface UpdateCardStatisticsRequest {
   mistakesCount?: number | null;
   userAnswer?: string | null;
   cardSide?: CardSideType;
+}
+
+export interface UpdateFavoriteRequest {
+  /** @format uuid */
+  lessonId: string;
+  isFavorite: boolean;
 }
 
 export interface UpdateLearningMemorizationRequest {
