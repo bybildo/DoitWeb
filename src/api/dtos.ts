@@ -207,6 +207,8 @@ export interface LessonsShortListResponse {
   /** @minLength 1 */
   imageUrl: string;
   isHavePictures: boolean;
+  /** @format date-time */
+  openedAt?: string | null;
   /** @format int32 */
   progress?: number | null;
 }

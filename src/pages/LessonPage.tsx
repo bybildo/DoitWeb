@@ -47,6 +47,12 @@ export default function LessonPage() {
 
     const PrivacyIcon = lesson ? privacyIcon(lesson.privacy) : null;
 
+    const [currentMethodPage, setCurrentMethodPage] = useState(0);
+
+    const methods = lesson?.teachingMethods || [];
+    const ITEMS_PER_PAGE = 6;
+    const totalMethodPages = Math.ceil(methods.length / ITEMS_PER_PAGE);
+
     const tagStyle = `text-lesson-small text-accent py-lessonSS-small px-lessonSS-medium gap-lessonG-regular
     rounded-lesson-small bg-accent/8 font-semibold select-none cursor-pointer`;
 
@@ -108,10 +114,46 @@ export default function LessonPage() {
                         <p className="textlesson-default font-normal text-hint">{t("Lesson.TeachingMethodDescription")}</p>
                     </div>
 
-                    <div className="grid grid-cols-3 w-full gap-lessonCS-small">
-                        {lesson?.teachingMethods?.map((method, index) => <TeachingMethodElement key={index}
-                            title={t(`TeachingMethod.${method}.title`)} description={t(`TeachingMethod.${method}.description`)}
-                            onClick={() => onTeachingMethodClick(method)} />)}
+                    <div className="flex w-full flex-col gap-[2vh]">
+                        <div className="w-full overflow-hidden -m-[1.5vh] p-[1.5vh]">
+                            <div className="flex w-full transition-transform duration-500 ease-in-out gap-[3vh]"
+                                style={{ transform: `translateX(calc(-${currentMethodPage * 100}% - ${currentMethodPage * 3}vh))` }}>
+
+                                {Array.from({ length: totalMethodPages }).map((_, pageIndex) => {
+                                    const pageMethods = methods.slice(
+                                        pageIndex * ITEMS_PER_PAGE,
+                                        (pageIndex + 1) * ITEMS_PER_PAGE
+                                    );
+
+                                    return (
+                                        <div key={pageIndex} className="grid grid-cols-3 content-start w-full shrink-0 gap-lessonCS-small">
+                                            {pageMethods.map((method, index) => (
+                                                <TeachingMethodElement
+                                                    key={`${pageIndex}-${index}`}
+                                                    title={t(`TeachingMethod.${method}.title`)}
+                                                    description={t(`TeachingMethod.${method}.description`)}
+                                                    onClick={() => onTeachingMethodClick(method)}
+                                                />
+                                            ))}
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        {totalMethodPages > 1 && (
+                            <div className="flex w-full items-center justify-center gap-2">
+                                {Array.from({ length: totalMethodPages }).map((_, index) => (
+                                    <button key={index} onClick={() => setCurrentMethodPage(index)}
+                                        className={`h-[1vh] rounded-full transition-all duration-300 
+                                             ${currentMethodPage === index
+                                                ? "w-[3vh] bg-accent"
+                                                : "w-[1vh] bg-hint/30 hover:bg-hint/50"
+                                            }`}
+                                    />
+                                ))}
+                            </div>
+                        )}
                     </div>
 
                     <div className="flex flex-col">

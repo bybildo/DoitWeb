@@ -3,6 +3,7 @@ import CardsIcon from "./icons/cards";
 import ProcentBar from "./ui/ProcentBar";
 import type { LessonsShortListResponse } from "@api/dtos";
 import ImageIcon from "./icons/image";
+import { DateFormatter } from "@utils/DateFormatter";
 
 type Props = {
     className?: string;
@@ -47,7 +48,7 @@ export default function RecentLesson({ className = "", lessonsList }: Props) {
                         <CardsIcon className="w-auto h-[0.9cqw] text-text/55" />
                         <p className="text-home-default text-text/60">{lessonsList.cardsCount} cards</p>
                     </div>
-                    <p className="text-home-default text-text/60">{"lessonsList.openedAt"}</p>
+                    {lessonsList.openedAt && <p className="text-home-default text-text/60">{DateFormatter.toNearest(lessonsList.openedAt)}</p>}
                 </div>
             </div>
         </div>
