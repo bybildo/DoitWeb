@@ -10,7 +10,7 @@ type Props = {
     lessonsList: LessonsShortListResponse;
 };
 
-export default function RecentLesson({ className = "", lessonsList }: Props) {
+export default function LessonOnList({ className = "", lessonsList }: Props) {
     const navigate = useNavigate();
 
     function handleClick() {

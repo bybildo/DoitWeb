@@ -98,7 +98,7 @@ export default function LessonPage() {
                                 <div className="flex flex-col gap-lessonG-regular">
                                     <div className="flex flex-row items-center gap-lessonG-regular">
                                         <p className="text-lesson-header font-semibold">{lesson?.title}</p>
-                                        <FavoriteButton className="w-auto h-[2.2cqw]" isFavorite={isFavorite} setIsFavorite={setIsFavorite} lessonId={id!} />
+                                        <FavoriteButton className="w-auto h-[2.2шcqw]" isFavorite={isFavorite} setIsFavorite={setIsFavorite} lessonId={id!} />
                                     </div>
                                     <p className="text-lesson-default text-hint">{lesson?.description}</p>
                                 </div>

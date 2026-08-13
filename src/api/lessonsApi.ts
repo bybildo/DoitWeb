@@ -3,7 +3,17 @@ import { apiClient } from './client';
 import type { AddLessonDraftRequest, AddLessonRequest, CardResponse, LessonDraftResponse, LessonResponse, LessonsShortListResponse, UpdateCardStatisticsRequest, UpdateFavoriteRequest, UpdateLearningMemorizationRequest } from './dtos';
 
 export const getMyLessonsShortListAsync = async (limit: number | null): Promise<LessonsShortListResponse[]> => {
-    const response = await apiClient.get<LessonsShortListResponse[]>(`/lessons/myLessonsShortList`, { params: { limit } });
+    const response = await apiClient.get<LessonsShortListResponse[]>(`/lessons/myShortList`, { params: { limit } });
+    return response.data;
+};
+
+export const getFavoriteLessonsShortListAsync = async (limit: number | null): Promise<LessonsShortListResponse[]> => {
+    const response = await apiClient.get<LessonsShortListResponse[]>(`/lessons/favoriteShortList`,{ params: { limit } });
+    return response.data;
+};
+
+export const getLatestLessonsShortListAsync = async (limit: number | null): Promise<LessonsShortListResponse[]> => {
+    const response = await apiClient.get<LessonsShortListResponse[]>(`/lessons/latestShortList`, { params: { limit } });
     return response.data;
 };
 

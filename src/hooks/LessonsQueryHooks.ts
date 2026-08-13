@@ -1,12 +1,12 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createLessonAsync, createLessonDraftAsync, deleteLessonDraftAsync, getCardsListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsShortListAsync, updateFavorite, updateLearningMemorizationType, updateLessonImageAsync } from "@api/lessonsApi";
+import { createLessonAsync, createLessonDraftAsync, deleteLessonDraftAsync, getCardsListAsync, getFavoriteLessonsShortListAsync, getLatestLessonsShortListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsShortListAsync, updateFavorite, updateLearningMemorizationType, updateLessonImageAsync } from "@api/lessonsApi";
 import { updateCardStatisticsAsync } from "@api/lessonsApi";
 import { t } from "i18next";
 import { UploadCardsImages } from "@api/imageApi";
 
 export function useMyLessonShortListLoader(limit: number | null = null) {
     return useQuery({
-        queryKey: ['lessons', 'shortList', limit],
+        queryKey: ['lessons', 'shortList', 'my', limit],
         queryFn: () => getMyLessonsShortListAsync(limit),
 
         retry: false,                       // Кількість повторних спроб якщо сервер кидає помику
@@ -15,6 +15,34 @@ export function useMyLessonShortListLoader(limit: number | null = null) {
         placeholderData: keepPreviousData,  // Заванатження кешу до повторного запиту 
         refetchOnWindowFocus: false,        // При переміщенні між вікнами не виконується повторний запит
         refetchOnReconnect: false,          // При повторному підключенні до інтернету не виконується повторний запит
+    });
+}
+
+export function useFavoriteLessonShortListLoader(limit: number | null = null) {
+    return useQuery({
+        queryKey: ['lessons', 'shortList', 'favorite', limit],
+        queryFn: () => getFavoriteLessonsShortListAsync(limit),
+
+        retry: false,
+        staleTime: 0,
+        gcTime: 1000 * 60 * 10,
+        placeholderData: keepPreviousData,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
+    });
+}
+
+export function useLatestLessonShortListLoader(limit: number | null = null) {
+    return useQuery({
+        queryKey: ['lessons', 'shortList', 'latest', limit],
+        queryFn: () => getLatestLessonsShortListAsync(limit),
+
+        retry: false,
+        staleTime: 0,
+        gcTime: 1000 * 60 * 10,
+        placeholderData: keepPreviousData,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
     });
 }
 
@@ -88,6 +116,10 @@ export function useCardStatisticsUpdate(lessonId: string) {
 
             queryClient.invalidateQueries({
                 queryKey: ['lessons', lessonId],
+            });
+
+            queryClient.invalidateQueries({
+                queryKey: ['lessons', 'shortList'],
             });
         },
     });
