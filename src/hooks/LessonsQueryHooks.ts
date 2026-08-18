@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createLessonAsync, createLessonDraftAsync, deleteLessonDraftAsync, getCardsListAsync, getFavoriteLessonsShortListAsync, getLatestLessonsShortListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsShortListAsync, updateFavorite, updateLearningMemorizationType, updateLessonImageAsync } from "@api/lessonsApi";
+import { createLessonAsync, createLessonDraftAsync, deleteLessonDraftAsync, getCardsListAsync, getFavoriteLessonsShortListAsync, getLatestLessonsShortListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsDraftShortListAsync, getMyLessonsShortListAsync, updateFavorite, updateLearningMemorizationType, updateLessonImageAsync } from "@api/lessonsApi";
 import { updateCardStatisticsAsync } from "@api/lessonsApi";
 import { t } from "i18next";
 import { UploadCardsImages } from "@api/imageApi";
@@ -15,6 +15,19 @@ export function useMyLessonShortListLoader(limit: number | null = null) {
         placeholderData: keepPreviousData,  // Заванатження кешу до повторного запиту 
         refetchOnWindowFocus: false,        // При переміщенні між вікнами не виконується повторний запит
         refetchOnReconnect: false,          // При повторному підключенні до інтернету не виконується повторний запит
+    });
+}
+
+export function useMyLessonDraftShortListLoader(limit: number | null = null) {
+    return useQuery({
+        queryKey: ['lessons', 'shortList', 'draft', limit],
+        queryFn: () => getMyLessonsDraftShortListAsync(limit),
+
+        retry: false,
+        staleTime: 0,
+        gcTime: 1000 * 60 * 10,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
     });
 }
 
@@ -125,13 +138,14 @@ export function useCardStatisticsUpdate(lessonId: string) {
     });
 }
 
-export function useCreateLessonDraft(addError: (message: string) => void) {
+export function useCreateLessonDraft(id: string, addError: (message: string) => void) {
     const queryClient = useQueryClient();
 
     return useMutation({
         mutationFn: createLessonDraftAsync,
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['lessonsDrafts', 'draftShortList'] });
+            queryClient.invalidateQueries({ queryKey: ['lessons', 'shortList', 'draft'] });
+            queryClient.invalidateQueries({ queryKey: ['lessonsDrafts', id] });
         },
 
         onError: (error) => {
@@ -144,11 +158,12 @@ export function useLessonsDraftLoader(id: string, enabled: boolean) {
     return useQuery({
         queryKey: ['lessonsDrafts', id],
         queryFn: () => getLessonDraftAsync(id),
+        
+        staleTime: 0,
+        gcTime: 0,
 
         enabled: enabled,
         retry: false,
-        staleTime: Infinity,
-        gcTime: 1000 * 60 * 30,
         refetchOnWindowFocus: false,
         refetchOnReconnect: false,
     });
@@ -160,7 +175,13 @@ export function useDeleteLessonsDraft(id: string, addError: (message: string) =>
     return useMutation({
         mutationFn: () => deleteLessonDraftAsync(id),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['lessonsDrafts', id, 'draftShortList'] });
+            queryClient.invalidateQueries({
+                queryKey: ['lessons', 'shortList', 'draft'],
+            });
+
+            queryClient.removeQueries({
+                queryKey: ['lessonsDrafts', id],
+            });
         },
 
         onError: (error) => {

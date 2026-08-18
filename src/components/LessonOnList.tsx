@@ -8,18 +8,23 @@ import { DateFormatter } from "@utils/DateFormatter";
 type Props = {
     className?: string;
     lessonsList: LessonsShortListResponse;
+    type?: "lesson" | "draft";
 };
 
-export default function LessonOnList({ className = "", lessonsList }: Props) {
+export default function LessonOnList({ className = "", lessonsList, type = "lesson" }: Props) {
     const navigate = useNavigate();
 
-    function handleClick() {
+    function handleLessonClick() {
         navigate(`/lessons/${lessonsList.id}`);
+    }
+
+    function handleDraftClick() {
+        navigate(`/drafts/${lessonsList.id}`);
     }
 
     return (
         <div className={`relative select-none card-style min-w-[25vw] h-[20vw] p-0 overflow-hidden cursor-pointer ${className}`}
-            onClick={handleClick}>
+            onClick={type === "lesson" ? handleLessonClick : handleDraftClick}>
             <div className="relative flex justify-end items-start p-cardSpacing-small bg-blue-950 overflow-hidden h-[45%]">
                 {lessonsList.imageUrl && (
                     <img

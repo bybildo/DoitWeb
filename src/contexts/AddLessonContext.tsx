@@ -41,7 +41,7 @@ export function AddLessonProvider({ children }: any) {
     const { data: draft, isError: isDraftError, isPending: isDraftPending } = useLessonsDraftLoader(id!, !!id && type === "draft");
     const { mutateAsync: createLesson, isPending: createLessonIsPending } = useCreateLesson(addError);
     const { mutateAsync: updateImageLesson } = useUpdateLessonImage(addError);
-    const { mutateAsync: createLessonDraft, isPending: createLessonDraftIsPending } = useCreateLessonDraft(addError);
+    const { mutateAsync: createLessonDraft, isPending: createLessonDraftIsPending } = useCreateLessonDraft(id!, addError);
     const { mutateAsync: deleteLessonDraft, isPending: deleteLessonDraftIsPending } = useDeleteLessonsDraft(id!, addError);
     const { mutateAsync: uploadCardsImages, isPending: uploadCardsImagesIsPending } = useUploadCardsImages(addError);
 
@@ -95,14 +95,20 @@ export function AddLessonProvider({ children }: any) {
         return true;
     };
 
-    const saveDraft = async (): Promise<void> => {
-        if (createLessonDraftIsPending || createLessonIsPending || uploadCardsImagesIsPending) return;
-        if (isOprationEnd) return;
+    const saveDraft = async (): Promise<boolean> => {
+        if (createLessonDraftIsPending || createLessonIsPending || uploadCardsImagesIsPending) return false;
+        if (isOprationEnd) return false;
+
+        if (title === "") {
+            addError(t("AddLesson.Errors.TitleBlank"));
+            return false;
+        }
 
         const updatedCards = await CardImageUpload();
         const normlizedCards = cardNormlize(updatedCards!);
 
         const AddLessonDraftRequestData: AddLessonDraftRequest = {
+            ...(id && { id }), 
             title: title,
             description: description,
             topic: topic,
@@ -113,9 +119,10 @@ export function AddLessonProvider({ children }: any) {
             tags: tags
         };
 
+        console.log(AddLessonDraftRequestData);
         await createLessonDraft(AddLessonDraftRequestData);
         setOperationIsEnd(true);
-        return;
+        return true;
     }
 
     async function CardImageUpload() {
@@ -424,7 +431,7 @@ type AddLessonContextType = {
     sortAlphabetically: () => void;
 
     saveLesson: () => Promise<boolean>;
-    saveDraft: () => Promise<void>;
+    saveDraft: () => Promise<boolean>;
     deleteDraft: () => Promise<void>;
 };
 

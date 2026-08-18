@@ -47,8 +47,11 @@ export enum CardProgressStatusType {
 export interface AddLessonDraftRequest {
   /** @format uuid */
   id?: string | null;
-  /** @maxLength 200 */
-  title?: string | null;
+  /**
+   * @minLength 1
+   * @maxLength 200
+   */
+  title: string;
   /** @maxLength 500 */
   description?: string | null;
   topic?: string | null;

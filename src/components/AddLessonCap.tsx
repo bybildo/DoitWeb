@@ -9,7 +9,7 @@ type Props = {
     className?: string,
 }
 
-export default function AddLessonCap({ className}: Props) {
+export default function AddLessonCap({ className }: Props) {
     const navigate = useNavigate();
     const { t } = useTranslation();
     const { type, saveLesson, saveDraft, deleteDraft } = useAddLessonBuild();
@@ -24,8 +24,8 @@ export default function AddLessonCap({ className}: Props) {
     }
 
     const onSaveDraft = async () => {
-        await saveDraft();
-        navigate('/');
+        if (await saveDraft())
+            navigate('/');
     }
 
     const onDeleteDraft = async () => {

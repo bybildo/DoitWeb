@@ -1,11 +1,12 @@
-import { useFavoriteLessonShortListLoader, useLatestLessonShortListLoader, useMyLessonShortListLoader } from "./LessonsQueryHooks";
+import { useFavoriteLessonShortListLoader, useLatestLessonShortListLoader, useMyLessonDraftShortListLoader, useMyLessonShortListLoader } from "./LessonsQueryHooks";
 
 export function useLessonListLoader() {
     const { data: userLessonsList } = useMyLessonShortListLoader(5);
     const { data: favoriteLessonsList } = useFavoriteLessonShortListLoader(5);
     const { data: latestLessonsList } = useLatestLessonShortListLoader(5);
+    const { data: userLessonsDraftList } = useMyLessonDraftShortListLoader();
 
     return {
-        userLessonsList, favoriteLessonsList, latestLessonsList,
+        userLessonsList, userLessonsDraftList, favoriteLessonsList, latestLessonsList
     };
 }
