@@ -12,7 +12,7 @@ type Props = {
 export default function AddLessonCap({ className }: Props) {
     const navigate = useNavigate();
     const { t } = useTranslation();
-    const { type, saveLesson, saveDraft, deleteDraft } = useAddLessonBuild();
+    const { type, saveLesson, saveDraft, deleteDraft, deleteLesson } = useAddLessonBuild();
 
     const onSave = async () => {
         const result = await saveLesson();
@@ -30,6 +30,11 @@ export default function AddLessonCap({ className }: Props) {
 
     const onDeleteDraft = async () => {
         await deleteDraft();
+        navigate('/');
+    }
+
+    const onDeleteLesson = async () => {
+        await deleteLesson();
         navigate('/');
     }
 
@@ -56,24 +61,31 @@ export default function AddLessonCap({ className }: Props) {
                     type === "draft" &&
                     <button
                         className="text-text/65 text-[24cqh] hover:opacity-80 transition-[transform,opacity] duration-200 active:scale-97"
-                        onClick={onDeleteDraft}
-                    >
+                        onClick={onDeleteDraft}>
                         {t('AddLesson.Cap.DeleteDraft')}
                     </button>
                 }
 
-                <button
-                    className="text-text/65 text-[24cqh] hover:opacity-80 transition-[transform,opacity] duration-200 active:scale-97"
-                    onClick={onSaveDraft}
-                >
-                    {t('AddLesson.Cap.SaveDraft')}
-                </button>
+                {
+                    type === "lesson" &&
+                    <button
+                        className="text-error/90 text-[24cqh] hover:opacity-80 transition-[transform,opacity] duration-200 active:scale-97"
+                        onClick={onDeleteDraft}>
+                        {t('AddLesson.Cap.DeleteLesson')}
+                    </button>
+                }
+
+                {(type === "draft" || type === "new") &&
+                    <button
+                        className="text-text/65 text-[24cqh] hover:opacity-80 transition-[transform,opacity] duration-200 active:scale-97"
+                        onClick={onSaveDraft}>
+                        {t('AddLesson.Cap.SaveDraft')}
+                    </button>}
 
                 <AccentLightButton
                     className="rounded-[10cqh] gap-[9.6cqh] text-[24cqh] px-[19.2cqh] py-[12cqh] 
                     shadow-default-light/20! active:scale-97 transition-[transform,opacity] duration-200"
-                    onClick={onSave}
-                >
+                    onClick={onSave}>
                     <DoneIcon className="w-auto h-[36cqh] text-primary" />
                     {t('AddLesson.Cap.Save')}
                 </AccentLightButton>

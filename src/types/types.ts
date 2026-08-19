@@ -26,7 +26,7 @@ export type OptionalCard = {
     isCorrect: boolean
 }
 
-export type AddLessonCreationType = "new" | "draft";
+export type AddLessonCreationType = "new" | "draft" | "lesson";
 
 //Свагер не бачить схему, тому пишу тут
 export interface AiLessonGeneratorWithFileRequest {

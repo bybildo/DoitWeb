@@ -2,7 +2,9 @@
     "Global": {
         "Errors": {
             "ServerOffline": "Server is offline. Please check your internet connection.",
-            "DraftNotFound": "Draft not found."
+            "DraftNotFound": "Draft not found.",
+            "LessonNotFound": "Lesson not found.",
+            "PermissionDenied": "Permission denied."
         }
     },
     "UI": {
@@ -43,6 +45,7 @@
             "Back": "Back",
             "DeleteDraft": "Delete Draft",
             "SaveDraft": "Save Draft",
+            "DeleteLesson": "Delete Lesson",
             "Save": "Save Lesson"
         },
         "Title": "Create a lesson",

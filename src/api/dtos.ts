@@ -81,10 +81,10 @@ export interface AddLessonRequest {
   cards: CardRequest[];
   /** @maxItems 5 */
   tags?: string[] | null;
-  /** @format uuid */
-  fromDraftId?: string | null;
   /** @format uri */
   imageUrl?: string | null;
+  /** @format uuid */
+  fromDraftId?: string | null;
 }
 
 export interface AddTopicRequest {
@@ -174,6 +174,8 @@ export interface LessonResponse {
   /** @format uuid */
   authorId: string;
   /** @minLength 1 */
+  topic: string;
+  /** @minLength 1 */
   title: string;
   /** @minLength 1 */
   description: string;
@@ -193,6 +195,9 @@ export interface LessonResponse {
   memorizationType: LearningMemorizationType;
   cards: CardWithProgressResponse[];
   isFavorite: boolean;
+  fromLanguage: string | null;
+  toLanguage: string | null;
+  imageUrl: string | null;
   /** @format date-time */
   lastRepetitionAt: string | null;
 }
@@ -294,6 +299,29 @@ export interface UpdateLearningMemorizationRequest {
   /** @format uuid */
   lessonId: string;
   memorizationType: LearningMemorizationType;
+}
+
+export interface UpdateLessonRequest {
+  /**
+   * @minLength 1
+   * @maxLength 200
+   */
+  title: string;
+  /** @maxLength 500 */
+  description?: string | null;
+  /** @minLength 1 */
+  topic: string;
+  privacy?: PrivacyType;
+  fromLanguage?: string | null;
+  toLanguage?: string | null;
+  /** @maxItems 300 */
+  cards: CardRequest[];
+  /** @maxItems 5 */
+  tags?: string[] | null;
+  /** @format uri */
+  imageUrl?: string | null;
+  /** @format uuid */
+  fromLessonId: string;
 }
 
 export interface UploadImageRequest {

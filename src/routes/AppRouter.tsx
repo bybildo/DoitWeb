@@ -29,6 +29,7 @@ export default function AppRouter() {
                     </Route>
                     <Route element={<AddLessonCapLayout />}>
                         <Route path="AddLesson" element={<AddLessonPage />} />
+                        <Route path="EditLesson/:id" element={<AddLessonPage type="lesson" />} />
                         <Route path="Drafts/:id" element={<AddLessonPage type="draft" />} />
                     </Route>
                     <Route path="lessons">

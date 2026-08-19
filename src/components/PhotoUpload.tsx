@@ -7,7 +7,7 @@ const ALLOWED_TYPES = ["image/png", "image/jpeg", "image/webp"];
 const MAX_FILE_SIZE_MB = 5;
 
 type Props = {
-    exportFile?: File | null;
+    exportFile?: File | string | null;
     setFile: (file: File) => void;
     onRemove?: () => void;
     className?: string;
@@ -27,8 +27,12 @@ export default function PhotoUpload({ setFile, exportFile: file, onRemove, class
         validateAndSetFile(file);
     }, [file]);
 
-    const validateAndSetFile = useCallback((file: File | undefined | null) => {
+    const validateAndSetFile = useCallback((file: File | string | undefined | null) => {
         if (!file) return;
+        if (typeof file === "string") {
+            setLocalPreview(file);
+            return;
+        }
 
         if (!ALLOWED_TYPES.includes(file.type)) {
             setError(t("UI.PhotoUpload.TypeError"));

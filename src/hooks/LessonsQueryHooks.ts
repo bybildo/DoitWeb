@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createLessonAsync, createLessonDraftAsync, deleteLessonDraftAsync, getCardsListAsync, getFavoriteLessonsShortListAsync, getLatestLessonsShortListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsDraftShortListAsync, getMyLessonsShortListAsync, updateFavorite, updateLearningMemorizationType, updateLessonImageAsync } from "@api/lessonsApi";
+import { createLessonAsync, createLessonDraftAsync, deleteLessonAsync, deleteLessonDraftAsync, getCardsListAsync, getFavoriteLessonsShortListAsync, getLatestLessonsShortListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsDraftShortListAsync, getMyLessonsShortListAsync, updateFavorite, updateLearningMemorizationType, updateLessonAsync, updateLessonImageAsync } from "@api/lessonsApi";
 import { updateCardStatisticsAsync } from "@api/lessonsApi";
 import { t } from "i18next";
 import { UploadCardsImages } from "@api/imageApi";
@@ -74,6 +74,38 @@ export function useCreateLesson(addError: (message: string) => void) {
     });
 }
 
+export function useUpdateLesson(id: string, addError: (message: string) => void) {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: updateLessonAsync,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['lessons', 'shortList'] });
+            queryClient.invalidateQueries({ queryKey: ['lessons', id] });
+        },
+
+        onError: (error) => {
+            addError(error.message);
+        }
+    });
+}
+
+export function useDeleteLesson(id: string, addError: (message: string) => void) {
+     const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: deleteLessonAsync,
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['lessons', 'shortList'] });
+            queryClient.invalidateQueries({ queryKey: ['lessons', id] });
+        },
+
+        onError: (error) => {
+            addError(error.message);
+        }
+    });
+}
+
 export function useUpdateLessonImage(addError: (message: string) => void) {
     const queryClient = useQueryClient();
 
@@ -89,12 +121,12 @@ export function useUpdateLessonImage(addError: (message: string) => void) {
     });
 }
 
-export function useLessonsLoader(id: string) {
+export function useLessonsLoader(id: string, enabled: boolean = true) {
     return useQuery({
         queryKey: ['lessons', id],
         queryFn: () => getLessonAsync(id),
 
-        enabled: !!id,
+        enabled: !!id && enabled,
         retry: false,
         staleTime: Infinity,
         gcTime: 1000 * 60 * 30,

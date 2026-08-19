@@ -61,6 +61,10 @@ export default function LessonPage() {
         navigate(method);
     }
 
+    function onEditClick() {
+        navigate(`/EditLesson/${id}`);
+    }
+
     useEffect(() => {
         setIsFavorite(lesson?.isFavorite || false);
     }, [lesson]);
@@ -86,6 +90,7 @@ export default function LessonPage() {
                         <div className="flex flex-row w-full justify-between bg-white rounded-large shadow-default p-lessonCS-large">
                             <div className="flex flex-col gap-lessonG-medium w-[80%]">
                                 <div className="flex flex-row gap-lessonG-regular">
+                                    {lesson?.topic && (<p className={tagStyle}>{lesson?.topic}</p>)}
                                     {lesson?.tags?.map((tag, index) =>
                                         (<p className={tagStyle} key={index}>{tag}</p>))}
                                     <div className={`${tagStyle} flex flex-row items-center gap-lessonG-small cursor-default!
@@ -97,7 +102,7 @@ export default function LessonPage() {
 
                                 <div className="flex flex-col gap-lessonG-regular">
                                     <div className="flex flex-row items-center gap-lessonG-regular">
-                                        <p className="text-lesson-header font-semibold">{lesson?.title}</p>
+                                        <p onClick={onEditClick} className="text-lesson-header font-semibold">{lesson?.title}</p>
                                         <FavoriteButton className="w-auto h-[2.2шcqw]" isFavorite={isFavorite} setIsFavorite={setIsFavorite} lessonId={id!} />
                                     </div>
                                     <p className="text-lesson-default text-hint">{lesson?.description}</p>
