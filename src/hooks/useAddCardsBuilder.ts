@@ -107,11 +107,14 @@ export function useAddCardsBuilder() {
         });
     }, []);
 
-    const addCards = useCallback((newCards: CardResponse[]) => {
+    const addCards = useCallback((newCards: CardResponse[], isClear: boolean = false) => {
         setCards(prev => {
-            const keptCards = prev.filter(card =>
-                card.term!.trim() !== '' || card.definition!.trim() !== ''
-            );
+            const keptCards = isClear
+                ? []
+                : prev.filter(card =>
+                    card.term!.trim() !== '' ||
+                    card.definition!.trim() !== ''
+                );
 
             const mappedNewCards = newCards.map<CardInBuilder>(card => ({
                 id: guid(),
@@ -198,7 +201,6 @@ export function useAddCardsBuilder() {
 
     const sortAlphabetically = useCallback(() => {
         setCards(prev => {
-            // Тримаємо порожню "хвостову" картку окремо, щоб не заважала сортуванню
             const withContent = prev.filter(card =>
                 (card.term?.trim() ?? '') !== '' || (card.definition?.trim() ?? '') !== ''
             );

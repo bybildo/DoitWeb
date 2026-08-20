@@ -46,7 +46,8 @@
             "DeleteDraft": "Delete Draft",
             "SaveDraft": "Save Draft",
             "DeleteLesson": "Delete Lesson",
-            "Save": "Save Lesson"
+            "Create": "Save Lesson",
+            "Update": "Update Lesson"
         },
         "Title": "Create a lesson",
         "TitlePlaceholder": "Create a new study set to start leaning",

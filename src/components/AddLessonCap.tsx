@@ -12,20 +12,23 @@ type Props = {
 export default function AddLessonCap({ className }: Props) {
     const navigate = useNavigate();
     const { t } = useTranslation();
-    const { type, saveLesson, saveDraft, deleteDraft, deleteLesson } = useAddLessonBuild();
+    const { type, saveLesson, saveDraft, deleteDraft, deleteLesson, updateLesson } = useAddLessonBuild();
 
-    const onSave = async () => {
-        const result = await saveLesson();
+    const handleSave = async () => {
+        const result = type === "lesson"
+            ? await updateLesson()
+            : await saveLesson();
+
         if (result) navigate('/');
-    }
-
-    const onBack = () => {
-        navigate(-1);
-    }
+    };
 
     const onSaveDraft = async () => {
         if (await saveDraft())
             navigate('/');
+    }
+
+    const onBack = () => {
+        navigate(-1);
     }
 
     const onDeleteDraft = async () => {
@@ -34,8 +37,8 @@ export default function AddLessonCap({ className }: Props) {
     }
 
     const onDeleteLesson = async () => {
-        await deleteLesson();
-        navigate('/');
+        if (await deleteLesson())
+            navigate('/');
     }
 
     return (
@@ -70,7 +73,7 @@ export default function AddLessonCap({ className }: Props) {
                     type === "lesson" &&
                     <button
                         className="text-error/90 text-[24cqh] hover:opacity-80 transition-[transform,opacity] duration-200 active:scale-97"
-                        onClick={onDeleteDraft}>
+                        onClick={onDeleteLesson}>
                         {t('AddLesson.Cap.DeleteLesson')}
                     </button>
                 }
@@ -85,9 +88,9 @@ export default function AddLessonCap({ className }: Props) {
                 <AccentLightButton
                     className="rounded-[10cqh] gap-[9.6cqh] text-[24cqh] px-[19.2cqh] py-[12cqh] 
                     shadow-default-light/20! active:scale-97 transition-[transform,opacity] duration-200"
-                    onClick={onSave}>
+                    onClick={handleSave}>
                     <DoneIcon className="w-auto h-[36cqh] text-primary" />
-                    {t('AddLesson.Cap.Save')}
+                    {type === "lesson" ? t('AddLesson.Cap.Update') : t('AddLesson.Cap.Create')}
                 </AccentLightButton>
             </div>
         </div>

@@ -75,7 +75,7 @@ export function AddLessonProvider({ children }: any) {
             cards: cardsAdapter(normalizedCards),
             privacy: privacy,
             tags: tags,
-            ...(uploadedImage as string && { imageUrl: uploadedImage as string }),
+            ...(imageState === "uploaded" && typeof uploadedImage === "string" && { imageUrl: uploadedImage, }),
         };
 
         return { baseRequestData, normalizedCards };
@@ -136,7 +136,7 @@ export function AddLessonProvider({ children }: any) {
     };
 
     const deleteLessonFunc = async (): Promise<boolean> => {
-        if (deleteLessonIsPending || deleteLessonDraftIsPending || isOprationEnd)
+        if (updateLessonIsPending || deleteLessonIsPending || isOprationEnd)
             return false;
 
         await deleteLesson(id!);
@@ -331,7 +331,7 @@ export function AddLessonProvider({ children }: any) {
             definition: card.card.definition ?? "",
             termImageUrl: card.card.termImageUrl ?? null,
             definitionImageUrl: card.card.definitionImageUrl ?? null
-        })));
+        })), true);
         setUploadedImage(editedLesson.imageUrl ?? null);
         setImageState(editedLesson.imageUrl ? "uploaded" : "generating");
     }
@@ -343,15 +343,15 @@ export function AddLessonProvider({ children }: any) {
     };
 
     async function getImageAsync(): Promise<File | string | null> {
-        if (uploadedImage as string) return uploadedImage;
-
-        if (imageState === "uploaded" && uploadedImage) {
+        if (imageState === "uploaded") {
             return uploadedImage;
         }
 
-        if (!imageGeneratorRef.current) return null;
-        const image = await imageGeneratorRef.current.exportToWebp();
-        return image;
+        if (!imageGeneratorRef.current) {
+            return null;
+        }
+
+        return await imageGeneratorRef.current.exportToWebp();
     }
 
     async function translate(cardId: string) {
@@ -427,6 +427,33 @@ export function AddLessonProvider({ children }: any) {
         }
     }
 
+    function clearLessonFields() {
+        setTitle("");
+        setDescription("");
+        setPrivacy(PrivacyType.Private);
+
+        setTags([]);
+        setTopic("");
+
+        setTermLanguageCode("en");
+        setDefinitionLanguageCode("en");
+
+        setErrors(undefined);
+
+        setImageState("generating");
+        setUploadedImage(null);
+
+        removeAllCards();
+
+        setOperationIsEnd(false);
+    }
+
+    useEffect(() => {
+        if (type === "new") {
+            clearLessonFields();
+        }
+    }, [type]);
+
     useEffect(() => {
         errors?.allErrors?.map(msg => addError(msg));
     }, [errors?.allErrors]);
@@ -471,7 +498,7 @@ type AddLessonContextType = {
     imageState: "uploaded" | "generating";
     handleSetImageState: (e: React.MouseEvent) => void;
     uploadedImage: File | string | null;
-    setUploadedImage: (v: File | null) => void;
+    setUploadedImage: (v: File | string | null) => void;
     imageGeneratorRef: any;
     uploadCardsImagesIsPending: boolean;
 
@@ -509,8 +536,7 @@ type AddLessonContextType = {
     setErrors: React.Dispatch<React.SetStateAction<LessonValidationErrors | undefined>>;
 
     translatePhrase: (cardId: string) => Promise<void>;
-    translateAll: () => Promise<void>;
-
+    translateAll: (type?: "definition" | "hint") => Promise<void>;
     clearAllTerms: () => void;
     clearAllDefinitions: () => void;
     removeEmptyCards: () => void;

@@ -37,6 +37,7 @@ export function useAddLessonUiLoader(tags: string[], topic: string, setTopic: (v
 
     useEffect(() => {
         if (tagSearch.length === 0) setTagSearchElements([]);
+        if (topic != "") return;
 
         const loadTopic = async () => {
             let result = await getTopicsBySearchAsync(topicSearch, 10);
@@ -47,7 +48,7 @@ export function useAddLessonUiLoader(tags: string[], topic: string, setTopic: (v
         };
 
         loadTopic();
-    }, [topicSearch]);
+    }, [topicSearch, topic]);
 
     useEffect(() => {
         if (topic != "Language") return;

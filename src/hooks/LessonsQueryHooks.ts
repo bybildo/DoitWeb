@@ -91,7 +91,7 @@ export function useUpdateLesson(id: string, addError: (message: string) => void)
 }
 
 export function useDeleteLesson(id: string, addError: (message: string) => void) {
-     const queryClient = useQueryClient();
+    const queryClient = useQueryClient();
 
     return useMutation({
         mutationFn: deleteLessonAsync,
@@ -111,8 +111,15 @@ export function useUpdateLessonImage(addError: (message: string) => void) {
 
     return useMutation({
         mutationFn: updateLessonImageAsync,
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['lessons', 'shortList'] });
+
+        onSuccess: (_, variables) => {
+            queryClient.invalidateQueries({
+                queryKey: ['lessons', 'shortList'],
+            });
+
+            queryClient.invalidateQueries({
+                queryKey: ['lessons', variables.lessonId],
+            });
         },
 
         onError: (error) => {
@@ -190,7 +197,7 @@ export function useLessonsDraftLoader(id: string, enabled: boolean) {
     return useQuery({
         queryKey: ['lessonsDrafts', id],
         queryFn: () => getLessonDraftAsync(id),
-        
+
         staleTime: 0,
         gcTime: 0,
 
