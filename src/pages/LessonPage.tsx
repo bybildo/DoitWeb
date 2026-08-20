@@ -5,6 +5,8 @@ import FavoriteButton from "@components/FavoriteButton";
 import CalendarIcon from "@components/icons/calendar";
 import CardsSetIcon from "@components/icons/cardsSet";
 import ClockIcon from "@components/icons/clock";
+import EditIcon from "@components/icons/edit";
+import PenIcon from "@components/icons/pen";
 import PersonIcon from "@components/icons/person";
 import PlanetIcon from "@components/icons/planet";
 import SearchIcon from "@components/icons/search";
@@ -102,7 +104,8 @@ export default function LessonPage() {
 
                                 <div className="flex flex-col gap-lessonG-regular">
                                     <div className="flex flex-row items-center gap-lessonG-regular">
-                                        <p onClick={onEditClick} className="text-lesson-header font-semibold">{lesson?.title}</p>
+                                        <p className="text-lesson-header font-semibold">{lesson?.title}</p>
+                                        {lesson?.authorName === "You" && <PenIcon className="w-auto h-[1.9cqw] cursor-pointer text-text/80" onClick={onEditClick} />}
                                         <FavoriteButton className="w-auto h-[2.2шcqw]" isFavorite={isFavorite} setIsFavorite={setIsFavorite} lessonId={id!} />
                                     </div>
                                     <p className="text-lesson-default text-hint">{lesson?.description}</p>
