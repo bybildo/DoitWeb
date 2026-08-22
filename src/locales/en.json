@@ -5,6 +5,10 @@
             "DraftNotFound": "Draft not found.",
             "LessonNotFound": "Lesson not found.",
             "PermissionDenied": "Permission denied."
+        },
+        "Success": {
+            "LessonDelete": "Lesson deleted.",
+            "LessonCopy": "Lesson copied to your lessons."
         }
     },
     "UI": {
@@ -116,7 +120,34 @@
         "Definition": "Definition",
         "Status": "Status",
         "Coefficient": "Coefficient",
-        "NextRepeat": "Next repeat"
+        "NextRepeat": "Next repeat",
+        "Export": {
+            "Title": "Export lesson",
+            "BetweenWords": "Between term and definition",
+            "BetweenCards": "Between cards",
+            "Tab": "Tab",
+            "NewLine": "New line",
+            "Custom": "Custom",
+            "CustomPlaceholder": "your symbol",
+            "CopyToClipboard": "Copy to clipboard",
+            "Copied": "Copied",
+            "EmptyPreview": "Nothing to preview yet.",
+            "LessonDetails": "Lesson details",
+            "LessonDetailsHint": "Topic, title, description, image, tags, languages",
+            "TermDefinition": "Term & definition",
+            "AlwaysIncluded": "Always included",
+            "IncludeImages": "Include images",
+            "IncludeImagesHint": "Term and definition image URLs",
+            "IncludeProgress": "Include progress (FSRS)",
+            "IncludeProgressHint": "Status, stability, difficulty, next repetition"
+        },
+        "Toolbar": {
+            "Edit": "Edit",
+            "Duplicate": "Create a copy",
+            "Export": "Export",
+            "Delete": "Delete lesson",
+            "ConfirmDelete": "Click again to confirm"
+        }
     },
     "TeachingMethod": {
         "FlashCards": {

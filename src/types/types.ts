@@ -11,7 +11,7 @@ export type CardInBuilder = {
     definitionImage?: CardImage;
 }
 
-export type ErrorItem = {
+export type InformationOutput = {
     id: string;
     message: string;
 };

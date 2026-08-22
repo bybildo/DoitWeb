@@ -10,7 +10,7 @@ import AchievementPage from "@pages/AchievementPage";
 import FolderPage from "@pages/FolderPage";
 import MyLessonsPage from "@pages/MyLessonsPage";
 import AddLessonPage from "@pages/AddLessonPage";
-import ErrorDisplayLayout from "@layout/ErrorDisplayLayout";
+import InformationLayout from "@layout/InformationLayout";
 import LessonPage from "@pages/LessonPage";
 import TeachingMethodsRouter from "./TeachingMethodsRouter";
 import { TeachingMethodsProvider } from "@contexts/TeachingMethodsContext";
@@ -18,7 +18,7 @@ import { TeachingMethodsProvider } from "@contexts/TeachingMethodsContext";
 export default function AppRouter() {
     return (
         <Routes>
-            <Route path="/" element={<ErrorDisplayLayout />} >
+            <Route path="/" element={<InformationLayout />} >
                 <Route path="/" element={<MenuLayout />}>
                     <Route element={<HomeCapLayout />}>
                         <Route index element={<HomePage />} />

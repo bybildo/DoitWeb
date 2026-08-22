@@ -1,4 +1,4 @@
-import type { ErrorItem } from "@app-types/types";
+import type { InformationOutput } from "@app-types/types";
 import { useEffect, useRef, useState } from "react";
 import CrossIcon from "./icons/cross";
 
@@ -7,7 +7,7 @@ const ANIMATION_MS = 250;
 type Props = {
     className?: string;
     elementClassName?: string;
-    errors: ErrorItem[];
+    errors: InformationOutput[];
     removeError: (id: string) => void;
     translateFunc?: (message: string) => string;
     timeout?: number;
@@ -15,7 +15,7 @@ type Props = {
 
 type ErrorToastProps = {
     className?: string;
-    error: ErrorItem;
+    error: InformationOutput;
     zIndex: number;
     timeout: number;
     onRemove: (id: string) => void;

@@ -1,24 +1,25 @@
-import { CardProgressStatusType, LearningMemorizationType, PrivacyType, type CardWithProgressResponse } from "@api/dtos";
+import { CardProgressStatusType, LearningMemorizationType, PrivacyType, type CardWithProgressResponse, type CopyLessonRequest } from "@api/dtos";
 import type { TextWithRoute } from "@app-types/types";
 import AudioButton from "@components/AudioButton";
+import { DotsIcon } from "@components/CardsToolbar";
 import FavoriteButton from "@components/FavoriteButton";
 import CalendarIcon from "@components/icons/calendar";
 import CardsSetIcon from "@components/icons/cardsSet";
 import ClockIcon from "@components/icons/clock";
-import EditIcon from "@components/icons/edit";
-import PenIcon from "@components/icons/pen";
 import PersonIcon from "@components/icons/person";
 import PlanetIcon from "@components/icons/planet";
 import SearchIcon from "@components/icons/search";
 import SettingIcon from "@components/icons/setting";
+import ExportLesson from "@components/LessonExportPanel";
+import LessonToolbar from "@components/LessonToolbar";
 import MemorizationTypeSettings from "@components/MemorizationTypeSettings";
 import CircularProgressBar from "@components/ui/CircularProgressBar";
-import SimpleButton from "@components/ui/SimpleButton";
-import { useFavoriteUpdate, useLessonsLoader } from "@hooks/LessonsQueryHooks";
+import { useGlobalBuild } from "@contexts/GlobalContext";
+import { useCopyLesson, useDeleteLesson, useLessonsLoader } from "@hooks/LessonsQueryHooks";
 import { formateProgressStatus } from "@utils/CardLearningFormatter";
 import { DateFormatter } from "@utils/DateFormatter";
 import { privacyIcon } from "@utils/UiHelper";
-import { Fragment, use, useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -41,6 +42,9 @@ export default function LessonPage() {
     const navigate = useNavigate();
 
     const { data: lesson, isLoading, isError } = useLessonsLoader(id!);
+    const { addError, addSuccess } = useGlobalBuild();
+    const { mutateAsync: copyLesson, isPending: copyLessonIsPending } = useCopyLesson(addError);
+    const { mutateAsync: deleteLesson, isPending: deleteLessonIsPending } = useDeleteLesson(id!, addError);
 
     const { t } = useTranslation();
 
@@ -49,6 +53,8 @@ export default function LessonPage() {
         { text: "Урок 2", route: "/lesson/2" },
     ];
 
+    const [isExportOpen, setIsExportOpen] = useState(false);
+    const [isLessonToolbarOpen, setIsLessonToolbarOpen] = useState(false);
     const [isFavorite, setIsFavorite] = useState(false);
     const [currentMethodPage, setCurrentMethodPage] = useState(0);
 
@@ -66,6 +72,23 @@ export default function LessonPage() {
     function onEditClick() {
         navigate(`/EditLesson/${id}`);
     }
+
+    async function onCopyLessonClick() {
+        if (copyLessonIsPending) return;
+        await copyLesson({ lessonId: id } as CopyLessonRequest);
+        addSuccess("Global.Success.LessonCopy");
+    };
+
+    function onExportClick() {
+        setIsExportOpen(true);
+    };
+
+    async function onDeleteClick() {
+        if (deleteLessonIsPending) return;
+        await deleteLesson(id!);
+        addSuccess("Global.Success.LessonDelete");
+        navigate('/');
+    };
 
     useEffect(() => {
         setIsFavorite(lesson?.isFavorite || false);
@@ -89,7 +112,28 @@ export default function LessonPage() {
                             )}
                         </div>
 
-                        <div className="flex flex-row w-full justify-between bg-white rounded-large shadow-default p-lessonCS-large">
+                        <div className="relative flex flex-row w-full justify-between bg-white rounded-large shadow-default p-lessonCS-large">
+                            <div className="absolute top-[1.5cqw] right-[1.5cqw] z-10">
+                                <div onClick={() => setIsLessonToolbarOpen(prev => !prev)}>
+                                    <DotsIcon className="w-[2cqw] h-[2cqw] cursor-pointer text-hint hover:text-text transition-colors" />
+                                </div>
+                                {isLessonToolbarOpen && (
+                                    <div className="absolute top-0 right-0 mt-[2.5cqw]">
+                                        <LessonToolbar
+                                            onClose={() => setIsLessonToolbarOpen(false)}
+                                            isAuthor={lesson?.authorName === "You"}
+                                            onEdit={onEditClick}
+                                            onDuplicate={onCopyLessonClick}
+                                            onExport={onExportClick}
+                                            onDelete={onDeleteClick}
+                                        />
+                                    </div>
+                                )}
+                                {isExportOpen && lesson && (
+                                    <ExportLesson lesson={lesson} onClose={() => setIsExportOpen(false)} />
+                                )}
+                            </div>
+
                             <div className="flex flex-col gap-lessonG-medium w-[80%]">
                                 <div className="flex flex-row gap-lessonG-regular">
                                     {lesson?.topic && (<p className={tagStyle}>{lesson?.topic}</p>)}
@@ -105,8 +149,7 @@ export default function LessonPage() {
                                 <div className="flex flex-col gap-lessonG-regular">
                                     <div className="flex flex-row items-center gap-lessonG-regular">
                                         <p className="text-lesson-header font-semibold">{lesson?.title}</p>
-                                        {lesson?.authorName === "You" && <PenIcon className="w-auto h-[1.9cqw] cursor-pointer text-text/80" onClick={onEditClick} />}
-                                        <FavoriteButton className="w-auto h-[2.2шcqw]" isFavorite={isFavorite} setIsFavorite={setIsFavorite} lessonId={id!} />
+                                        <FavoriteButton className="w-auto h-[2.2cqw]" isFavorite={isFavorite} setIsFavorite={setIsFavorite} lessonId={id!} />
                                     </div>
                                     <p className="text-lesson-default text-hint">{lesson?.description}</p>
                                 </div>

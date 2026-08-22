@@ -46,7 +46,6 @@ export default function AddLessonPage({ className = "", type = "new" }: Props) {
     const [isImportOpen, setIsImportOpen] = useState(false);
     const [isCardToolbarOpen, setIsCardToolbarOpen] = useState(false);
 
-
     useEffect(() => {
         setType(type);
     }, [type]);

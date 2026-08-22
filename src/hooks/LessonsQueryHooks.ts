@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createLessonAsync, createLessonDraftAsync, deleteLessonAsync, deleteLessonDraftAsync, getCardsListAsync, getFavoriteLessonsShortListAsync, getLatestLessonsShortListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsDraftShortListAsync, getMyLessonsShortListAsync, updateFavorite, updateLearningMemorizationType, updateLessonAsync, updateLessonImageAsync } from "@api/lessonsApi";
+import { copyLessonAsync, createLessonAsync, createLessonDraftAsync, deleteLessonAsync, deleteLessonDraftAsync, getCardsListAsync, getFavoriteLessonsShortListAsync, getLatestLessonsShortListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsDraftShortListAsync, getMyLessonsShortListAsync, updateFavorite, updateLearningMemorizationType, updateLessonAsync, updateLessonImageAsync } from "@api/lessonsApi";
 import { updateCardStatisticsAsync } from "@api/lessonsApi";
 import { t } from "i18next";
 import { UploadCardsImages } from "@api/imageApi";
@@ -220,6 +220,23 @@ export function useDeleteLessonsDraft(id: string, addError: (message: string) =>
 
             queryClient.removeQueries({
                 queryKey: ['lessonsDrafts', id],
+            });
+        },
+
+        onError: (error) => {
+            addError(error.message);
+        }
+    });
+}
+
+export function useCopyLesson(addError: (message: string) => void) {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: copyLessonAsync,
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ['lessons', 'shortList'],
             });
         },
 

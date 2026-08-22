@@ -332,8 +332,8 @@ export function AddLessonProvider({ children }: any) {
             termImageUrl: card.card.termImageUrl ?? null,
             definitionImageUrl: card.card.definitionImageUrl ?? null
         })), true);
-        setUploadedImage(editedLesson.imageUrl ?? null);
-        setImageState(editedLesson.imageUrl ? "uploaded" : "generating");
+        setUploadedImage(editedLesson.lessonImageUrl ?? null);
+        setImageState(editedLesson.lessonImageUrl ? "uploaded" : "generating");
     }
 
     function handleSetImageState(e: React.MouseEvent) {

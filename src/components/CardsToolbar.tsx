@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAddLessonBuild } from "@contexts/AddLessonContext";
+import TrashIcon from "./icons/trash";
 
 type ActionConfig = {
     id: string;
@@ -175,17 +176,6 @@ function TrashEmptyIcon({ className = "" }: { className?: string }) {
         </svg>
     );
 }
-
- function TrashIcon({ className = "" }: { className?: string }) {
-    return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} xmlns="http://www.w3.org/2000/svg">
-            <path d="M4 7h16" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-            <path d="M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-            <path d="M6 7l1 12.5A2 2 0 0 0 9 21h6a2 2 0 0 0 2-1.98L18 7" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
-            <path d="M10 11v6M14 11v6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-        </svg>
-    );
-} 
 
 function DuplicateIcon({ className = "" }: { className?: string }) {
     return (

@@ -113,6 +113,8 @@ export interface CardProgressResponse {
   status: CardProgressStatusType;
   /** @format double */
   stability: number;
+  /** @format double */
+  difficulty: number;
   /** @format date-time */
   nextRepetitionAt: string;
   /** @format int32 */
@@ -146,6 +148,11 @@ export interface CardWithProgressResponse {
   index: number;
   card: CardResponse;
   progress: CardProgressResponse;
+}
+
+export interface CopyLessonRequest {
+  /** @format uuid */
+  lessonId?: string;
 }
 
 export interface DraftCard {
@@ -184,7 +191,6 @@ export interface LessonResponse {
   /** @minLength 1 */
   authorAvatar: string;
   /** @minLength 1 */
-  lessonImage: string;
   privacy: PrivacyType;
   teachingMethods: TeachingMethodsType[];
   /** @format date-time */
@@ -197,7 +203,7 @@ export interface LessonResponse {
   isFavorite: boolean;
   fromLanguage: string | null;
   toLanguage: string | null;
-  imageUrl: string | null;
+  lessonImageUrl: string | null;
   /** @format date-time */
   lastRepetitionAt: string | null;
 }
