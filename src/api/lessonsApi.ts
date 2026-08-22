@@ -13,7 +13,7 @@ export const getMyLessonsDraftShortListAsync = async (limit: number | null): Pro
 };
 
 export const getFavoriteLessonsShortListAsync = async (limit: number | null): Promise<LessonsShortListResponse[]> => {
-    const response = await apiClient.get<LessonsShortListResponse[]>(`/lessons/list/favoriteShortList`,{ params: { limit } });
+    const response = await apiClient.get<LessonsShortListResponse[]>(`/lessons/list/favoriteShortList`, { params: { limit } });
     return response.data;
 };
 
@@ -21,6 +21,16 @@ export const getLatestLessonsShortListAsync = async (limit: number | null): Prom
     const response = await apiClient.get<LessonsShortListResponse[]>(`/lessons/list/latestShortList`, { params: { limit } });
     return response.data;
 };
+
+export const getAllPopularShortListAsync = async (limit: number | null): Promise<LessonsShortListResponse[]> => {
+    const response = await apiClient.get<LessonsShortListResponse[]>(`/lessons/list/allPopularShortList`, { params: { limit } });
+    return response.data;
+}
+
+export const getWeekPopularShortListAsync = async (limit: number | null): Promise<LessonsShortListResponse[]> => {
+    const response = await apiClient.get<LessonsShortListResponse[]>(`/lessons/list/weekPopularShortList`, { params: { limit } });
+    return response.data;
+}
 
 export const createLessonAsync = async (data: AddLessonRequest): Promise<string> => {
     const response = await apiClient.post('/lessons', data);

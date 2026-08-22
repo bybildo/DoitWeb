@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { copyLessonAsync, createLessonAsync, createLessonDraftAsync, deleteLessonAsync, deleteLessonDraftAsync, getCardsListAsync, getFavoriteLessonsShortListAsync, getLatestLessonsShortListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsDraftShortListAsync, getMyLessonsShortListAsync, updateFavorite, updateLearningMemorizationType, updateLessonAsync, updateLessonImageAsync } from "@api/lessonsApi";
+import { copyLessonAsync, createLessonAsync, createLessonDraftAsync, deleteLessonAsync, deleteLessonDraftAsync, getAllPopularShortListAsync, getCardsListAsync, getFavoriteLessonsShortListAsync, getLatestLessonsShortListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsDraftShortListAsync, getMyLessonsShortListAsync, getWeekPopularShortListAsync, updateFavorite, updateLearningMemorizationType, updateLessonAsync, updateLessonImageAsync } from "@api/lessonsApi";
 import { updateCardStatisticsAsync } from "@api/lessonsApi";
 import { t } from "i18next";
 import { UploadCardsImages } from "@api/imageApi";
@@ -49,6 +49,34 @@ export function useLatestLessonShortListLoader(limit: number | null = null) {
     return useQuery({
         queryKey: ['lessons', 'shortList', 'latest', limit],
         queryFn: () => getLatestLessonsShortListAsync(limit),
+
+        retry: false,
+        staleTime: 0,
+        gcTime: 1000 * 60 * 10,
+        placeholderData: keepPreviousData,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
+    });
+}
+
+export function useAllPopularLessonsShortListLoader(limit: number | null = null) {
+    return useQuery({
+        queryKey: ['lessons', 'shortList', 'allPopular', limit],
+        queryFn: () => getAllPopularShortListAsync(limit),
+
+        retry: false,
+        staleTime: 0,
+        gcTime: 1000 * 60 * 10,
+        placeholderData: keepPreviousData,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
+    });
+}
+
+export function useWeekPopularLessonsShortListLoader(limit: number | null = null) {
+    return useQuery({
+        queryKey: ['lessons', 'shortList', 'weekPopular', limit],
+        queryFn: () => getWeekPopularShortListAsync(limit),
 
         retry: false,
         staleTime: 0,

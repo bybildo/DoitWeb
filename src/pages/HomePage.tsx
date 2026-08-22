@@ -3,7 +3,7 @@ import LessonList from "@components/LessonList";
 import { useLessonListLoader } from "@hooks/useLessonListLoader";
 
 export default function HomePage() {
-    const { userLessonsList, favoriteLessonsList, latestLessonsList, userLessonsDraftList } = useLessonListLoader();
+    const { userLessonsList, favoriteLessonsList, latestLessonsList, userLessonsDraftList, allPopularLessonsList, weekPopularLessonsList } = useLessonListLoader();
 
     return (
         <div className="@container flex flex-row w-full">
@@ -16,6 +16,10 @@ export default function HomePage() {
                     <LessonList title="Latest lessons" lessonsList={latestLessonsList} />}
                 {favoriteLessonsList && favoriteLessonsList.length > 0 &&
                     <LessonList title="Your favorite lessons" lessonsList={favoriteLessonsList} />}
+                {weekPopularLessonsList && weekPopularLessonsList.length > 0 &&
+                    <LessonList title="Week popular lessons" lessonsList={weekPopularLessonsList} />}
+                {allPopularLessonsList && allPopularLessonsList.length > 0 &&
+                    <LessonList title="All popular lessons" lessonsList={allPopularLessonsList} />}
             </div>
 
             <aside className="w-[20%] relative">
