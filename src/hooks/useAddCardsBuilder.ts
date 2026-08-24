@@ -87,7 +87,7 @@ export function useAddCardsBuilder() {
 
     const swapCards = useCallback(() => {
         setCards(prevCards =>
-            prevCards.map(card => ({ ...card, term: card.definition, definition: card.term, hint: null }))
+            prevCards.map(card => ({ ...card, term: card.definition, definition: card.term, termImage: card.definitionImage, definitionImage: card.termImage, hint: null }))
         );
     }, []);
 
