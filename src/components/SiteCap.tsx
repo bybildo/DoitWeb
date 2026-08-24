@@ -11,7 +11,12 @@ import { loginAsync } from "@api/authApi";
 import { GoogleLogin } from "@react-oauth/google";
 import type { LoginUserRequest } from "@api/dtos";
 
-export default function SiteCap({ className = "" }) {
+type Props = {
+    className?: string
+    headerOffset?: number
+};
+
+export default function SiteCap({ className = "", headerOffset = 0 }: Props) {
     const { t } = useTranslation();
     const { userShortInfo, isServerOffline } = useGlobalBuild();
 
@@ -34,7 +39,7 @@ export default function SiteCap({ className = "" }) {
 
     return (
         <div className={`bg-backround fixed top-0 right-0 h-[3.4vw]
-        flex items-center justify-between ${className}`}>
+        flex items-center justify-between ${className}`} style={{transform: `translateY(-${headerOffset}px)`}}>
             <TextInputDefault icon={SearchIcon} className="ml-[2vw] w-[30vw] h-[60%] text-[1.1vw]" placeholder={t('Cap.TextInput')} />
             {!userShortInfo ?
                 !isServerOffline &&

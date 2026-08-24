@@ -23,7 +23,7 @@ export default function LessonOnList({ className = "", lessonsList, type = "less
     }
 
     return (
-        <div className={`relative select-none card-style min-w-[25vw] h-[20vw] p-0 overflow-hidden cursor-pointer ${className}`}
+        <div className={`relative select-none card-style min-w-[420px] h-[320px] p-0 overflow-hidden cursor-pointer ${className}`}
             onClick={type === "lesson" ? handleLessonClick : handleDraftClick}>
             <div className="relative flex justify-end items-start p-cardSpacing-small bg-blue-950 overflow-hidden h-[45%]">
                 {lessonsList.imageUrl && (
@@ -33,9 +33,9 @@ export default function LessonOnList({ className = "", lessonsList, type = "less
                         alt=""
                     />
                 )};
-                <div className="relative z-10 flex flex-row items-center gap-[0.3cqw] bg-primary/80 rounded-small px-[0.5cqw] py-[0.25cqw]">
+                <div className="relative z-10 flex flex-row items-center gap-[5px] bg-primary/80 rounded-small px-[8px] py-[4px]">
                     <p className="text-home-default">{lessonsList.topic}</p>
-                    {lessonsList.isHavePictures && <ImageIcon className="w-auto h-[0.8cqw]" />}
+                    {lessonsList.isHavePictures && <ImageIcon className="w-auto h-[13px]" />}
                 </div>
             </div>
 
@@ -46,11 +46,11 @@ export default function LessonOnList({ className = "", lessonsList, type = "less
                         <p className="text-home-default text-text/60">Progress</p>
                         <p className="text-home-default text-accent">{lessonsList.progress ?? 0}%</p>
                     </div>
-                    <ProcentBar className="w-full h-[0.6cqw]" percent={lessonsList.progress ?? 0} />
+                    <ProcentBar className="w-full h-[6px]" percent={lessonsList.progress ?? 0} />
                 </div>
                 <div className="flex flex-row justify-between">
-                    <div className="flex flex-row items-center gap-[0.3cqw]">
-                        <CardsIcon className="w-auto h-[0.9cqw] text-text/55" />
+                    <div className="flex flex-row items-center gap-[5px]">
+                        <CardsIcon className="w-auto h-[14px] text-text/55" />
                         <p className="text-home-default text-text/60">{lessonsList.cardsCount} cards</p>
                     </div>
                     {lessonsList.openedAt && <p className="text-home-default text-text/60">{DateFormatter.toNearest(lessonsList.openedAt)}</p>}
@@ -58,4 +58,4 @@ export default function LessonOnList({ className = "", lessonsList, type = "less
             </div>
         </div>
     )
-}   
+}
