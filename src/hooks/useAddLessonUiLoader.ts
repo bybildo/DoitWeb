@@ -1,9 +1,10 @@
 import { getTagsBySearchAsync } from "@api/tagApi";
 import { getLanguagesCodeAsync, getTopicsBySearchAsync } from "@api/topicApi";
+import type { AddLessonCreationType } from "@app-types/types";
 import { MAX_TAG_TEXT_LENGTH, MIN_TAG_TEXT_LENGTH } from "@constants/length";
 import { useEffect, useState } from "react";
 
-export function useAddLessonUiLoader(tags: string[], topic: string, setTopic: (v: string) => void) {
+export function useAddLessonUiLoader(type: AddLessonCreationType, tags: string[], topic: string, setTopic: (v: string) => void) {
     const [tagSearch, setTagSearch] = useState("");
     const [tagSearchElements, setTagSearchElements] = useState<string[]>([]);
 
@@ -37,7 +38,7 @@ export function useAddLessonUiLoader(tags: string[], topic: string, setTopic: (v
 
     useEffect(() => {
         if (tagSearch.length === 0) setTagSearchElements([]);
-        if (topic != "") return;
+        if (type != "new") return;
 
         const loadTopic = async () => {
             let result = await getTopicsBySearchAsync(topicSearch, 10);
@@ -48,7 +49,7 @@ export function useAddLessonUiLoader(tags: string[], topic: string, setTopic: (v
         };
 
         loadTopic();
-    }, [topicSearch, topic]);
+    }, [topicSearch, type]);
 
     useEffect(() => {
         if (topic != "Language") return;

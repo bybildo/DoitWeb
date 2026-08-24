@@ -39,7 +39,7 @@ export default function AddLessonPage({ className = "", type = "new" }: Props) {
 
     const { tagSearch, setTagSearch, tagSearchElements, topicSearch, setTopicSearch,
         topicSearchElements, languageCodes, termLanguageCodeSearch, setTermLanguageCodeSearch, definitionLanguageCodeSearch,
-        setDefinitionLanguageCodeSearch } = useAddLessonUiLoader(tags, topic, setTopic);
+        setDefinitionLanguageCodeSearch } = useAddLessonUiLoader(type, tags, topic, setTopic);
 
     const sectionStyle = "flex flex-col rounded-[1.6cqw] bg-primary shadow-default py-[2.5cqw] px-[3.5cqw]";
 
