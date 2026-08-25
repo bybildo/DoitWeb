@@ -34,7 +34,8 @@ export default function FlashCardsPage() {
     };
 
     const next = () => {
-        if (!cards || isAnimating || index >= cards.length - 1) return;
+        if (!cards || isAnimating) return;
+        if (index >= cards.length - 1) setGlobalIndex(cards.length);
 
         setIsAnimating(true);
         setLeaving(false);
@@ -92,7 +93,7 @@ export default function FlashCardsPage() {
         setLeaving(false);
         setArriving(false);
     }, [type]);
-    
+
     if (!cards?.length) return <div>Loading...</div>;
 
     const stack = cards.slice(index, index + STACK_SIZE);
@@ -143,7 +144,7 @@ export default function FlashCardsPage() {
                 <div className="flex gap-4">
                     <button
                         onClick={prev}
-                        disabled={index === 0 || isAnimating}
+                        disabled={index === 0}
                         className="rounded-lg bg-primary shadow-default px-5 py-2 text-accent disabled:opacity-10">
                         ←
                     </button>
@@ -154,9 +155,8 @@ export default function FlashCardsPage() {
 
                     <button
                         onClick={next}
-                        disabled={index === cards.length - 1 || isAnimating}
                         className="rounded-lg bg-primary shadow-default px-5 py-2 text-accent disabled:opacity-40">
-                        →
+                        {index === cards.length - 1 ? "Done" : "→"}
                     </button>
                 </div>
             </div>
