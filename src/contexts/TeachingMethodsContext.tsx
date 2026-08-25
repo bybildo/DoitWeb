@@ -65,7 +65,7 @@ export function TeachingMethodsProvider({ children }: any) {
 
         if (currentIndex >= shuffledCards.length)
             navigate(`/lessons/${id}`);
-    }, [currentIndex, shuffledCards, navigate]);
+    }, [currentIndex, shuffledCards, navigate, id]);
 
     function getOptionCardsSet(length: number): OptionalCard[] {
         const correctCard = shuffledCards[currentIndex];
@@ -106,6 +106,14 @@ export function TeachingMethodsProvider({ children }: any) {
 
     return (
         <TeachingMethodsContext.Provider value={{ cards: shuffledCards, currentIndex, setCurrentCardIndex, save, getOptionCardsSet }}>
+            <div className="absolute ml-[1vw] mt-[0.5vw] flex items-baseline text-[26px] select-none">
+                <span className="font-bold text-text">
+                    {Math.min(currentIndex + 1, cards?.length!)}
+                </span>
+                <span className="ml-1 text-[21px] text-hint">
+                    / {cards?.length}
+                </span>
+            </div>
             {children}
         </TeachingMethodsContext.Provider>
     );

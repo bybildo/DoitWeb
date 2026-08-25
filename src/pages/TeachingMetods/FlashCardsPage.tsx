@@ -9,7 +9,7 @@ const ANIM_MS = 300;
 type ExitingCard = { card: CardResponse; rotation: number };
 
 export default function FlashCardsPage() {
-    const { cards } = useLearningManager(TeachingMethodsType.FlashCards);
+    const { cards, setIndex: setGlobalIndex } = useLearningManager(TeachingMethodsType.FlashCards);
 
     const [index, setIndex] = useState(0);
     const [rotations, setRotations] = useState<Record<CardResponse["id"], number>>({});
@@ -76,6 +76,10 @@ export default function FlashCardsPage() {
         window.addEventListener("keydown", onKeyDown);
         return () => window.removeEventListener("keydown", onKeyDown);
     });
+
+    useEffect(() => {
+        setGlobalIndex(index);
+    }, [index]);
 
     if (!cards?.length) return <div>Loading...</div>;
 

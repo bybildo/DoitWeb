@@ -225,7 +225,7 @@ export default function WritingWord({ type = "default" }: Props) {
             onKeyDown={handleKeyDown}
             className="relative flex h-full w-full flex-col items-center justify-center outline-none text-text select-none">
 
-            <div className="mx-auto mt-[10vh] flex w-[90%] max-h-[20vh] flex-col items-center justify-center gap-[2vh]">
+            <div className="mx-auto mt-[10vh] flex w-[90%] flex-col items-center justify-center gap-[2vh]">
                 {isAudition ? (
                     <button
                         type="button"

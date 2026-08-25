@@ -1,7 +1,8 @@
-import { TeachingMethodsType } from '@api/dtos';
-import { useLearningManager } from '@hooks/useLearningManager';
+import { CardSideType, TeachingMethodsType } from '@api/dtos';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AudioButton from '@components/AudioButton';
+import { useTeachingMethodsBuild } from '@contexts/TeachingMethodsContext';
+import { useMatchingManager } from '@hooks/useLearningManager';
 
 const MATCH_LENGTH = 5;
 const WRONG_ANIM_MS = 500;
@@ -24,12 +25,14 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 export default function MatchPairs() {
-    const { card, optionCards, sumbitResult, nextCard } = useLearningManager(TeachingMethodsType.Matching, MATCH_LENGTH);
+    const { batchCards, advanceIndex, submitResult } = useMatchingManager(TeachingMethodsType.Matching, MATCH_LENGTH);
+
     const startTimeRef = useRef(Date.now());
     const mistakesRef = useRef<Record<number, number>>({});
-    const timeRef = useRef<Record<number, number>>({}); // 👈 ДОДАНО: cardId -> мілісекунди
+    const timeRef = useRef<Record<number, number>>({});
+    const sideRef = useRef<Record<number, CardSideType>>({});
 
-    const roundKey = useMemo(() => optionCards?.map(o => o.card.id).join('-') ?? '', [optionCards]);
+    const roundKey = useMemo(() => batchCards?.map(c => c.id).join('-') ?? '', [batchCards]);
 
     const [leftItems, setLeftItems] = useState<MatchItem[]>([]);
     const [rightItems, setRightItems] = useState<MatchItem[]>([]);
@@ -41,10 +44,10 @@ export default function MatchPairs() {
     const [isChecking, setIsChecking] = useState(false);
 
     useEffect(() => {
-        if (!optionCards || optionCards.length === 0) return;
+        if (!batchCards || batchCards.length === 0) return;
 
         const uniqueCards = Array.from(
-            new Map(optionCards.map(o => [o.card.id, o.card])).values()
+            new Map(batchCards.map(c => [c.id, c])).values()
         );
 
         const left: MatchItem[] = uniqueCards.map(c => ({
@@ -70,18 +73,9 @@ export default function MatchPairs() {
 
         startTimeRef.current = Date.now();
         mistakesRef.current = {};
-        timeRef.current = {}; // 👈 ДОДАНО: очищуємо накопичений час
-    }, [roundKey, optionCards]);
-
-    useEffect(() => {
-        if (leftItems.length === 0) return;
-        if (matchedIds.size === leftItems.length) {
-            const timeout = setTimeout(() => {
-                nextCard();
-            }, 600);
-            return () => clearTimeout(timeout);
-        }
-    }, [matchedIds, leftItems.length, nextCard]);
+        timeRef.current = {};
+        sideRef.current = Object.fromEntries(uniqueCards.map(c => [c.id, c.side ?? CardSideType.Term]));
+    }, [roundKey, batchCards]);
 
     const checkPair = useCallback((leftId: number, rightId: number) => {
         setIsChecking(true);
@@ -91,17 +85,21 @@ export default function MatchPairs() {
         const elapsed = now - startTimeRef.current;
 
         timeRef.current[leftId] = (timeRef.current[leftId] || 0) + elapsed;
-
         startTimeRef.current = now;
 
         if (isCorrect) {
             const totalDurationMs = timeRef.current[leftId];
             const mistakesCount = mistakesRef.current[leftId] || 0;
+            const side = sideRef.current[leftId] ?? CardSideType.Term;
 
-            sumbitResult(true, totalDurationMs, mistakesCount, null, leftId);
+            submitResult(true, totalDurationMs, mistakesCount, leftId, side);
 
             setTimeout(() => {
-                setMatchedIds(prev => new Set(prev).add(leftId));
+                setMatchedIds(prev => {
+                    const next = new Set(prev).add(leftId);
+                    advanceIndex(next.size, leftItems.length);
+                    return next;
+                });
                 setSelectedLeft(null);
                 setSelectedRight(null);
                 setIsChecking(false);
@@ -117,7 +115,7 @@ export default function MatchPairs() {
                 setIsChecking(false);
             }, WRONG_ANIM_MS);
         }
-    }, [sumbitResult]);
+    }, [submitResult, advanceIndex, leftItems.length])
 
     const handleSelectLeft = (cardId: number) => {
         if (isChecking || matchedIds.has(cardId)) return;
@@ -147,7 +145,7 @@ export default function MatchPairs() {
         }
     };
 
-    if (!card || leftItems.length === 0) return <div>Loading...</div>;
+    if (!batchCards || batchCards.length === 0 || leftItems.length === 0) return <div>Loading...</div>;
 
     return (
         <div className="flex min-h-screen w-full flex-col items-center justify-center gap-[3vh]">
