@@ -1,5 +1,8 @@
 import { CardSideType, type CardResponse, type UpdateCardStatisticsRequest } from "@api/dtos";
 import type { OptionalCard } from "@app-types/types";
+import { FlipDefinitionIcon } from "@components/icons/flipDef";
+import { FlipMixedIcon } from "@components/icons/flipMixed";
+import { FlipTermIcon } from "@components/icons/flipTerm";
 import { useCardStatisticsUpdate } from "@hooks/LessonsQueryHooks";
 import { useCardsListLoader } from "@hooks/LessonsQueryHooks";
 import { shuffle } from "@utils/shuffle";
@@ -17,7 +20,7 @@ export function TeachingMethodsProvider({ children }: any) {
     const navigate = useNavigate();
     const { id } = useParams();
 
-    const [searchParams] = useSearchParams();
+    const [searchParams, setSearchParams] = useSearchParams();
     const type = searchParams.get("type");
 
     if (!id) { throw new Error("TeachingMethodsProvider must be used within a route with id"); }
@@ -25,6 +28,7 @@ export function TeachingMethodsProvider({ children }: any) {
     const { data: cards } = useCardsListLoader(id!);
     const { mutateAsync: updateCard } = useCardStatisticsUpdate(id);
 
+    const [isChangeSideAllowed, setIsChangeSideAllowed] = useState(true);
     const [shuffledCards, setShuffledCards] = useState<(CardResponse & { side?: CardSideType })[]>([]);
     const [currentIndex, setCurrentCardIndex] = useState(0);
 
@@ -35,7 +39,9 @@ export function TeachingMethodsProvider({ children }: any) {
     }, [cards]);
 
     useEffect(() => {
-        const currentSide = getCurrentSide();
+        let currentSide = currentCardSide;
+        if (!isChangeSideAllowed) currentSide = TypeOptions.Term;
+
         if (cards && cards.length > 0) {
             if (currentSide === TypeOptions.Term)
                 startOver(shuffle(cards.map(card => ({ ...card, side: CardSideType.Term }))));
@@ -63,8 +69,9 @@ export function TeachingMethodsProvider({ children }: any) {
     useEffect(() => {
         if (shuffledCards.length === 0) return;
 
-        if (currentIndex >= shuffledCards.length)
-            navigate(`/lessons/${id}`);
+        if (currentIndex >= shuffledCards.length) {
+            navigate(-1);
+        }
     }, [currentIndex, shuffledCards, navigate, id]);
 
     function getOptionCardsSet(length: number): OptionalCard[] {
@@ -91,13 +98,27 @@ export function TeachingMethodsProvider({ children }: any) {
         setCurrentCardIndex(0);
     }
 
-    function getCurrentSide(): TypeOptions {
-        if (type === "definition" || type === "d")
-            return TypeOptions.Definition;
-        else if (type === "mixed" || type === "m")
-            return TypeOptions.Mixed;
+    const currentCardSide = (type === "definition" || type === "d") ? TypeOptions.Definition : (type === "mixed" || type === "m")
+        ? TypeOptions.Mixed
+        : TypeOptions.Term;
 
-        return TypeOptions.Term;
+    function toggleType() {
+        if (!isChangeSideAllowed) return;
+
+        const currentSide = currentCardSide;
+        let nextType: TypeOptions = TypeOptions.Term;
+
+        if (currentSide === TypeOptions.Term) {
+            nextType = TypeOptions.Definition;
+        } else if (currentSide === TypeOptions.Definition) {
+            nextType = TypeOptions.Mixed;
+        } else if (currentSide === TypeOptions.Mixed) {
+            nextType = TypeOptions.Term;
+        }
+
+        const newParams = new URLSearchParams(searchParams);
+        newParams.set("type", nextType);
+        setSearchParams(newParams, { replace: true });
     }
 
     async function save(newStatistics: UpdateCardStatisticsRequest): Promise<boolean> {
@@ -105,7 +126,10 @@ export function TeachingMethodsProvider({ children }: any) {
     }
 
     return (
-        <TeachingMethodsContext.Provider value={{ cards: shuffledCards, currentIndex, setCurrentCardIndex, save, getOptionCardsSet }}>
+        <TeachingMethodsContext.Provider value={{
+            type: currentCardSide, cards: shuffledCards, currentIndex, setCurrentCardIndex, save, getOptionCardsSet,
+            setIsChangeSideAllowed
+        }}>
             <div className="absolute ml-[1vw] mt-[0.5vw] flex items-baseline text-[26px] select-none">
                 <span className="font-bold text-text">
                     {Math.min(currentIndex + 1, cards?.length!)}
@@ -114,6 +138,15 @@ export function TeachingMethodsProvider({ children }: any) {
                     / {cards?.length}
                 </span>
             </div>
+            {isChangeSideAllowed &&
+                <div className="absolute right-[1vw] top-[0.5vw] flex h-[3vw] w-[3vw] z-10 cursor-pointer select-none items-center justify-center rounded-full 
+                bg-primary shadow-default text-accent transition-shadow duration-200 hover:shadow-default/23"
+                    onClick={toggleType}>
+                    {currentCardSide === "term" && (<FlipTermIcon className="w-[1.5vw] h-[1.5vw]" />)}
+                    {currentCardSide === "definition" && (<FlipDefinitionIcon className="w-[1.5vw] h-[1.5vw]" />)}
+                    {currentCardSide === "mixed" && (<FlipMixedIcon className="w-[1.5vw] h-[1.5vw]" />)}
+                </div>
+            }
             {children}
         </TeachingMethodsContext.Provider>
     );
@@ -122,6 +155,8 @@ export function TeachingMethodsProvider({ children }: any) {
 const TeachingMethodsContext = createContext<TeachingMethodsContextType | null>(null);
 
 type TeachingMethodsContextType = {
+    setIsChangeSideAllowed: (value: boolean) => void
+    type: TypeOptions
     cards: (CardResponse & { side?: CardSideType })[] | undefined
     currentIndex: number
     setCurrentCardIndex: (index: number) => void

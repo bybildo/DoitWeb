@@ -3,8 +3,9 @@ import { useLearningManager } from '@hooks/useLearningManager';
 import React, { useEffect, useState } from 'react';
 import AudioButton from '@components/AudioButton';
 import { useTranslation } from 'react-i18next';
+import { useTeachingMethodsBuild } from '@contexts/TeachingMethodsContext';
 
-const PAIRS_COUNT = 8; 
+const PAIRS_COUNT = 8;
 const FLIP_DELAY_MS = 1000;
 const HINT_DELAY_MS = 30000;
 
@@ -32,9 +33,12 @@ export default function MemoryGame() {
     const { t } = useTranslation();
     const { optionCards, nextCard } = useLearningManager(TeachingMethodsType.Memory ?? 'Memory', PAIRS_COUNT);
 
+    const { setIsChangeSideAllowed } = useTeachingMethodsBuild();
+    setIsChangeSideAllowed(false);
+
     const [tiles, setTiles] = useState<Tile[]>([]);
     const [flippedIndices, setFlippedIndices] = useState<number[]>([]);
-    
+
     const [isLocked, setIsLocked] = useState(false);
     const [isShowingAll, setIsShowingAll] = useState(false);
     const [peekTimeLeft, setPeekTimeLeft] = useState(2);
@@ -47,7 +51,7 @@ export default function MemoryGame() {
         ).slice(0, PAIRS_COUNT);
 
         const generatedTiles: Tile[] = [];
-        
+
         uniqueCards.forEach(c => {
             generatedTiles.push({
                 uniqueId: `term-${c.id}`,
@@ -73,7 +77,7 @@ export default function MemoryGame() {
 
         setTiles(shuffle(generatedTiles));
         setFlippedIndices([]);
-        
+
         setIsLocked(true);
         setIsShowingAll(true);
         setPeekTimeLeft(HINT_DELAY_MS / 1000);
@@ -126,17 +130,17 @@ export default function MemoryGame() {
                     matchedTiles[firstIndex].isMatched = true;
                     matchedTiles[secondIndex].isMatched = true;
                     setTiles(matchedTiles);
-                    
+
                     setFlippedIndices([]);
                     setIsLocked(false);
-                }, 400); 
+                }, 400);
             } else {
                 setTimeout(() => {
                     const resetTiles = [...newTiles];
                     resetTiles[firstIndex].isFlipped = false;
                     resetTiles[secondIndex].isFlipped = false;
                     setTiles(resetTiles);
-                    
+
                     setFlippedIndices([]);
                     setIsLocked(false);
                 }, FLIP_DELAY_MS);
@@ -158,7 +162,7 @@ export default function MemoryGame() {
                         <p className="text-[2.2vh] font-bold text-text">
                             {peekTimeLeft}s
                         </p>
-                        <button 
+                        <button
                             onClick={() => setPeekTimeLeft(0)}
                             className="flex items-center justify-center rounded-[0.8vh] bg-accent/10 text-accent border-[0.2vh] border-accent/20 px-[0.5vw] py-[0.5vh] text-[1.8vh] font-bold hover:bg-accent/20 active:scale-95 transition-all"
                         > {t("TeachingMethod.Memory.startNow")}
@@ -199,11 +203,11 @@ function MemoryTile({ tile, isRevealed, onClick }: { tile: Tile; isRevealed: boo
 
                 <div className={`absolute inset-0 flex flex-col items-center justify-center overflow-hidden rounded-[1.5vh] p-[1vh] [backface-visibility:hidden] [-webkit-backface-visibility:hidden] [transform:rotateY(180deg)] transition-colors duration-300 border-[0.3vh]
                     ${tile.isMatched ? 'bg-green-500/20 border-green-500' : 'bg-primary border-hint/20'}`}>
-                    
+
                     {tile.imageUrl && (
                         <img src={tile.imageUrl} alt="" className="max-h-[60%] max-w-[90%] rounded-[0.8vh] object-contain" />
                     )}
-                    
+
                     {tile.text && (
                         <span className={`text-center font-semibold text-text leading-tight ${tile.text.length > 20 ? 'text-[1.5vh] line-clamp-4' : 'text-[2vh] line-clamp-3'}`}>
                             {tile.text}

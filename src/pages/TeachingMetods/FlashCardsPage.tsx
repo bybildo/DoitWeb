@@ -1,5 +1,6 @@
 import { TeachingMethodsType, type CardResponse } from "@api/dtos";
 import AudioButton from "@components/AudioButton";
+import { useTeachingMethodsBuild } from "@contexts/TeachingMethodsContext";
 import { useLearningManager } from "@hooks/useLearningManager";
 import { useEffect, useRef, useState } from "react";
 
@@ -10,6 +11,7 @@ type ExitingCard = { card: CardResponse; rotation: number };
 
 export default function FlashCardsPage() {
     const { cards, setIndex: setGlobalIndex } = useLearningManager(TeachingMethodsType.FlashCards);
+    const { type } = useTeachingMethodsBuild();
 
     const [index, setIndex] = useState(0);
     const [rotations, setRotations] = useState<Record<CardResponse["id"], number>>({});
@@ -81,9 +83,20 @@ export default function FlashCardsPage() {
         setGlobalIndex(index);
     }, [index]);
 
+    useEffect(() => {
+        setIndex(0);
+        setRotations({});
+        setIsAnimating(false);
+        setExitingCard(null);
+        setEnteringCard(null);
+        setLeaving(false);
+        setArriving(false);
+    }, [type]);
+    
     if (!cards?.length) return <div>Loading...</div>;
 
     const stack = cards.slice(index, index + STACK_SIZE);
+
 
     return (
         <div className="flex min-h-screen items-center justify-center">
