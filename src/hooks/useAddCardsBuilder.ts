@@ -251,8 +251,30 @@ export function useAddCardsBuilder() {
         []
     );
 
+const moveCard = useCallback((id: string, newIndex: number) => {
+        setCards(prev => {
+            const currentIndex = prev.findIndex(c => c.id === id);
+            if (currentIndex === -1) return prev;
+
+            const lastCard = prev[prev.length - 1];
+            const isLastCardEmpty = (lastCard.term?.trim() ?? '') === '' && (lastCard.definition?.trim() ?? '') === '';
+
+            const maxAllowedIndex = isLastCardEmpty ? Math.max(0, prev.length - 2) : prev.length - 1;
+            if (isLastCardEmpty && currentIndex === prev.length - 1) return prev;
+
+            const clampedIndex = Math.max(0, Math.min(newIndex, maxAllowedIndex));
+            if (clampedIndex === currentIndex) return prev;
+
+            const updated = [...prev];
+            const [moved] = updated.splice(currentIndex, 1);
+            updated.splice(clampedIndex, 0, moved);
+
+            return recalculateCards(updated);
+        });
+    }, []);
+
     return {
         cards, updateCard, swapCards, deleteCard, addCard, addCards, clearAllTerms, clearAllDefinitions,
-        removeEmptyCards, removeAllCards, removeDuplicates, sortAlphabetically, setCardImage
+        removeEmptyCards, removeAllCards, removeDuplicates, sortAlphabetically, setCardImage, moveCard
     };
 };

@@ -1,10 +1,14 @@
 import type { CardInBuilder } from "@app-types/types";
-import AddCard from "./AddCard"
+import SortableAddCard from "./SortableAddCard"
 import { useCallback, useMemo, useRef, useLayoutEffect } from "react";
 import { useAddLessonBuild } from "@contexts/AddLessonContext";
+import {DndContext, closestCenter, PointerSensor, useSensor, useSensors,type DragEndEvent,} from "@dnd-kit/core";
+import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
+
+const POINTER_ACTIVATION_CONSTRAINT = { activationConstraint: { distance: 5 } };
 
 export default function AddCardsList() {
-    const {cards, updateCard, deleteCard, addCard, errors, setErrors, translatePhrase, setCardImage } = useAddLessonBuild();
+    const {cards, updateCard, deleteCard, addCard, errors, setErrors, translatePhrase, setCardImage, moveCard } = useAddLessonBuild();
 
     const termRefs = useRef<Map<string, HTMLTextAreaElement>>(new Map());
     const defRefs = useRef<Map<string, HTMLTextAreaElement>>(new Map());
@@ -118,25 +122,48 @@ export default function AddCardsList() {
         removeError(id);
     }, [updateCard, removeError]);
 
+    const cardIdsKey = cards.map(c => c.id).join(',');
+    const cardIds = useMemo(() => cards.map(c => c.id), [cardIdsKey]);
+    const sensors = useSensors(useSensor(PointerSensor, POINTER_ACTIVATION_CONSTRAINT));
+
+    const handleDragEnd = useCallback((event: DragEndEvent) => {
+        const { active, over } = event;
+        if (!over || active.id === over.id) return;
+
+        const currentCards = cardsRef.current;
+        const overIndex = currentCards.findIndex(c => c.id === over.id);
+        if (overIndex === -1) return;
+
+        const maxAllowedIndex = currentCards.length > 1 ? currentCards.length - 2 : currentCards.length - 1;
+        const clampedIndex = Math.min(overIndex, maxAllowedIndex);
+
+        moveCard(active.id as string, clampedIndex);
+    }, [moveCard]);
+
     return (
-        <div className="flex flex-col gap-[2.5cqw]">
-            {cards.map((card, index) => (
-                <AddCard
-                    key={card.id}
-                    hasError={errorSet.has(card.id)}
-                    index={index}
-                    cardsLength={cards.length}
-                    card={card}
-                    updateCard={handleUpdateCard}
-                    deleteCard={deleteCard}
-                    setTermRef={setTermRef}
-                    setDefRef={setDefRef}
-                    syncHeights={syncHeights}
-                    focusNext={focusNext}
-                    onTermBlur={onTermBlur}
-                    setCardImage={setCardImage}
-                />
-            ))}
-        </div>
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+            <SortableContext items={cardIds} strategy={verticalListSortingStrategy}>
+                <div className="flex flex-col gap-[2.5cqw]">
+                    {cards.map((card, index) => (
+                        <SortableAddCard
+                            key={card.id}
+                            hasError={errorSet.has(card.id)}
+                            index={index}
+                            cardsLength={cards.length}
+                            card={card}
+                            updateCard={handleUpdateCard}
+                            deleteCard={deleteCard}
+                            setTermRef={setTermRef}
+                            setDefRef={setDefRef}
+                            syncHeights={syncHeights}
+                            focusNext={focusNext}
+                            onTermBlur={onTermBlur}
+                            setCardImage={setCardImage}
+                            moveCard={moveCard}
+                        />
+                    ))}
+                </div>
+            </SortableContext>
+        </DndContext>
     )
 }

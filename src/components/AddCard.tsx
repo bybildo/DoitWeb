@@ -17,12 +17,19 @@ type Props = {
     updateCard: (id: string, key: keyof CardInBuilder, value: string) => void;
     deleteCard: (idToDelete: string) => void;
     setCardImage: (id: string, field: "term" | "definition", file: File | null) => void;
+    moveCard: (id: string, newIndex: number) => void;
 
     setTermRef: (id: string, el: HTMLTextAreaElement | null) => void;
     setDefRef: (id: string, el: HTMLTextAreaElement | null) => void;
     syncHeights: (id: string) => void;
     focusNext: (index: number, direction: "up" | "down" | "left" | "right" | "next" | "addNext") => void;
     onTermBlur: (id: string) => Promise<void>;
+
+    // Приходять від SortableCard-обгортки; самі по собі не тригерять зайвий ре-рендер,
+    // бо dnd-kit-нестабільність ізольована в обгортці, а не тут
+    dragHandleProps?: { attributes: Record<string, any>; listeners: Record<string, any> | undefined };
+    setNodeRef?: (el: HTMLElement | null) => void;
+    dragStyle?: React.CSSProperties;
 }
 
 const textAreaStyle = `shadow-none! border-0! border-hint border-b-[0.13cqw]! rounded-none! w-full text-addLesson-default! 
@@ -30,7 +37,7 @@ const textAreaStyle = `shadow-none! border-0! border-hint border-b-[0.13cqw]! ro
 
 const ALLOWED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
 
-const AddCard = memo(({ index, hasError = false, cardsLength, card, onTermBlur, updateCard, deleteCard, setCardImage, setTermRef, setDefRef, syncHeights, focusNext }: Props) => {
+const AddCard = memo(({ index, hasError = false, cardsLength, card, onTermBlur, updateCard, deleteCard, setCardImage, moveCard, setTermRef, setDefRef, syncHeights, focusNext, dragHandleProps, setNodeRef, dragStyle }: Props) => {
     useLayoutEffect(() => {
         syncHeights(card.id);
     }, [card.term, card.definition, syncHeights, card.id]);
@@ -40,6 +47,34 @@ const AddCard = memo(({ index, hasError = false, cardsLength, card, onTermBlur, 
         window.addEventListener("resize", handler);
         return () => window.removeEventListener("resize", handler);
     }, [syncHeights, card.id]);
+
+    const [isEditingIndex, setIsEditingIndex] = useState(false);
+    const [indexInput, setIndexInput] = useState(String(index + 1));
+
+    useEffect(() => {
+        if (!isEditingIndex) setIndexInput(String(index + 1));
+    }, [index, isEditingIndex]);
+
+    const handleIndexSubmit = useCallback(() => {
+        const parsed = parseInt(indexInput, 10);
+        if (!Number.isNaN(parsed)) {
+            moveCard(card.id, parsed - 1);
+        } else {
+            setIndexInput(String(index + 1));
+        }
+        setIsEditingIndex(false);
+    }, [indexInput, moveCard, card.id, index]);
+
+    const handleIndexKeyDown = useCallback((e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            handleIndexSubmit();
+        }
+        if (e.key === "Escape") {
+            setIndexInput(String(index + 1));
+            setIsEditingIndex(false);
+        }
+    }, [handleIndexSubmit, index]);
 
     const handleTranslate = useCallback(() => {
         if (!card.hint) return;
@@ -117,15 +152,46 @@ const AddCard = memo(({ index, hasError = false, cardsLength, card, onTermBlur, 
     );
 
     return (
-        <div className={`relative flex flex-col w-full py-[4.4cqw] bg-primary transition-[box-shadow,colors] 
+        <div
+            ref={setNodeRef}
+            style={dragStyle}
+            className={`relative flex flex-col w-full py-[4.4cqw] bg-primary transition-[box-shadow,colors] 
             ${hasError ? "shadow-error/50 focus-within:shadow-error/75 " : "focus-within:shadow-default/25"}
             duration-300 shadow-default rounded-[2cqw]!`}>
             {card.position != "End" && cardsLength != 1 && <div className="flex flex-row justify-between absolute w-full top-0">
                 <div className="flex flex-row z-2 bg-accent/5 gap-[0.8cqw] text-accent items-center h-[3.9cqw] 
                         rounded-[0.8cqw, 0.8cqw, 0, 0] px-[2.2cqw] border-b-[0.2cqw] border-r-[0.2cqw] border-accent/15
                         rounded-tl-[2cqw] rounded-br-[1.5cqw]">
-                    <MoveIcon className="w-auto h-[1.4cqw]" />
-                    <p className="text-addLesson-small font-semibold select-none">{index + 1}</p>
+                    <span
+                        {...dragHandleProps?.attributes}
+                        {...dragHandleProps?.listeners}
+                        className="flex items-center cursor-grab active:cursor-grabbing touch-none"
+                    >
+                        <MoveIcon className="w-auto h-[1.4cqw]" />
+                    </span>
+                    {isEditingIndex ? (
+                        <input
+                            type="number"
+                            autoFocus
+                            value={indexInput}
+                            min={1}
+                            max={cardsLength}
+                            onChange={(e) => setIndexInput(e.target.value)}
+                            onBlur={handleIndexSubmit}
+                            onKeyDown={handleIndexKeyDown}
+                            onClick={(e) => e.stopPropagation()}
+                            className="w-[2.4cqw] bg-transparent outline-none text-addLesson-small font-semibold
+                            text-center [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none
+                            [&::-webkit-inner-spin-button]:appearance-none"
+                        />
+                    ) : (
+                        <p
+                            className="text-addLesson-small font-semibold select-none cursor-text"
+                            onClick={(e) => { e.stopPropagation(); setIsEditingIndex(true); }}
+                        >
+                            {index + 1}
+                        </p>
+                    )}
                 </div>
                 <div className="flex flex-row z-2 bg-accent/5 gap-[0.8cqw] text-accent items-center h-[3.9cqw] 
                         rounded-[0.8cqw, 0.8cqw, 0, 0] px-[2.2cqw] border-l-[0.2cqw] border-b-[0.2cqw] border-accent/15

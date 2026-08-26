@@ -29,7 +29,7 @@ export function AddLessonProvider({ children }: any) {
     const [privacy, setPrivacy] = useState(PrivacyType.Private);
     const {
         cards, updateCard, deleteCard, addCard, addCards, swapCards, clearAllTerms, clearAllDefinitions,
-        removeEmptyCards, removeAllCards, removeDuplicates, sortAlphabetically, setCardImage
+        removeEmptyCards, removeAllCards, removeDuplicates, sortAlphabetically, setCardImage, moveCard
     } = useAddCardsBuilder();
 
     const [tags, setTags] = useState<string[]>([]);
@@ -483,7 +483,8 @@ export function AddLessonProvider({ children }: any) {
             type, setType, title, setTitle, description, saveLesson, setDescription, cards, updateCard, deleteCard, addCard, addCards, clearAllTerms, clearAllDefinitions,
             removeEmptyCards, removeAllCards, removeDuplicates, sortAlphabetically, privacy, setPrivacy, errors, setErrors, swapCards: onSwapCards, tags, addTag, removeTag,
             topic, setTopic, termLanguageCode, setTermLanguageCode, definitionLanguageCode, setDefinitionLanguageCode, saveDraft, deleteDraft, imageState, handleSetImageState,
-            imageGeneratorRef, setUploadedImage, uploadedImage, translatePhrase: translate, translateAll, setCardImage, uploadCardsImagesIsPending, updateLesson: updateLessonFunc, deleteLesson: deleteLessonFunc
+            imageGeneratorRef, setUploadedImage, uploadedImage, translatePhrase: translate, translateAll, setCardImage, uploadCardsImagesIsPending,
+             updateLesson: updateLessonFunc, deleteLesson: deleteLessonFunc, moveCard
         }}>
             {children}
         </AddLessonContext.Provider>
@@ -543,7 +544,8 @@ type AddLessonContextType = {
     removeAllCards: () => void;
     removeDuplicates: () => void;
     sortAlphabetically: () => void;
-
+    moveCard: (id: string, newIndex: number) => void;
+    
     saveLesson: () => Promise<boolean>;
     updateLesson: () => Promise<boolean>;
     deleteLesson: () => Promise<boolean>;
