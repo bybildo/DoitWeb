@@ -23,9 +23,9 @@ export default function LessonOnList({ className = "", lessonsList, type = "less
     }
 
     return (
-        <div className={`relative select-none card-style min-w-[420px] h-[320px] p-0 overflow-hidden cursor-pointer ${className}`}
+        <div className={`relative select-none card-style min-w-[420px] h-[300px] p-0 overflow-hidden cursor-pointer ${className}`}
             onClick={type === "lesson" ? handleLessonClick : handleDraftClick}>
-            <div className="relative flex justify-end items-start p-cardSpacing-small bg-blue-950 overflow-hidden h-[45%]">
+            <div className="relative flex justify-end items-start p-cardSpacing-small bg-blue-950 overflow-hidden h-[47%]">
                 {lessonsList.imageUrl && (
                     <img
                         className="absolute inset-0 w-full h-full object-cover"

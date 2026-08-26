@@ -306,6 +306,10 @@ export function useFavoriteUpdate(lessonId: string) {
             queryClient.invalidateQueries({
                 queryKey: ['lessons', 'shortList', lessonId],
             });
+
+            queryClient.invalidateQueries({
+                queryKey: ['lessons', lessonId],
+            });
         },
     });
 }

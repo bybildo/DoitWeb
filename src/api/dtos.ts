@@ -190,7 +190,6 @@ export interface LessonResponse {
   authorName: string;
   /** @minLength 1 */
   authorAvatar: string;
-  /** @minLength 1 */
   privacy: PrivacyType;
   teachingMethods: TeachingMethodsType[];
   /** @format date-time */
@@ -222,6 +221,8 @@ export interface LessonsShortListResponse {
   /** @minLength 1 */
   imageUrl: string;
   isHavePictures: boolean;
+  /** @format date-time */
+  createdAt: string;
   /** @format date-time */
   openedAt?: string | null;
   /** @format int32 */

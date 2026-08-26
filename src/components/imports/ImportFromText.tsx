@@ -26,7 +26,7 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
     const [format, setFormat] = useState<ImportFormat>("text");
     const [selectedWordsOption, setSelectedWordsOption] = useState<SeparatorOption>("default");
     const [selectedCardsOption, setSelectedCardsOption] = useState<SeparatorOption>("default");
-    const [exampleCards, setExampleCards] = useState<Card[]>([]);
+    const [exampleCards, setExampleCards] = useState<CardResponse[]>([]);
     const [jsonError, setJsonError] = useState<string | null>(null);
     const [exampleCopied, setExampleCopied] = useState(false);
 
@@ -146,7 +146,7 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
         }
 
         const { wordSeparator, cardSeparator } = getSeparators();
-        const cards: Card[] = [];
+        const cards: CardResponse[] = [];
 
         if (wordSeparator !== cardSeparator) {
             const lines = userInput.split(cardSeparator);
@@ -156,9 +156,9 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
                 if (separatorIndex !== -1) {
                     const term = lines[i].slice(0, separatorIndex);
                     const definition = lines[i].slice(separatorIndex + wordSeparator.length);
-                    cards.push({ term, definition });
+                    cards.push({ term, definition } as CardResponse);
                 } else {
-                    cards.push({ term: lines[i], definition: "" });
+                    cards.push({ term: lines[i], definition: "" } as CardResponse);
                 }
 
                 if (isExample && i === 2) {
@@ -171,7 +171,7 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
             for (let i = 0; i < parts.length; i += 2) {
                 const term = parts[i];
                 const definition = parts[i + 1] ?? "";
-                cards.push({ term, definition });
+                cards.push({ term, definition } as CardResponse);
 
                 if (isExample && cards.length === 3) {
                     setExampleCards(cards);
@@ -189,7 +189,7 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
 
     function parseJsonCards(): CardResponse[] {
         const userInput = textareaRef.current?.value ?? "";
-        if (userInput.trim() === "") return [];
+        if (!userInput.trim()) return [];
 
         let parsed: unknown;
         try {
@@ -202,19 +202,32 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
             throw new Error(t("Import.Text.JsonNotArray"));
         }
 
-        const cards: CardResponse[] = parsed.map((item, index) => {
+        return parsed.map((item, index) => {
+            if (typeof item !== "object" || item === null) {
+                throw new Error(t("Import.Text.JsonInvalidItem", { index: index + 1 }));
+            }
+
+            const card = item as Record<string, unknown>;
+
             if (
-                typeof item !== "object" ||
-                item === null ||
-                typeof (item as any).term !== "string" ||
-                typeof (item as any).definition !== "string"
+                !["term", "definition", "termImageUrl", "definitionImageUrl"].every(
+                    key =>
+                        typeof card[key] === "string" ||
+                        card[key] === null ||
+                        card[key] === undefined
+                )
             ) {
                 throw new Error(t("Import.Text.JsonInvalidItem", { index: index + 1 }));
             }
-            return { id: 0, term: (item as any).term, definition: (item as any).definition };
-        });
 
-        return cards;
+            return {
+                id: 0,
+                term: card.term as string | null | undefined,
+                definition: card.definition as string | null | undefined,
+                termImageUrl: card.termImageUrl as string | null | undefined,
+                definitionImageUrl: card.definitionImageUrl as string | null | undefined
+            };
+        });
     }
 
     function parseJson(isExample: boolean): CardResponse[] | void {
