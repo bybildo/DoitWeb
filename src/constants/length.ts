@@ -5,3 +5,7 @@ export const MAX_CARD_LENGTH = 300;
 export const MAX_TAGS_LENGTH = 5;
 export const MAX_TAG_TEXT_LENGTH = 30;
 export const MIN_TAG_TEXT_LENGTH = 2;
+export const MAX_USERNAME_LENGTH = 50;
+export const MIN_USERNAME_LENGTH = 2;
+export const MAX_NAME_LENGTH = 50;
+export const MIN_NAME_LENGTH = 2;

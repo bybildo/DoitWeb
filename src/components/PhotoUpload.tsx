@@ -1,4 +1,4 @@
-import { useRef, useState, useCallback, use, useEffect } from "react";
+import { useRef, useState, useCallback, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import CloseIcon from "./icons/close";
 import ImageIcon from "./icons/image";
@@ -11,9 +11,32 @@ type Props = {
     setFile: (file: File) => void;
     onRemove?: () => void;
     className?: string;
+    textClassName?: string;
+    subtextClassName?: string;
+    replaceTextClassName?: string;
+    containerClassName?: string;
+    iconContainerClassName?: string;
+    iconClassName?: string;
+    contentGapClassName?: string;
+    removeButtonClassName?: string;
+    removeIconClassName?: string;
 };
 
-export default function PhotoUpload({ setFile, exportFile: file, onRemove, className = "" }: Props) {
+export default function PhotoUpload({
+    setFile,
+    exportFile: file,
+    onRemove,
+    className = "",
+    textClassName = "text-addLesson-default",
+    subtextClassName = "text-addLesson-small",
+    replaceTextClassName = "text-addLesson-small",
+    containerClassName = "",
+    iconContainerClassName = "w-[3.4cqw] h-[3.4cqw]",
+    iconClassName = "w-[1.7cqw] h-[1.7cqw]",
+    contentGapClassName = "gap-[0.8cqw]",
+    removeButtonClassName = "w-[2cqw] h-[2cqw]",
+    removeIconClassName = "w-[1cqw] h-[1cqw]",
+}: Props) {
     const { t } = useTranslation();
     const inputRef = useRef<HTMLInputElement>(null);
 
@@ -101,14 +124,16 @@ export default function PhotoUpload({ setFile, exportFile: file, onRemove, class
                 onDrop={handleDrop}
                 onDragOver={handleDragOver}
                 onDragLeave={handleDragLeave}
-                className={`relative     h-full flex flex-col items-center justify-center gap-[0.8cqw]
+                className={`relative h-full flex flex-col items-center justify-center
                 w-full rounded-[1cqw] cursor-pointer overflow-hidden
                 border-[0.2cqw] border-dashed transition-colors duration-150
                 ${isDragging
                         ? "border-accent bg-accent/5"
                         : error
                             ? "border-error/50 bg-error/[0.03]"
-                            : "border-hint/30 hover:border-accent/40 hover:bg-accent/[0.02]"}`}
+                            : "border-hint/30 hover:border-accent/40 hover:bg-accent/[0.02]"}
+                ${contentGapClassName}
+                ${containerClassName}`}
             >
                 {displayedPreview ? (
                     <>
@@ -119,29 +144,29 @@ export default function PhotoUpload({ setFile, exportFile: file, onRemove, class
                         />
                         <div className="absolute inset-0 bg-black/0 hover:bg-black/40 transition-colors duration-150
                             flex items-center justify-center opacity-0 hover:opacity-100">
-                            <p className="select-none font-default font-semibold text-addLesson-small text-white">
+                            <p className={`select-none font-default font-semibold text-white ${replaceTextClassName}`}>
                                 {t("UI.PhotoUpload.Replace")}
                             </p>
                         </div>
                         <button
                             type="button"
                             onClick={handleRemove}
-                            className="absolute top-[0.6cqw] right-[0.6cqw] flex items-center justify-center
-                            w-[2cqw] h-[2cqw] rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
+                            className={`absolute top-[0.6cqw] right-[0.6cqw] flex items-center justify-center
+                            rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors ${removeButtonClassName}`}
                         >
-                            <CloseIcon className="w-[1cqw] h-[1cqw]" />
+                            <CloseIcon className={removeIconClassName} />
                         </button>
                     </>
                 ) : (
                     <>
-                        <div className="flex items-center justify-center w-[3.4cqw] h-[3.4cqw] rounded-full bg-hint/10">
-                            <ImageIcon className="w-[1.7cqw] h-[1.7cqw] text-hint" />
+                        <div className={`flex items-center justify-center rounded-full bg-hint/10 ${iconContainerClassName}`}>
+                            <ImageIcon className={`${iconClassName} text-hint`} />
                         </div>
                         <div className="flex flex-col items-center gap-[0.2cqw]">
-                            <p className="select-none font-default font-semibold text-addLesson-default text-text text-center">
+                            <p className={`select-none font-default font-semibold text-text text-center ${textClassName}`}>
                                 {t("UI.PhotoUpload.DragHere")}
                             </p>
-                            <p className="select-none font-default text-addLesson-small text-hint text-center">
+                            <p className={`select-none font-default text-hint text-center ${subtextClassName}`}>
                                 {t("UI.PhotoUpload.OrClick")}
                             </p>
                         </div>

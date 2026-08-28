@@ -275,5 +275,63 @@
             "Title": "Deep mastery",
             "Description": "Requires the most correct answers and reviews, but guarantees long-term retention of the hardest material."
         }
+    },
+    "Settings": {
+        "Title": "Settings",
+        "Subtitle": "Manage your account and app preferences",
+        "SectionPlaceholder": "This section is coming soon.",
+        "Sections": {
+            "Account": {
+                "Label": "Account Information",
+                "Description": "Personal details and email"
+            },
+            "Privacy": {
+                "Label": "Privacy Settings",
+                "Description": "Control who can see your content"
+            },
+            "Learning": {
+                "Label": "Learning Preferences",
+                "Description": "Customize your learning experience"
+            },
+            "Notifications": {
+                "Label": "Notifications",
+                "Description": "Manage your alerts and updates"
+            },
+            "Language": {
+                "Label": "Language Settings",
+                "Description": "Choose your preferred language"
+            },
+            "System": {
+                "Label": "System Preferences",
+                "Description": "App behavior and display"
+            },
+            "Support": {
+                "Label": "Feedback & Support",
+                "Description": "Help us improve Doit!"
+            }
+        },
+        "Account": {
+            "Title": "Account Information",
+            "Subtitle": "Update your personal information and account details.",
+            "PhotoHint": "JPG, PNG or GIF. Max 2MB.",
+            "Name": "Name",
+            "Username": "Username",
+            "Email": "Email address",
+            "Edit": "Edit",
+            "Cancel": "Cancel",
+            "SaveChanges": "Save changes",
+            "ChangeEmail": "Change email",
+            "GoogleVerified": "Email verified",
+            "Success": "Success",
+            "Errors": {
+                "UncorrectData": "Please correct the highlighted fields.",
+                "NameTooShort": "Name must be at least {{min}} characters long.",
+                "NameTooLong": "Name must be at most {{max}} characters long.",
+                "UsernameTooShort": "Username must be at least {{min}} characters long.",
+                "UsernameTooLong": "Username must be at most {{max}} characters long.",
+                "InvalidUsername": "Username can only contain English letters, numbers, and underscores (_).",
+                "UsernameAlreadyTaken": "Username {{username}} is already taken."
+            }
+        }
     }
 }

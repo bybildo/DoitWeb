@@ -162,6 +162,11 @@ export interface DraftCard {
   definitionImageUrl?: string | null;
 }
 
+export interface GoogleTokenRequest {
+  /** @minLength 1 */
+  googleToken: string;
+}
+
 export interface LessonDraftResponse {
   /** @format uuid */
   id: string;
@@ -229,19 +234,18 @@ export interface LessonsShortListResponse {
   progress?: number | null;
 }
 
-export interface LoginUserRequest {
-  googleToken?: string | null;
-}
-
 export interface QuizletExportRequest {
   /** @minLength 1 */
   quizletPath: string;
 }
 
 export interface ShortUserInfoResponse {
-  id?: string | null;
-  name?: string | null;
-  pictureUrl?: string | null;
+  /** @minLength 1 */
+  id: string;
+  /** @minLength 1 */
+  name: string;
+  /** @minLength 1 */
+  pictureUrl: string;
 }
 
 export interface TagResponse {
@@ -331,6 +335,22 @@ export interface UpdateLessonRequest {
   fromLessonId: string;
 }
 
+export interface UpdateNameRequest {
+  /**
+   * @minLength 2
+   * @maxLength 50
+   */
+  name: string;
+}
+
+export interface UpdateUsernameRequest {
+  /**
+   * @minLength 2
+   * @maxLength 50
+   */
+  username: string;
+}
+
 export interface UploadImageRequest {
   /** @minLength 1 */
   key: string;
@@ -345,4 +365,15 @@ export interface UploadImageResponse {
   key: string;
   /** @minLength 1 */
   url: string;
+}
+
+export interface UserInfoResponse {
+  /** @minLength 1 */
+  name: string;
+  /** @minLength 1 */
+  username: string;
+  /** @minLength 1 */
+  email: string;
+  /** @minLength 1 */
+  imageUrl: string;
 }

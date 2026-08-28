@@ -14,6 +14,7 @@ import InformationLayout from "@layout/InformationLayout";
 import LessonPage from "@pages/LessonPage";
 import TeachingMethodsRouter from "./TeachingMethodsRouter";
 import { TeachingMethodsProvider } from "@contexts/TeachingMethodsContext";
+import MenuSetingPage from "@pages/Settings/MenuSetingPage";
 
 export default function AppRouter() {
     return (
@@ -25,7 +26,7 @@ export default function AppRouter() {
                         <Route path="MyLessons" element={<MyLessonsPage />} />
                         <Route path="Folders" element={<FolderPage />} />
                         <Route path="Achievement" element={<AchievementPage />} />
-                        <Route path="Settings" element={<SettingPage />} />
+                        <Route path="Settings" element={<MenuSetingPage />} />
                     </Route>
                     <Route element={<AddLessonCapLayout />}>
                         <Route path="AddLesson" element={<AddLessonPage />} />

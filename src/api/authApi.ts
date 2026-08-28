@@ -1,5 +1,5 @@
 import { apiClient } from './client';
-import type { LoginUserRequest, ShortUserInfoResponse } from './dtos';
+import type { GoogleTokenRequest, ShortUserInfoResponse } from './dtos';
 
 // @api/authApi.ts
 
@@ -16,7 +16,12 @@ export const authorizeMeAsync = async (): Promise<ShortUserInfoResponse> => {
     }
 }
 
-export const loginAsync = async (loginUserRequest: LoginUserRequest) => {
+export const loginAsync = async (loginUserRequest: GoogleTokenRequest) => {
         const response = await apiClient.post('/auth/login', loginUserRequest);
         return response.status;
+}
+
+export const updateEmailAsync = async (updateEmailRequest: GoogleTokenRequest) => {
+    const response = await apiClient.put('/auth/email', updateEmailRequest);
+    return response.status;
 }

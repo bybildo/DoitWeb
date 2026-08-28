@@ -9,7 +9,7 @@ import { useGlobalBuild } from "@contexts/GlobalContext";
 import { useQueryClient } from "@tanstack/react-query";
 import { loginAsync } from "@api/authApi";
 import { GoogleLogin } from "@react-oauth/google";
-import type { LoginUserRequest } from "@api/dtos";
+import type { GoogleTokenRequest } from "@api/dtos";
 
 type Props = {
     className?: string
@@ -27,7 +27,7 @@ export default function SiteCap({ className = "", headerOffset = 0 }: Props) {
         if (!token) return;
 
         try {
-            const status = await loginAsync({ googleToken: token } as LoginUserRequest);
+            const status = await loginAsync({ googleToken: token } as GoogleTokenRequest);
 
             if (status === 200) {
                 queryClient.invalidateQueries({ queryKey: ['auth'] });

@@ -43,3 +43,8 @@ export interface UpdateLessonImageRequest {
     lessonId : string;
     imageFile : File;
 }
+
+export interface UploadUserImageRequest {
+    image : File;
+}
+

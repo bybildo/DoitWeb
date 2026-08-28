@@ -83,7 +83,13 @@
     --animate-compile-word-correct: compileWordCorrect 0.2s ease-in-out;
     --animate-compile-word-wrong: compileWordWrong 0.2s ease-in-out;
 
+    --font-weight-lesson-regular: 400;
+    --font-weight-lesson-medium: 500;
+    --font-weight-lesson-semibold: 600;
+    --font-weight-lesson-bold: 700;
+
     @keyframes shake {
+
         0%,
         100% {
             transform: translateX(0);
