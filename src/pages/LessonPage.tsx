@@ -480,7 +480,7 @@ function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) 
                                             onClick={handleImageLeftClick}
                                             onContextMenu={handleImageRightClick}
                                             className={`${IMAGE_SIZE_CLASSES[imageSize]} object-cover rounded-lesson-small border border-hint/20 bg-hint/20 
-                                            cursor-pointer transition-all duration-300 ease-in-out origin-top-left select-none
+                                            cursor-pointer transition-all duration-200 ease-in-out origin-top-left select-none
                                             ${termVisible ? "opacity-100" : "opacity-0"}`}
                                         />
 
@@ -512,7 +512,7 @@ function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) 
                                             onClick={handleImageLeftClick}
                                             onContextMenu={handleImageRightClick}
                                             className={`${IMAGE_SIZE_CLASSES[imageSize]} block object-cover rounded-lesson-small border border-hint/20
-                                            cursor-pointer transition-all duration-300 ease-in-out origin-top-left select-none
+                                            cursor-pointer transition-all duration-200 ease-in-out origin-top-left select-none
                                             ${definitionVisible ? "opacity-100" : "opacity-0"}`}
                                         />
 

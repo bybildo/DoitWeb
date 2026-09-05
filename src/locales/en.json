@@ -152,7 +152,17 @@
     "TeachingMethod": {
         "FlashCards": {
             "title": "Flash Cards",
-            "description": "Classic term → definition review with a memory rating after each card."
+            "description": "Classic term → definition review with a memory rating after each card.",
+            "Done": "Done",
+            "Tracking": {
+                "ToggleLabel": "Track progress",
+                "ToggleOn": "On",
+                "ToggleOff": "Off",
+                "Know": "Know",
+                "DontKnow": "Don't know",
+                "AllDoneTitle": "All done!",
+                "AllDoneSubtitle": "You know all {{count}} cards."
+            }
         },
         "Choosing": {
             "title": "Choosing",

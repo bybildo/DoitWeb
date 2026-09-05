@@ -3,15 +3,21 @@ import AudioButton from "@components/AudioButton";
 import { useTeachingMethodsBuild } from "@contexts/TeachingMethodsContext";
 import { useLearningManager } from "@hooks/useLearningManager";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom";
 
 const STACK_SIZE = 3;
 const ANIM_MS = 300;
 
-type ExitingCard = { card: CardResponse; rotation: number };
+type ExitDirection = "left" | "right";
+type ExitingCard = { card: CardResponse; rotation: number; direction: ExitDirection };
 
 export default function FlashCardsPage() {
+    const { t } = useTranslation();
+    const navigate = useNavigate();
     const { cards, setIndex: setGlobalIndex } = useLearningManager(TeachingMethodsType.FlashCards);
     const { type } = useTeachingMethodsBuild();
+    const { setProgress } = useTeachingMethodsBuild();
 
     const [index, setIndex] = useState(0);
     const [rotations, setRotations] = useState<Record<CardResponse["id"], number>>({});
@@ -21,15 +27,29 @@ export default function FlashCardsPage() {
     const [leaving, setLeaving] = useState(false);
     const [arriving, setArriving] = useState(false);
 
+    const [isTrackingMode, setIsTrackingMode] = useState(false);
+    const [queue, setQueue] = useState<CardResponse[]>([]);
+    const [knownCount, setKnownCount] = useState(0);
+    const trackingInitializedRef = useRef(false);
+
     const timeoutRef = useRef<ReturnType<typeof setTimeout>>(null);
 
     useEffect(() => () => clearTimeout(timeoutRef.current!), []);
 
+    useEffect(() => {
+        if (isTrackingMode && cards && !trackingInitializedRef.current) {
+            setQueue([...cards]);
+            setKnownCount(0);
+            trackingInitializedRef.current = true;
+        }
+    }, [isTrackingMode, cards]);
+
     const getRotation = (id: CardResponse["id"]) => rotations[id] ?? 0;
 
     const flip = () => {
-        if (!cards || isAnimating) return;
-        const id = cards[index].id;
+        const activeCards = isTrackingMode ? queue : cards;
+        if (!activeCards?.length || isAnimating) return;
+        const id = activeCards[0].id;
         setRotations((r) => ({ ...r, [id]: (r[id] ?? 0) + 180 }));
     };
 
@@ -39,7 +59,7 @@ export default function FlashCardsPage() {
 
         setIsAnimating(true);
         setLeaving(false);
-        setExitingCard({ card: cards[index], rotation: getRotation(cards[index].id) });
+        setExitingCard({ card: cards[index], rotation: getRotation(cards[index].id), direction: "right" });
         setIndex(index + 1);
 
         requestAnimationFrame(() => requestAnimationFrame(() => setLeaving(true)));
@@ -66,14 +86,67 @@ export default function FlashCardsPage() {
         }, ANIM_MS);
     };
 
+    const handleKnow = () => {
+        if (!queue.length || isAnimating) return;
+
+        const [current, ...rest] = queue;
+
+        setIsAnimating(true);
+        setLeaving(false);
+        setExitingCard({ card: current, rotation: getRotation(current.id), direction: "right" });
+        setQueue(rest);
+        setKnownCount((c) => c + 1);
+
+        requestAnimationFrame(() => requestAnimationFrame(() => setLeaving(true)));
+
+        timeoutRef.current = setTimeout(() => {
+            setExitingCard(null);
+            setIsAnimating(false);
+        }, ANIM_MS);
+    };
+
+    const handleDontKnow = () => {
+        if (!queue.length || isAnimating) return;
+
+        const [current, ...rest] = queue;
+
+        setIsAnimating(true);
+        setLeaving(false);
+        setExitingCard({ card: current, rotation: getRotation(current.id), direction: "left" });
+        setQueue([...rest, current]);
+        setRotations((r) => ({ ...r, [current.id]: 0 }));
+
+        requestAnimationFrame(() => requestAnimationFrame(() => setLeaving(true)));
+
+        timeoutRef.current = setTimeout(() => {
+            setExitingCard(null);
+            setIsAnimating(false);
+        }, ANIM_MS);
+    };
+
+    const handleToggleTracking = () => {
+        setIsTrackingMode((v) => !v);
+        setIsAnimating(false);
+        setExitingCard(null);
+        setEnteringCard(null);
+    };
+
+    const handleFinishTracking = () => {
+        navigate(-1);
+    };
+
     useEffect(() => {
         const onKeyDown = (e: KeyboardEvent) => {
-            if (e.code === "ArrowRight") next();
-            else if (e.code === "ArrowLeft") prev();
-            else if (e.code === "Space") {
+            if (e.code === "Space") {
                 e.preventDefault();
                 flip();
+                return;
             }
+
+            if (isTrackingMode) return;
+
+            if (e.code === "ArrowRight") next();
+            else if (e.code === "ArrowLeft") prev();
         };
 
         window.addEventListener("keydown", onKeyDown);
@@ -81,8 +154,13 @@ export default function FlashCardsPage() {
     });
 
     useEffect(() => {
-        setGlobalIndex(index);
-    }, [index]);
+        if (!isTrackingMode) {
+            setGlobalIndex(index);
+            setProgress(-1);
+        }
+        else setProgress(trackingProgress);
+        setRotations({});
+    }, [index, isTrackingMode]);
 
     useEffect(() => {
         setIndex(0);
@@ -92,73 +170,144 @@ export default function FlashCardsPage() {
         setEnteringCard(null);
         setLeaving(false);
         setArriving(false);
+        setIsTrackingMode(false);
+        setQueue([]);
+        setKnownCount(0);
+        trackingInitializedRef.current = false;
     }, [type]);
+
+    const isTrackingDone = isTrackingMode && queue.length === 0;
+    const trackingProgress = cards
+        ? cards.length > 0
+            ? Math.round((knownCount / cards.length) * 100)
+            : 0
+        : 0;
+
+    useEffect(() => {
+        if (!isTrackingMode) return;
+        setProgress(trackingProgress);
+    }, [trackingProgress]);
 
     if (!cards?.length) return <div>Loading...</div>;
 
-    const stack = cards.slice(index, index + STACK_SIZE);
-
+    const stack = isTrackingMode
+        ? queue.slice(0, STACK_SIZE)
+        : cards.slice(index, index + STACK_SIZE);
 
     return (
-        <div className="flex min-h-screen items-center justify-center">
+        <div className="relative flex min-h-screen items-center justify-center">
             <div className="flex flex-col items-center gap-6">
                 <div className="relative h-[450px] w-[700px]">
-                    {stack.map((c, pos) => {
-                        const isFront = pos === 0;
-                        const hiddenUnderIncoming = isFront && !!enteringCard;
+                    {isTrackingDone ? (
+                        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4
+                        rounded-3xl bg-primary shadow-default text-center">
+                            <span className="text-3xl font-semibold text-text">{t("TeachingMethod.FlashCards.Tracking.AllDoneTitle")}</span>
+                            <span className="text-hint">{t("TeachingMethod.FlashCards.Tracking.AllDoneSubtitle", { count: knownCount })}</span>
 
-                        return (
-                            <div
-                                key={c.id}
-                                onClick={isFront && !isAnimating ? flip : undefined}
-                                className={`absolute inset-0 transition-transform duration-300 ease-out
-                                    ${isFront ? "cursor-pointer [perspective:100vw]" : "pointer-events-none"}`}
-                                style={{
-                                    transform: `translateY(${pos * 14}px) scale(${1 - pos * 0.05})`,
-                                    zIndex: STACK_SIZE - pos,
-                                    opacity: hiddenUnderIncoming ? 0 : 1,
-                                    transitionProperty: pos === 0 ? "transform" : "transform, opacity",
-                                }}>
-                                <CardFace card={c} rotation={getRotation(c.id)} />
-                            </div>
-                        );
-                    })}
-
-                    {exitingCard && (
-                        <div
-                            className={`absolute inset-0 z-20 transition-all duration-300 ease-in [perspective:100vw]
-                                ${leaving ? "translate-x-[130%] rotate-12 opacity-0" : "translate-x-0 rotate-0 opacity-100"}`}>
-                            <CardFace card={exitingCard.card} rotation={exitingCard.rotation} />
+                            <button
+                                onClick={handleFinishTracking}
+                                className="mt-2 rounded-lg bg-accent px-8 py-2 font-semibold text-white
+                                hover:bg-accent/90 transition-colors">
+                                {t("TeachingMethod.FlashCards.Done")}
+                            </button>
                         </div>
-                    )}
+                    ) : (
+                        <>
+                            {stack.map((c, pos) => {
+                                const isFront = pos === 0;
+                                const hiddenUnderIncoming = isFront && !!enteringCard;
 
-                    {enteringCard && (
-                        <div
-                            className={`absolute inset-0 z-20 transition-all duration-300 ease-out [perspective:100vw]
-                                ${arriving ? "translate-x-0 rotate-0 opacity-100" : "-translate-x-[130%] -rotate-12 opacity-0"}`}>
-                            <CardFace card={enteringCard} rotation={getRotation(enteringCard.id)} />
-                        </div>
+                                return (
+                                    <div
+                                        key={c.id}
+                                        onClick={isFront && !isAnimating ? flip : undefined}
+                                        className={`absolute inset-0 transition-transform duration-300 ease-out
+                                            ${isFront ? "cursor-pointer [perspective:100vw]" : "pointer-events-none"}`}
+                                        style={{
+                                            transform: `translateY(${pos * 14}px) scale(${1 - pos * 0.05})`,
+                                            zIndex: STACK_SIZE - pos,
+                                            opacity: hiddenUnderIncoming ? 0 : 1,
+                                            transitionProperty: pos === 0 ? "transform" : "transform, opacity",
+                                        }}>
+                                        <CardFace card={c} rotation={getRotation(c.id)} />
+                                    </div>
+                                );
+                            })}
+
+                            {exitingCard && (
+                                <div
+                                    className={`absolute inset-0 z-20 transition-all duration-300 ease-in [perspective:100vw]
+                                        ${leaving
+                                            ? exitingCard.direction === "left"
+                                                ? "-translate-x-[130%] -rotate-12 opacity-0"
+                                                : "translate-x-[130%] rotate-12 opacity-0"
+                                            : "translate-x-0 rotate-0 opacity-100"}`}>
+                                    <CardFace card={exitingCard.card} rotation={exitingCard.rotation} />
+                                </div>
+                            )}
+
+                            {enteringCard && (
+                                <div
+                                    className={`absolute inset-0 z-20 transition-all duration-300 ease-out [perspective:100vw]
+                                        ${arriving ? "translate-x-0 rotate-0 opacity-100" : "-translate-x-[130%] -rotate-12 opacity-0"}`}>
+                                    <CardFace card={enteringCard} rotation={getRotation(enteringCard.id)} />
+                                </div>
+                            )}
+                        </>
                     )}
                 </div>
 
-                <div className="flex gap-4">
-                    <button
-                        onClick={prev}
-                        disabled={index === 0}
-                        className="rounded-lg bg-primary shadow-default px-5 py-2 text-accent disabled:opacity-10">
-                        ←
-                    </button>
+                {!isTrackingMode ? (
+                    <div className="flex items-center gap-20">
+                        <button
+                            onClick={prev}
+                            disabled={index === 0}
+                            className="rounded-lg bg-primary shadow-default px-5 py-2 text-accent disabled:opacity-10">
+                            ←
+                        </button>
 
-                    <span className="text-white">
-                        {index + 1} / {cards.length}
-                    </span>
+                        <button
+                            onClick={next}
+                            className="rounded-lg bg-primary shadow-default px-5 py-2 text-accent disabled:opacity-40">
+                            {index === cards.length - 1 ? t("TeachingMethod.FlashCards.Done") : "→"}
+                        </button>
+                    </div>
+                ) : (
+                    <div className="flex items-center gap-20">
+                        <button
+                            onClick={handleDontKnow}
+                            disabled={isTrackingDone || isAnimating}
+                            className="rounded-lg bg-primary shadow-default px-6 py-2 font-semibold text-red-500
+                            disabled:opacity-30 hover:bg-red-50 transition-colors">
+                            ✕ {t("TeachingMethod.FlashCards.Tracking.DontKnow")}
+                        </button>
 
-                    <button
-                        onClick={next}
-                        className="rounded-lg bg-primary shadow-default px-5 py-2 text-accent disabled:opacity-40">
-                        {index === cards.length - 1 ? "Done" : "→"}
-                    </button>
-                </div>
+                        <button
+                            onClick={handleKnow}
+                            disabled={isTrackingDone || isAnimating}
+                            className="rounded-lg bg-primary shadow-default px-6 py-2 font-semibold text-green-600
+                            disabled:opacity-30 hover:bg-green-50 transition-colors">
+                            ✓ {t("TeachingMethod.FlashCards.Tracking.Know")}
+                        </button>
+                    </div>
+                )}
+            </div>
+
+            <div className="absolute bottom-6 left-6 flex items-center gap-3">
+                <span className="text-sm text-text select-none">
+                    {t("TeachingMethod.FlashCards.Tracking.ToggleLabel")}
+                </span>
+                <button
+                    type="button"
+                    onClick={handleToggleTracking}
+                    className={`relative flex h-7 w-12 items-center rounded-full transition-colors duration-200
+                    ${isTrackingMode ? "bg-accent" : "bg-hint/30"}`}
+                >
+                    <span
+                        className={`absolute h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200
+                        ${isTrackingMode ? "translate-x-6" : "translate-x-1"}`}
+                    />
+                </button>
             </div>
         </div>
     );

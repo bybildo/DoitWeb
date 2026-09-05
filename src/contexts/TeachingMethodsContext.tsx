@@ -3,6 +3,7 @@ import type { OptionalCard } from "@app-types/types";
 import { FlipDefinitionIcon } from "@components/icons/flipDef";
 import { FlipMixedIcon } from "@components/icons/flipMixed";
 import { FlipTermIcon } from "@components/icons/flipTerm";
+import CircularProgressBar from "@components/ui/CircularProgressBar";
 import { useCardStatisticsUpdate } from "@hooks/LessonsQueryHooks";
 import { useCardsListLoader } from "@hooks/LessonsQueryHooks";
 import { shuffle } from "@utils/shuffle";
@@ -31,6 +32,7 @@ export function TeachingMethodsProvider({ children }: any) {
     const [isChangeSideAllowed, setIsChangeSideAllowed] = useState(true);
     const [shuffledCards, setShuffledCards] = useState<(CardResponse & { side?: CardSideType })[]>([]);
     const [currentIndex, setCurrentCardIndex] = useState(0);
+    const [progress, setProgress] = useState(-1);
 
     useEffect(() => {
         if (cards && cards.length > 0) {
@@ -128,16 +130,26 @@ export function TeachingMethodsProvider({ children }: any) {
     return (
         <TeachingMethodsContext.Provider value={{
             type: currentCardSide, cards: shuffledCards, currentIndex, setCurrentCardIndex, save, getOptionCardsSet,
-            setIsChangeSideAllowed
+            setIsChangeSideAllowed, setProgress
         }}>
             <div className="absolute ml-[1vw] mt-[0.5vw] flex items-baseline text-[26px] select-none">
-                <span className="font-bold text-text">
-                    {Math.min(currentIndex + 1, cards?.length!)}
-                </span>
-                <span className="ml-1 text-[21px] text-hint">
-                    / {cards?.length}
-                </span>
+                {progress === -1 ?
+                    <>
+                        <span className="font-bold text-text">
+                            {Math.min(currentIndex + 1, cards?.length!)}
+                        </span>
+                        <span className="ml-1 text-[21px] text-hint">
+                            / {cards?.length}
+                        </span>
+                    </> :
+                    <CircularProgressBar
+                        className="w-15 h-15 p-8"
+                        progress={progress}
+                        bgColor="#e5e7eb"
+                        fgColor="var(--color-accent)"
+                    />}
             </div>
+
             {isChangeSideAllowed &&
                 <div className="absolute right-[1vw] top-[0.5vw] flex h-[3vw] w-[3vw] z-10 cursor-pointer select-none items-center justify-center rounded-full 
                 bg-primary shadow-default text-accent transition-shadow duration-200 hover:shadow-default/23"
@@ -159,6 +171,7 @@ type TeachingMethodsContextType = {
     type: TypeOptions
     cards: (CardResponse & { side?: CardSideType })[] | undefined
     currentIndex: number
+    setProgress: (value: number) => void
     setCurrentCardIndex: (index: number) => void
     save: (newStatistics: UpdateCardStatisticsRequest) => Promise<boolean>
     getOptionCardsSet: (length: number) => { card: CardResponse, isCorrect: boolean }[]
