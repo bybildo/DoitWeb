@@ -6,10 +6,12 @@ import FavoriteButton from "@components/FavoriteButton";
 import CalendarIcon from "@components/icons/calendar";
 import CardsSetIcon from "@components/icons/cardsSet";
 import ClockIcon from "@components/icons/clock";
+import InvisibleIcon from "@components/icons/invisible";
 import PersonIcon from "@components/icons/person";
 import PlanetIcon from "@components/icons/planet";
 import SearchIcon from "@components/icons/search";
 import SettingIcon from "@components/icons/setting";
+import VisibleIcon from "@components/icons/visible";
 import ExportLesson from "@components/LessonExportPanel";
 import LessonToolbar from "@components/LessonToolbar";
 import MemorizationTypeSettings from "@components/MemorizationTypeSettings";
@@ -297,6 +299,11 @@ function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) 
     const [query, setQuery] = useState("");
     const [isMemorizationOpen, setIsMemorizationOpen] = useState(false);
 
+    const [isTermVisible, setTermVisible] = useState(true);
+    const [isDefinitionVisible, setDefinitionVisible] = useState(true);
+    const [visibleTerms, setVisibleTerms] = useState<Record<string, boolean>>({});
+    const [visibleDefinitions, setVisibleDefinitions] = useState<Record<string, boolean>>({});
+
     const [activeTab, setActiveTab] = useState<"all" | CardProgressStatusType>("all");
     const { t } = useTranslation();
 
@@ -345,12 +352,45 @@ function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) 
         })
     }
 
+    const toggleTermForCard = (cardId: number) => {
+        setVisibleTerms(prev => ({
+            ...prev,
+            [cardId]: !(prev[cardId] ?? isTermVisible),
+        }));
+    };
+
+    const toggleDefinitionForCard = (cardId: number) => {
+        setVisibleDefinitions(prev => ({
+            ...prev,
+            [cardId]: !(prev[cardId] ?? isDefinitionVisible),
+        }));
+    };
+
+    const handleToggleTermVisibility = () => {
+        setTermVisible(prev => {
+            const next = !prev;
+            setVisibleTerms({});
+            return next;
+        });
+    };
+
+    const handleToggleDefinitionVisibility = () => {
+        setDefinitionVisible(prev => {
+            const next = !prev;
+            setVisibleDefinitions({});
+            return next;
+        });
+    };
+
     const IMAGE_SIZE_CLASSES = {
         small: "h-[4cqw] w-[6cqw]",
         medium: "h-[8cqw] w-[12cqw]",
         large: "h-[14cqw] w-[21cqw]",
         full: "w-full h-auto object-contain"
     };
+
+    const visibleIconClassName = "w-[1.5cqw] aspect-square text-text/30 hover:text-text/50 transition-colors cursor-pointer select-none";
+    const hiddenTextClassName = "text-transparent bg-hint/65 cursor-pointer select-none";
 
     return (
         <div className="flex flex-col gap-lessonG-medium">
@@ -392,14 +432,28 @@ function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) 
                 <div className="grid bg-hint/9 grid-cols-[3cqw_1fr_1.6fr_12cqw_14cqw_14cqw] px-lessonCS-medium py-lessonCS-small 
                 text-lesson-small text-hint font-semibold border-b border-text/5">
                     <p>#</p>
-                    <p>{t("Lesson.Term")}</p>
-                    <p>{t("Lesson.Definition")}</p>
+                    <div className="flex flex-row items-center gap-[0.8cqw]">
+                        <p>{t("Lesson.Term")}</p>
+                        {isTermVisible ?
+                            <InvisibleIcon className={visibleIconClassName} onClick={handleToggleTermVisibility} /> :
+                            <VisibleIcon className={visibleIconClassName} onClick={handleToggleTermVisibility} />}
+                    </div>
+                    <div className="flex flex-row items-center gap-[0.8cqw]">
+                        <p>{t("Lesson.Definition")}</p>
+                        {isDefinitionVisible ?
+                            <InvisibleIcon className={visibleIconClassName} onClick={handleToggleDefinitionVisibility} /> :
+                            <VisibleIcon className={visibleIconClassName} onClick={handleToggleDefinitionVisibility} />}
+                    </div>
                     <p>{t("Lesson.Status")}</p>
                     <p>{t("Lesson.Coefficient")}</p>
                     <p>{t("Lesson.NextRepeat")}</p>
                 </div>
 
                 {filtered.map((cardWithProgress, index) => {
+                    const cardId = cardWithProgress.card.id;
+                    const termVisible = visibleTerms[cardId] ?? isTermVisible;
+                    const definitionVisible = visibleDefinitions[cardId] ?? isDefinitionVisible;
+
                     const status = formateProgressStatus(cardWithProgress.progress.status, cardWithProgress.progress.percent);
 
                     return (
@@ -410,42 +464,63 @@ function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) 
                             <div className="flex flex-col gap-[0.5cqw] py-[0.2cqw]">
                                 {cardWithProgress.card?.term && (
                                     <div className="flex items-center gap-[0.6cqw]">
-                                        <p className="text-lesson-default">{cardWithProgress.card.term}</p>
+                                        <p className={`text-lesson-default transition-colors duration-200 rounded-lesson-small ${termVisible ? "" : hiddenTextClassName}`}
+                                            onClick={termVisible ? undefined : () => toggleTermForCard(cardId)}>
+                                            {cardWithProgress.card.term}
+                                        </p>
                                         {cardWithProgress.card?.termAudioUrl && (
                                             <AudioButton src={cardWithProgress.card.termAudioUrl} />
                                         )}
                                     </div>
                                 )}
                                 {cardWithProgress.card?.termImageUrl && (
-                                    <img
-                                        src={cardWithProgress.card.termImageUrl}
-                                        alt="Term"
-                                        onClick={handleImageLeftClick}
-                                        onContextMenu={handleImageRightClick}
-                                        className={`${IMAGE_SIZE_CLASSES[imageSize]} object-cover rounded-lesson-small border border-hint/20 bg-text/5 
-                                            cursor-pointer hover:brightness-95 transition-all duration-300 ease-in-out origin-top-left select-none`}
-                                    />
+                                    <div className="relative w-fit h-fit">
+                                        <img
+                                            src={cardWithProgress.card.termImageUrl}
+                                            onClick={handleImageLeftClick}
+                                            onContextMenu={handleImageRightClick}
+                                            className={`${IMAGE_SIZE_CLASSES[imageSize]} object-cover rounded-lesson-small border border-hint/20 bg-hint/20 
+                                            cursor-pointer transition-all duration-300 ease-in-out origin-top-left select-none
+                                            ${termVisible ? "opacity-100" : "opacity-0"}`}
+                                        />
+
+                                        <div
+                                            className={`absolute inset-0 rounded-lesson-small bg-hint/75 transition-opacity duration-200
+                                            ${termVisible ? "opacity-0 pointer-events-none" : "opacity-100 cursor-pointer"}`}
+                                            onClick={() => toggleTermForCard(cardId)} />
+                                    </div>
                                 )}
                             </div>
 
                             <div className="flex flex-col gap-[0.5cqw] py-[0.2cqw]">
                                 {cardWithProgress.card?.definition && (
                                     <div className="flex items-center gap-[0.6cqw]">
-                                        <p className="text-lesson-default text-hint">{cardWithProgress.card.definition}</p>
+                                        <p className={`text-lesson-default transition-colors duration-200 rounded-lesson-small ${definitionVisible ? "text-hint" : hiddenTextClassName}`}
+                                            onClick={definitionVisible ? undefined : () => toggleDefinitionForCard(cardId)}>
+                                            {cardWithProgress.card.definition}
+                                        </p>
+
                                         {cardWithProgress.card?.definitionAudioUrl && (
                                             <AudioButton src={cardWithProgress.card.definitionAudioUrl} />
                                         )}
                                     </div>
                                 )}
                                 {cardWithProgress.card?.definitionImageUrl && (
-                                    <img
-                                        src={cardWithProgress.card.definitionImageUrl}
-                                        alt="Definition"
-                                        onClick={handleImageLeftClick}
-                                        onContextMenu={handleImageRightClick}
-                                        className={`${IMAGE_SIZE_CLASSES[imageSize]} object-cover rounded-lesson-small border border-hint/20 bg-text/5
-                                            cursor-pointer hover:brightness-95 transition-all duration-300 ease-in-out origin-top-left select-none`}
-                                    />
+                                    <div className="relative w-fit h-fit">
+                                        <img
+                                            src={cardWithProgress.card.definitionImageUrl}
+                                            onClick={handleImageLeftClick}
+                                            onContextMenu={handleImageRightClick}
+                                            className={`${IMAGE_SIZE_CLASSES[imageSize]} block object-cover rounded-lesson-small border border-hint/20
+                                            cursor-pointer transition-all duration-300 ease-in-out origin-top-left select-none
+                                            ${definitionVisible ? "opacity-100" : "opacity-0"}`}
+                                        />
+
+                                        <div
+                                            className={`absolute inset-0 rounded-lesson-small bg-hint/75 transition-opacity duration-200
+                                            ${definitionVisible ? "opacity-0 pointer-events-none" : "opacity-100 cursor-pointer"}`}
+                                            onClick={() => toggleDefinitionForCard(cardId)} />
+                                    </div>
                                 )}
                             </div>
                             <div>
