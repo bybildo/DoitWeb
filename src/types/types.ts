@@ -40,11 +40,42 @@ export interface AiLessonGeneratorWithFileRequest {
 
 // Свагер не бачить схему
 export interface UpdateLessonImageRequest {
-    lessonId : string;
-    imageFile : File;
+    lessonId: string;
+    imageFile: File;
 }
 
 export interface UploadUserImageRequest {
-    image : File;
+    image: File;
 }
+
+export type ParsedLessonExport = {
+    topic?: string | null;
+    title?: string | null;
+    description?: string | null;
+    lessonImageUrl?: string | null;
+    createdAt?: string | null;
+    tags?: string[] | null;
+    fromLanguage?: string | null;
+    toLanguage?: string | null;
+
+    cards?: (CardResponse & {
+        status?: string | null;
+        stability?: number | null;
+        difficulty?: number | null;
+        nextRepetitionAtUtc?: string | null;
+    })[];
+};
+
+export type ParsedLessonImport = {
+    topic?: string | null;
+    title?: string | null;
+    description?: string | null;
+    lessonImageUrl?: string | null;
+    createdAt?: string | null;
+    tags?: string[] | null;
+    fromLanguage?: string | null;
+    toLanguage?: string | null;
+
+    cards: CardResponse[] | null;
+};
 

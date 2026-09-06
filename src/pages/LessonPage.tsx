@@ -12,7 +12,7 @@ import PlanetIcon from "@components/icons/planet";
 import SearchIcon from "@components/icons/search";
 import SettingIcon from "@components/icons/setting";
 import VisibleIcon from "@components/icons/visible";
-import ExportLesson from "@components/LessonExportPanel";
+import ExportLesson from "@components/ExportLesson";
 import LessonToolbar from "@components/LessonToolbar";
 import MemorizationTypeSettings from "@components/MemorizationTypeSettings";
 import CircularProgressBar from "@components/ui/CircularProgressBar";

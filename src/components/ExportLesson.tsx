@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { LessonResponse } from "@api/dtos";
+import type { ParsedLessonExport } from "@app-types/types";
 
 type ExportFormat = "csv" | "json";
 type SeparatorOption = "default" | "custom";
@@ -90,7 +91,7 @@ export default function ExportLesson({ lesson, onClose }: Props) {
     const jsonOutput = useMemo(() => {
         if (!lesson) return "";
 
-        const result: Record<string, unknown> = {};
+        const result: ParsedLessonExport = {};
 
         if (includeLessonDetails) {
             result.topic = lesson.topic;
@@ -104,7 +105,7 @@ export default function ExportLesson({ lesson, onClose }: Props) {
         }
 
         result.cards = lesson.cards.map(({ card, progress }) => {
-            const cardOutput: Record<string, unknown> = {
+            const cardOutput: NonNullable<ParsedLessonExport["cards"]>[number] = {
                 term: card.term,
                 definition: card.definition,
             };

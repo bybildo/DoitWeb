@@ -4,7 +4,22 @@ import type { AddLessonCreationType } from "@app-types/types";
 import { MAX_TAG_TEXT_LENGTH, MIN_TAG_TEXT_LENGTH } from "@constants/length";
 import { useEffect, useState } from "react";
 
-export function useAddLessonUiLoader(type: AddLessonCreationType, tags: string[], topic: string, setTopic: (v: string) => void) {
+type props =
+    {
+        type: AddLessonCreationType,
+        tags: string[],
+
+        topic: string,
+        setTopic: (v: string) => void
+
+        termLanguageCode: string,
+        setTermLanguageCode: (v: string) => void
+
+        definitionLanguageCode: string,
+        setDefinitionLanguageCode: (v: string) => void
+    }
+
+export function useAddLessonUiLoader({ type, tags, topic, setTopic, termLanguageCode, setTermLanguageCode, definitionLanguageCode, setDefinitionLanguageCode }: props) {
     const [tagSearch, setTagSearch] = useState("");
     const [tagSearchElements, setTagSearchElements] = useState<string[]>([]);
 
@@ -37,22 +52,46 @@ export function useAddLessonUiLoader(type: AddLessonCreationType, tags: string[]
     }, [tagSearch]);
 
     useEffect(() => {
-        if (tagSearch.length === 0) setTagSearchElements([]);
+        const validateTopic = async () => {
+            if (!topic) {
+                if (type === "new") {
+                    const defaultTopics = await getTopicsBySearchAsync("", 1);
+                    if (defaultTopics.length > 0) setTopic(defaultTopics[0]);
+                }
+                return;
+            }
+
+            const searchResult = await getTopicsBySearchAsync(topic, 10);
+            const isValid = searchResult.some(t => t.toLowerCase() === topic.toLowerCase());
+
+            if (!isValid) {
+                const defaultTopics = await getTopicsBySearchAsync("", 1);
+                if (defaultTopics.length > 0) {
+                    setTopic(defaultTopics[0]);
+                }
+            }
+        };
+
+        validateTopic();
+    }, [topic, type]);
+
+    useEffect(() => {
+        if (topicSearch.length === 0) setTopicSearchElements([]);
         if (type != "new") return;
 
         const loadTopic = async () => {
             let result = await getTopicsBySearchAsync(topicSearch, 10);
             setTopicSearchElements(result.slice(0, 4));
-
-            if (topic == "")
-                setTopic(result[0]);
         };
 
         loadTopic();
     }, [topicSearch, type]);
 
     useEffect(() => {
-        if (topic != "Language") return;
+        if (topic !== "Language") {
+            setLanguageCodes([]);
+            return;
+        }
 
         const loadLanguages = async () => {
             var languages = await getLanguagesCodeAsync();
@@ -62,10 +101,24 @@ export function useAddLessonUiLoader(type: AddLessonCreationType, tags: string[]
         loadLanguages();
     }, [topic]);
 
+    useEffect(() => {
+        if (topic === "Language" && languageCodes.length > 0) {
+            const defaultLang = languageCodes.includes("en") ? "en" : languageCodes[0];
+
+            if (!termLanguageCode || !languageCodes.includes(termLanguageCode)) {
+                setTermLanguageCode(defaultLang);
+            }
+
+            if (!definitionLanguageCode || !languageCodes.includes(definitionLanguageCode)) {
+                setDefinitionLanguageCode(defaultLang);
+            }
+        }
+    }, [topic, languageCodes, termLanguageCode, definitionLanguageCode]);
+
     return {
         tagSearch,
         setTagSearch,
-        tagSearchElements,  
+        tagSearchElements,
         topicSearch,
         setTopicSearch,
         topicSearchElements,

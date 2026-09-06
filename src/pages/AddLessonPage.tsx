@@ -18,12 +18,12 @@ import ButtonWithCrossHover from "@components/ui/ButtonWithCrossHover";
 import ButtonWithDropdown from "@components/ButtonWithDropdown";
 import { useAddLessonUiLoader } from "@hooks/useAddLessonUiLoader";
 import { useEffect, useState } from "react";
-import Import from "@components/Import";
-import type { AddLessonCreationType } from "@app-types/types";
+import type { AddLessonCreationType, ParsedLessonImport } from "@app-types/types";
 import { LessonMeshCover } from "@components/CSSMeshGradients";
 import PhotoUpload from "@components/PhotoUpload";
 import CardsToolbar from "@components/CardsToolbar";
 import Spinner from "@components/ui/Spinner";
+import Import from "@components/imports/Import";
 
 type Props = {
     className?: string,
@@ -35,11 +35,13 @@ export default function AddLessonPage({ className = "", type = "new" }: Props) {
     const { title, setTitle, description, errors, setErrors, privacy, setPrivacy, setDescription, cards, swapCards,
         tags, addTag, removeTag, topic, setTopic, termLanguageCode, setTermLanguageCode, definitionLanguageCode,
         setDefinitionLanguageCode, addCards, setType, imageState, handleSetImageState, imageGeneratorRef, setUploadedImage,
-        uploadedImage, translateAll, uploadCardsImagesIsPending } = useAddLessonBuild();
+        uploadedImage, translateAll, uploadCardsImagesIsPending, expandedImport } = useAddLessonBuild();
 
     const { tagSearch, setTagSearch, tagSearchElements, topicSearch, setTopicSearch,
         topicSearchElements, languageCodes, termLanguageCodeSearch, setTermLanguageCodeSearch, definitionLanguageCodeSearch,
-        setDefinitionLanguageCodeSearch } = useAddLessonUiLoader(type, tags, topic, setTopic);
+        setDefinitionLanguageCodeSearch } = useAddLessonUiLoader({
+            type, tags, topic, setTopic, termLanguageCode, setTermLanguageCode, definitionLanguageCode, setDefinitionLanguageCode
+        });
 
     const sectionStyle = "flex flex-col rounded-[1.6cqw] bg-primary shadow-default py-[2.5cqw] px-[3.5cqw]";
 
@@ -52,7 +54,7 @@ export default function AddLessonPage({ className = "", type = "new" }: Props) {
 
     return (
         <div className={`@container relative flex flex-col items-center py-[1vw] ${className}`}>
-            { uploadCardsImagesIsPending &&
+            {uploadCardsImagesIsPending &&
                 <div className="absolute flex flex-row gap-[0.3vw] align-center items-center justify-end right-[1.9vw] top-[-0.5vw]">
                     <Spinner className="w-auto h-[0.8cqw] text-accent" />
                     <p className="text-[0.8vw] text-accent font-semibold">{t("AddLesson.Loading.UploadImage")}</p>
@@ -185,7 +187,8 @@ export default function AddLessonPage({ className = "", type = "new" }: Props) {
                                     <ImportIcon className="w-auto h-[2.8cqw]" />
                                     <p className="text-addLesson-small font-semibold whitespace-nowrap" >{t("AddLesson.CardManagement.Import")}</p>
                                 </SimpleButton>
-                                {isImportOpen && <Import onClose={() => setIsImportOpen(false)} onImport={(cards) => { addCards(cards); setIsImportOpen(false); }} />}
+                                {isImportOpen && <Import onClose={() => setIsImportOpen(false)} onImport={(cards) => { addCards(cards); setIsImportOpen(false); }}
+                                    onExpandedImport={(json: ParsedLessonImport) => { expandedImport(json); setIsImportOpen(false); }} />}
                             </div>
                             <div className="flex flex-row gap-[1.5cqw]">
                                 {topic == "Language" &&

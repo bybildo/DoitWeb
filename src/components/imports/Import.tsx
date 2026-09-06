@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import ImportFromText from "./imports/ImportFromText";
-import ImportFromQuizlet from "./imports/ImportFromQuizlet";
-import GenerateFromAI from "./imports/GenerateFromAI";
+import ImportFromText from "./ImportFromText";
+import ImportFromQuizlet from "./ImportFromQuizlet";
+import GenerateFromAI from "./GenerateFromAI"
 import type { CardResponse } from "@api/dtos";
+import type { ParsedLessonImport } from "@app-types/types";
 
 type ImportMethod = "text" | "quizlet" | "generate" | "file";
 
@@ -23,9 +24,10 @@ const METHODS: MethodConfig[] = [
 type Props = {
     onClose: () => void;
     onImport: (cards: CardResponse[]) => void;
+    onExpandedImport: (json: ParsedLessonImport) => void;
 };
 
-export default function Import({ onClose, onImport }: Props) {
+export default function Import({ onClose, onImport, onExpandedImport }: Props) {
     const { t } = useTranslation();
     const containerRef = useRef<HTMLDivElement>(null);
     const [selectedMethod, setSelectedMethod] = useState<ImportMethod>("text");
@@ -85,7 +87,7 @@ export default function Import({ onClose, onImport }: Props) {
                         <GenerateFromAI onCancel={onClose} onImport={onImport} />
                     )}
                     {selectedMethod === "text" && (
-                        <ImportFromText onCancel={onClose} onImport={onImport} />
+                        <ImportFromText onCancel={onClose} onImport={onImport} onExpandedImport={onExpandedImport} />
                     )}
                     {selectedMethod === "quizlet" && (
                         <ImportFromQuizlet onCancel={onClose} onImport={onImport} />

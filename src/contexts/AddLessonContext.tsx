@@ -1,4 +1,4 @@
-import type { AddLessonCreationType, CardInBuilder, UpdateLessonImageRequest } from "@app-types/types";
+import type { AddLessonCreationType, CardInBuilder, ParsedLessonImport, UpdateLessonImageRequest } from "@app-types/types";
 import type { LessonValidationErrors } from "@domain/validators/AddLessonValidation.type";
 import { PrivacyType, type AddLessonDraftRequest, type AddLessonRequest, type CardRequest, type CardResponse, type TranslatePhraseRequest, type TranslatePhrasesListRequest, type UpdateLessonRequest, type UploadImageRequest, type UploadImageResponse } from "@api/dtos";
 import { validateLesson } from "@domain/validators/AddLessonValidator";
@@ -448,6 +448,43 @@ export function AddLessonProvider({ children }: any) {
         setOperationIsEnd(false);
     }
 
+    function expandedImport(json: ParsedLessonImport) {
+        if (json.title) setTitle(json.title.trim());
+        if (json.description) setDescription(json.description.trim());
+        if (json.topic) setTopic(json.topic.trim());
+
+        if (json.fromLanguage) setTermLanguageCode(json.fromLanguage);
+        if (json.toLanguage) setDefinitionLanguageCode(json.toLanguage);
+
+        if (json.lessonImageUrl) {
+            setUploadedImage(json.lessonImageUrl);
+            setImageState("uploaded");
+        }
+
+        if (json.tags && Array.isArray(json.tags)) {
+            const validTags = json.tags
+                .filter(tag => typeof tag === "string")
+                .map(tag => {
+                    const trimmed = tag.trim();
+                    if (!trimmed) return ""; // Захист від порожніх рядків
+                    return trimmed.charAt(0).toUpperCase() + trimmed.slice(1).toLowerCase();
+                })
+                .filter(tag => 
+                    tag.length >= MIN_TAG_TEXT_LENGTH && 
+                    tag.length <= MAX_TAG_TEXT_LENGTH
+                ); 
+
+            setTags(prevTags => {
+                const combinedTags = Array.from(new Set([...prevTags, ...validTags]));
+                return combinedTags.slice(0, MAX_TAGS_LENGTH);
+            });
+        }
+
+        if (json.cards && Array.isArray(json.cards) && json.cards.length > 0) {
+            addCards(json.cards);
+        }
+    }
+
     useEffect(() => {
         if (type === "new") {
             clearLessonFields();
@@ -484,7 +521,7 @@ export function AddLessonProvider({ children }: any) {
             removeEmptyCards, removeAllCards, removeDuplicates, sortAlphabetically, privacy, setPrivacy, errors, setErrors, swapCards: onSwapCards, tags, addTag, removeTag,
             topic, setTopic, termLanguageCode, setTermLanguageCode, definitionLanguageCode, setDefinitionLanguageCode, saveDraft, deleteDraft, imageState, handleSetImageState,
             imageGeneratorRef, setUploadedImage, uploadedImage, translatePhrase: translate, translateAll, setCardImage, uploadCardsImagesIsPending,
-             updateLesson: updateLessonFunc, deleteLesson: deleteLessonFunc, moveCard
+             updateLesson: updateLessonFunc, deleteLesson: deleteLessonFunc, moveCard, expandedImport
         }}>
             {children}
         </AddLessonContext.Provider>
@@ -546,6 +583,8 @@ type AddLessonContextType = {
     sortAlphabetically: () => void;
     moveCard: (id: string, newIndex: number) => void;
     
+    expandedImport: (json: ParsedLessonImport) => void;
+
     saveLesson: () => Promise<boolean>;
     updateLesson: () => Promise<boolean>;
     deleteLesson: () => Promise<boolean>;

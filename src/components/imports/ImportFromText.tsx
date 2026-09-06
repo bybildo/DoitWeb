@@ -1,3 +1,15 @@
+export type ParsedLessonImport = {
+    topic?: string | null;
+    title?: string | null;
+    description?: string | null;
+    lessonImageUrl?: string | null;
+    createdAt?: string | null;
+    tags?: string[] | null;
+    fromLanguage?: string | null;
+    toLanguage?: string | null;
+    cards: CardResponse[];
+};
+
 import type { CardResponse } from "@api/dtos";
 import CheckIcon from "@components/icons/check";
 import CopyIcon from "@components/icons/copy";
@@ -6,10 +18,14 @@ import { useTranslation } from "react-i18next";
 
 type SeparatorOption = "default" | "custom";
 type ImportFormat = "text" | "json";
+type JsonParseResult =
+    | { type: "simple"; data: CardResponse[] }
+    | { type: "expanded"; data: ParsedLessonImport };
 
 type Props = {
     onCancel: () => void;
     onImport: (cards: CardResponse[]) => void;
+    onExpandedImport: (json: ParsedLessonImport) => void;
 };
 
 const JSON_EXAMPLE = `[
@@ -17,7 +33,7 @@ const JSON_EXAMPLE = `[
   { "term": "Merci", "definition": "Thank you" }
 ]`;
 
-export default function ImportFromText({ onCancel, onImport }: Props) {
+export default function ImportFromText({ onCancel, onImport, onExpandedImport }: Props) {
     const { t } = useTranslation();
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const betweenWordsInputRef = useRef<HTMLInputElement>(null);
@@ -59,14 +75,12 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
     ) => {
         const textarea = ref.current;
         if (!textarea) return;
-
         if (e.key === "Tab") {
             if (format === "json" && ref === textareaRef) return;
             e.preventDefault();
             const start = textarea.selectionStart ?? 0;
             const end = textarea.selectionEnd ?? 0;
             const value = textarea.value;
-
             if (ref === textareaRef) {
                 textarea.value = value.substring(0, start) + "\t" + value.substring(end);
                 textarea.selectionStart = textarea.selectionEnd = start + 1;
@@ -76,7 +90,6 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
                 textarea.selectionStart = textarea.selectionEnd = start + 2;
             }
         }
-
         if (e.key === "Enter") {
             if (ref === textareaRef) return;
             e.preventDefault();
@@ -119,16 +132,13 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
 
         wordSeparator = wordSeparator.replace(/\\t/g, "\t").replace(/\\n/g, "\n");
         cardSeparator = cardSeparator.replace(/\\t/g, "\t").replace(/\\n/g, "\n");
-
         return { wordSeparator, cardSeparator };
     }
 
     function updatePlaceholder() {
         const textarea = textareaRef.current;
         if (!textarea) return;
-
         const { wordSeparator, cardSeparator } = getSeparators();
-
         textarea.placeholder =
             "Term" + wordSeparator + "Definition" + cardSeparator +
             "Term" + wordSeparator + "Definition" + cardSeparator +
@@ -139,7 +149,6 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
     function getCards(isExample: false): CardResponse[];
     function getCards(isExample: boolean): CardResponse[] | void {
         const userInput = textareaRef.current?.value ?? "";
-
         if (userInput === "") {
             if (isExample) setExampleCards([]);
             return isExample ? undefined : [];
@@ -152,7 +161,6 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
             const lines = userInput.split(cardSeparator);
             for (let i = 0; i < lines.length; i++) {
                 const separatorIndex = lines[i].indexOf(wordSeparator);
-
                 if (separatorIndex !== -1) {
                     const term = lines[i].slice(0, separatorIndex);
                     const definition = lines[i].slice(separatorIndex + wordSeparator.length);
@@ -160,7 +168,6 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
                 } else {
                     cards.push({ term: lines[i], definition: "" } as CardResponse);
                 }
-
                 if (isExample && i === 2) {
                     setExampleCards(cards);
                     return;
@@ -172,14 +179,12 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
                 const term = parts[i];
                 const definition = parts[i + 1] ?? "";
                 cards.push({ term, definition } as CardResponse);
-
                 if (isExample && cards.length === 3) {
                     setExampleCards(cards);
                     return;
                 }
             }
         }
-
         if (isExample) {
             setExampleCards(cards);
             return;
@@ -187,28 +192,12 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
         return cards;
     }
 
-    function parseJsonCards(): CardResponse[] {
-        const userInput = textareaRef.current?.value ?? "";
-        if (!userInput.trim()) return [];
-
-        let parsed: unknown;
-        try {
-            parsed = JSON.parse(userInput);
-        } catch {
-            throw new Error(t("Import.Text.JsonInvalid"));
-        }
-
-        if (!Array.isArray(parsed)) {
-            throw new Error(t("Import.Text.JsonNotArray"));
-        }
-
-        return parsed.map((item, index) => {
+    function validateCardsArray(parsedArray: unknown[]): CardResponse[] {
+        return parsedArray.map((item, index) => {
             if (typeof item !== "object" || item === null) {
                 throw new Error(t("Import.Text.JsonInvalidItem", { index: index + 1 }));
             }
-
             const card = item as Record<string, unknown>;
-
             if (
                 !["term", "definition", "termImageUrl", "definitionImageUrl"].every(
                     key =>
@@ -219,7 +208,6 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
             ) {
                 throw new Error(t("Import.Text.JsonInvalidItem", { index: index + 1 }));
             }
-
             return {
                 id: 0,
                 term: card.term as string | null | undefined,
@@ -230,28 +218,81 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
         });
     }
 
-    function parseJson(isExample: boolean): CardResponse[] | void {
+    function parseJsonContent(): JsonParseResult {
+        const userInput = textareaRef.current?.value ?? "";
+        if (!userInput.trim()) return { type: "simple", data: [] };
+
+        let parsed: unknown;
         try {
-            const cards = parseJsonCards();
+            parsed = JSON.parse(userInput);
+        } catch {
+            throw new Error(t("Import.Text.JsonInvalid"));
+        }
+
+        if (Array.isArray(parsed)) {
+            return { type: "simple", data: validateCardsArray(parsed) };
+        }
+
+        if (typeof parsed === "object" && parsed !== null) {
+            const obj = parsed as Record<string, unknown>;
+
+            if (obj.cards !== undefined && obj.cards !== null && !Array.isArray(obj.cards)) {
+                throw new Error(t("Import.Text.JsonNotArray"));
+            }
+
+            const validCards = Array.isArray(obj.cards) ? validateCardsArray(obj.cards) : [];
+
+            return {
+                type: "expanded",
+                data: {
+                    topic: obj.topic as string | null | undefined,
+                    title: obj.title as string | null | undefined,
+                    description: obj.description as string | null | undefined,
+                    lessonImageUrl: obj.lessonImageUrl as string | null | undefined,
+                    createdAt: obj.createdAt as string | null | undefined,
+                    tags: obj.tags as string[] | null | undefined,
+                    fromLanguage: obj.fromLanguage as string | null | undefined,
+                    toLanguage: obj.toLanguage as string | null | undefined,
+                    cards: validCards
+                }
+            };
+        }
+
+        throw new Error(t("Import.Text.JsonNotArray"));
+    }
+
+    function parseJson(isExample: boolean): JsonParseResult | void {
+        try {
+            const result = parseJsonContent();
             setJsonError(null);
+
             if (isExample) {
-                setExampleCards(cards.slice(0, 3));
+                const cardsForPreview = result.type === "simple" ? result.data : result.data.cards;
+                setExampleCards(cardsForPreview.slice(0, 3));
                 return;
             }
-            return cards;
+
+            return result;
         } catch (err: any) {
             setJsonError(err.message);
             if (isExample) setExampleCards([]);
-            return isExample ? undefined : [];
+            return isExample ? undefined : { type: "simple", data: [] };
         }
     }
 
     const handleImportClick = () => {
         if (format === "text") {
-            onImport(getCards(false));
-        } else {
-            const cards = parseJson(false);
+            const cards = getCards(false);
             if (cards && cards.length > 0) onImport(cards);
+        } else {
+            const result = parseJson(false);
+            if (result) {
+                if (result.type === "simple" && result.data.length > 0) {
+                    onImport(result.data);
+                } else if (result.type === "expanded") {
+                    onExpandedImport(result.data);
+                }
+            }
         }
     };
 
@@ -259,9 +300,8 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
         try {
             await navigator.clipboard.writeText(JSON_EXAMPLE);
         } catch {
-            // clipboard access failed silently — still fill the textarea below
-        }
 
+        }
         setExampleCopied(true);
         setTimeout(() => setExampleCopied(false), 1500);
     };
@@ -273,7 +313,6 @@ export default function ImportFromText({ onCancel, onImport }: Props) {
                     <p className="select-none font-default font-semibold text-addLesson-default text-text">
                         {t("Import.Text.Title")}
                     </p>
-
                     <div className="flex items-center gap-[0.3cqw] rounded-[0.8cqw] bg-hint/10 p-[0.3cqw]">
                         <button
                             type="button"
