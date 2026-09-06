@@ -1,10 +1,15 @@
 import type { UploadUserImageRequest } from '@app-types/types';
 import { apiClient } from './client';
-import type { UpdateNameRequest, UpdateUsernameRequest, UserInfoResponse } from './dtos';
+import type { MyUserInfoResponse, ProfileUserInfoResponse, UpdateNameRequest, UpdateUsernameRequest } from './dtos';
 
-export const getMyUserInfoAsync = async () : Promise<UserInfoResponse> => {
-        const response = await apiClient.get('/user/myInfo');
-        return response.data;
+export const getMyUserInfoAsync = async (): Promise<MyUserInfoResponse> => {
+    const response = await apiClient.get('/user/myInfo');
+    return response.data;
+}
+
+export const getUserInfoAsync = async (userId: string): Promise<ProfileUserInfoResponse> => {
+    const response = await apiClient.get('/user/Info/' + userId);
+    return response.data;
 }
 
 export const updateNameAsync = async (request: UpdateNameRequest) => {
@@ -30,7 +35,7 @@ export const updateUserImageAsync = async (data: UploadUserImageRequest) => {
     return response.body;
 };
 
-export const isUsernameExist = async (username: string) : Promise<boolean> => {
+export const isUsernameExist = async (username: string): Promise<boolean> => {
     const response = await apiClient.get(`/user/isUsernameValid/${username}`);
     return response.data;
 }

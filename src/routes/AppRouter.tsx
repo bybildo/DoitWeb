@@ -3,9 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import MenuLayout from "@layout/MenuLayout";
 import HomeCapLayout from "@layout/HomeCapLayout";
 import AddLessonCapLayout from "@layout/AddLassonCapLayout";
-
 import HomePage from "@pages/HomePage";
-import SettingPage from "@pages/SettingPage";
 import AchievementPage from "@pages/AchievementPage";
 import FolderPage from "@pages/FolderPage";
 import MyLessonsPage from "@pages/MyLessonsPage";
@@ -15,6 +13,7 @@ import LessonPage from "@pages/LessonPage";
 import TeachingMethodsRouter from "./TeachingMethodsRouter";
 import { TeachingMethodsProvider } from "@contexts/TeachingMethodsContext";
 import MenuSetingPage from "@pages/Settings/MenuSetingPage";
+import ProfilePage from "@pages/ProfilePage";
 
 export default function AppRouter() {
     return (
@@ -27,6 +26,7 @@ export default function AppRouter() {
                         <Route path="Folders" element={<FolderPage />} />
                         <Route path="Achievement" element={<AchievementPage />} />
                         <Route path="Settings" element={<MenuSetingPage />} />
+                        <Route path="Profile/:userId" element={<ProfilePage />} />
                     </Route>
                     <Route element={<AddLessonCapLayout />}>
                         <Route path="AddLesson" element={<AddLessonPage />} />

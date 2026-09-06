@@ -92,6 +92,10 @@ export default function LessonPage() {
         navigate('/');
     };
 
+    function toAutorProfilePage() {
+        navigate(`/profile/${lesson?.authorId}`);
+    }
+
     useEffect(() => {
         setIsFavorite(lesson?.isFavorite || false);
     }, [lesson]);
@@ -157,7 +161,9 @@ export default function LessonPage() {
                                 </div>
 
                                 <div className="flex flex-row flex-wrap gap-lessonG-large">
-                                    <LessonInformationElement title={t("Lesson.Author")} info={lesson?.authorName} img={lesson?.authorAvatar} SvgElement={PersonIcon} />
+                                    <div className="cursor-pointer" onClick={toAutorProfilePage}>
+                                        <LessonInformationElement title={t("Lesson.Author")} info={lesson?.authorName} img={lesson?.authorAvatar} SvgElement={PersonIcon} />
+                                    </div>
                                     <LessonInformationElement title={t("Lesson.Cards")} info={lesson?.cards?.length + ""} SvgElement={CardsSetIcon} />
                                     {lesson?.lastRepetitionAt ?
                                         <LessonInformationElement title={t("Lesson.LastRepetition")} info={DateFormatter.toAbsolute(lesson?.lastRepetitionAt)} SvgElement={ClockIcon} />

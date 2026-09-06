@@ -23,7 +23,10 @@
         }
     },
     "Cap": {
-        "TextInput": "Search for lessons or topics..."
+        "TextInput": "Search for lessons or topics...",
+        "UserMenu": {
+            "Profile": "Profile"
+        }
     },
     "Menu": {
         "AddLesson": "Add Lesson",
@@ -341,6 +344,18 @@
                 "UsernameTooLong": "Username must be at most {{max}} characters long.",
                 "InvalidUsername": "Username can only contain English letters, numbers, and underscores (_).",
                 "UsernameAlreadyTaken": "Username {{username}} is already taken."
+            }
+        }
+    },
+    "Profile": {
+        "User": {
+            "NotFound": "This user couldn't be found."
+        },
+        "Lessons": {
+            "Sort": {
+                "Newest": "Newest",
+                "Popular": "Popular",
+                "Oldest": "Oldest"
             }
         }
     }

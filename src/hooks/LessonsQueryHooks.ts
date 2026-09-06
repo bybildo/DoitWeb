@@ -1,8 +1,9 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { copyLessonAsync, createLessonAsync, createLessonDraftAsync, deleteLessonAsync, deleteLessonDraftAsync, getAllPopularShortListAsync, getCardsListAsync, getFavoriteLessonsShortListAsync, getLatestLessonsShortListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsDraftShortListAsync, getMyLessonsShortListAsync, getWeekPopularShortListAsync, updateFavorite, updateLearningMemorizationType, updateLessonAsync, updateLessonImageAsync } from "@api/lessonsApi";
+import { copyLessonAsync, createLessonAsync, createLessonDraftAsync, deleteLessonAsync, deleteLessonDraftAsync, getAllPopularShortListAsync, getCardsListAsync, getFavoriteLessonsShortListAsync, getLatestLessonsShortListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsDraftShortListAsync, getMyLessonsShortListAsync, getUserLessonShortListAsync, getWeekPopularShortListAsync, updateFavorite, updateLearningMemorizationType, updateLessonAsync, updateLessonImageAsync } from "@api/lessonsApi";
 import { updateCardStatisticsAsync } from "@api/lessonsApi";
 import { t } from "i18next";
 import { UploadCardsImages } from "@api/imageApi";
+import type { GetUserShortListRequest } from "@api/dtos";
 
 export function useMyLessonShortListLoader(limit: number | null = null) {
     return useQuery({
@@ -26,6 +27,20 @@ export function useMyLessonDraftShortListLoader(limit: number | null = null) {
         retry: false,
         staleTime: 0,
         gcTime: 1000 * 60 * 10,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
+    });
+}
+
+export function useProfileShortListLoader(request: GetUserShortListRequest) {
+    return useQuery({
+        queryKey: ['lessons', 'shortList', request.userId, request.sortType, request.limit],
+        queryFn: () => getUserLessonShortListAsync(request),
+
+        retry: false,
+        staleTime: 0,
+        gcTime: 1000 * 60 * 10,
+        placeholderData: keepPreviousData,
         refetchOnWindowFocus: false,
         refetchOnReconnect: false,
     });

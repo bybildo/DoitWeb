@@ -1,11 +1,16 @@
 import type { UpdateLessonImageRequest } from '@app-types/types';
 import { apiClient } from './client';
-import type { AddLessonDraftRequest, AddLessonRequest, CardResponse, CopyLessonRequest, LessonDraftResponse, LessonResponse, LessonsShortListResponse, UpdateCardStatisticsRequest, UpdateFavoriteRequest, UpdateLearningMemorizationRequest, UpdateLessonRequest } from './dtos';
+import type { AddLessonDraftRequest, AddLessonRequest, CardResponse, CopyLessonRequest, GetUserShortListRequest, LessonDraftResponse, LessonResponse, LessonsShortListResponse, UpdateCardStatisticsRequest, UpdateFavoriteRequest, UpdateLearningMemorizationRequest, UpdateLessonRequest } from './dtos';
 
 export const getMyLessonsShortListAsync = async (limit: number | null): Promise<LessonsShortListResponse[]> => {
     const response = await apiClient.get<LessonsShortListResponse[]>(`/lessons/list/myShortList`, { params: { limit } });
     return response.data;
 };
+
+export const getUserLessonShortListAsync = async (request: GetUserShortListRequest): Promise<LessonsShortListResponse[]> => {
+    const response = await apiClient.post<LessonsShortListResponse[]>(`/lessons/list/userShortList`,  request);
+    return response.data;
+}
 
 export const getMyLessonsDraftShortListAsync = async (limit: number | null): Promise<LessonsShortListResponse[]> => {
     const response = await apiClient.get<LessonsShortListResponse[]>(`/lessons/list/myDraftList`, { params: { limit } });

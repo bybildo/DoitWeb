@@ -26,6 +26,12 @@ export enum PrivacyType {
   Private = "Private",
 }
 
+export enum LessonSortType {
+  Newest = "Newest",
+  Popular = "Popular",
+  Oldest = "Oldest",
+}
+
 export enum LearningMemorizationType {
   Quick = "Quick",
   Standard = "Standard",
@@ -162,6 +168,14 @@ export interface DraftCard {
   definitionImageUrl?: string | null;
 }
 
+export interface GetUserShortListRequest {
+  /** @format uuid */
+  userId: string;
+  sortType?: LessonSortType;
+  /** @format int32 */
+  limit?: number;
+}
+
 export interface GoogleTokenRequest {
   /** @minLength 1 */
   googleToken: string;
@@ -232,6 +246,26 @@ export interface LessonsShortListResponse {
   openedAt?: string | null;
   /** @format int32 */
   progress?: number | null;
+}
+
+export interface MyUserInfoResponse {
+  /** @minLength 1 */
+  name: string;
+  /** @minLength 1 */
+  username: string;
+  /** @minLength 1 */
+  email: string;
+  /** @minLength 1 */
+  imageUrl: string;
+}
+
+export interface ProfileUserInfoResponse {
+  /** @minLength 1 */
+  name: string;
+  /** @minLength 1 */
+  username: string;
+  /** @minLength 1 */
+  imageUrl: string;
 }
 
 export interface QuizletExportRequest {
@@ -365,15 +399,4 @@ export interface UploadImageResponse {
   key: string;
   /** @minLength 1 */
   url: string;
-}
-
-export interface UserInfoResponse {
-  /** @minLength 1 */
-  name: string;
-  /** @minLength 1 */
-  username: string;
-  /** @minLength 1 */
-  email: string;
-  /** @minLength 1 */
-  imageUrl: string;
 }
