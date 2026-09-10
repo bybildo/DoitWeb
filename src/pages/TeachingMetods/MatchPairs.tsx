@@ -25,7 +25,7 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 export default function MatchPairs() {
-    const { batchCards, advanceIndex, submitResult } = useMatchingManager(TeachingMethodsType.Matching, MATCH_LENGTH);
+    const { batchCards, advanceIndex, submitResult } = useMatchingManager({ methodType: TeachingMethodsType.Matching, batchSize: MATCH_LENGTH});
 
     const startTimeRef = useRef(Date.now());
     const mistakesRef = useRef<Record<number, number>>({});

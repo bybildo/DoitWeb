@@ -14,7 +14,7 @@ type RoundData = {
 
 export default function TrueOrFalse() {
     const { t } = useTranslation();
-    const { card, optionCards, sumbitAndNext } = useLearningManager(TeachingMethodsType.TrueOrFalse, 2);
+    const { card, optionCards, sumbitAndNext } = useLearningManager({methodType: TeachingMethodsType.TrueOrFalse,optionsLength: 2});
 
     const startTimeRef = useRef(Date.now());
     

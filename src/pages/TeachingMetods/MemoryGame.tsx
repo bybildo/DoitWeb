@@ -31,7 +31,7 @@ function shuffle<T>(arr: T[]): T[] {
 
 export default function MemoryGame() {
     const { t } = useTranslation();
-    const { optionCards, nextCard } = useLearningManager(TeachingMethodsType.Memory ?? 'Memory', PAIRS_COUNT);
+    const { optionCards, nextCard } = useLearningManager({ methodType: TeachingMethodsType.Memory ?? 'Memory',optionsLength: PAIRS_COUNT});
 
     const { setIsChangeSideAllowed } = useTeachingMethodsBuild();
     setIsChangeSideAllowed(false);

@@ -1,6 +1,6 @@
 import type { UpdateLessonImageRequest } from '@app-types/types';
 import { apiClient } from './client';
-import type { AddLessonDraftRequest, AddLessonRequest, CardResponse, CopyLessonRequest, GetUserShortListRequest, LessonDraftResponse, LessonResponse, LessonsShortListResponse, UpdateCardStatisticsRequest, UpdateFavoriteRequest, UpdateLearningMemorizationRequest, UpdateLessonRequest } from './dtos';
+import type { AddLessonDraftRequest, AddLessonRequest, CardFsrsTeachingResponse, CardResponse, CopyLessonRequest, FsrsSessionResponse, GetFsrsCardsRequest, GetUserShortListRequest, LessonDraftResponse, LessonResponse, LessonsShortListResponse, UpdateCardStatisticsRequest, UpdateFavoriteRequest, UpdateLearningMemorizationRequest, UpdateLessonRequest } from './dtos';
 
 export const getMyLessonsShortListAsync = async (limit: number | null): Promise<LessonsShortListResponse[]> => {
     const response = await apiClient.get<LessonsShortListResponse[]>(`/lessons/list/myShortList`, { params: { limit } });
@@ -81,10 +81,21 @@ export const getCardsListAsync = async (id: string): Promise<CardResponse[]> => 
     return response.data;
 }
 
+export const getFsrsCardsListAsync = async (request: GetFsrsCardsRequest): Promise<FsrsSessionResponse> => {
+     const response = (await apiClient.post(`/lessons/cardsFSRS`, request));
+    return response.data;
+}
+
 export const updateCardStatisticsAsync = async (data: UpdateCardStatisticsRequest): Promise<boolean> => {
     const response = await apiClient.patch(`/statistics`, data);
     return response.data;
 };;
+
+export const updateFsrsCardStatisticsAsync = async (data: UpdateCardStatisticsRequest): Promise<boolean> => {
+    const response = await apiClient.patch(`/statistics/fsrs`, data);
+    return response.data;
+};;
+
 
 export const createLessonDraftAsync = async (data: AddLessonDraftRequest) => {
     const response = await apiClient.post('/lessons/drafts', data);

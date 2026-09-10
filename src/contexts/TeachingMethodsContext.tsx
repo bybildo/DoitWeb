@@ -136,10 +136,10 @@ export function TeachingMethodsProvider({ children }: any) {
                 {progress === -1 ?
                     <>
                         <span className="font-bold text-text">
-                            {Math.min(currentIndex + 1, cards?.length!)}
+                            {Math.min(currentIndex + 1, cards?.length ?? 1)}
                         </span>
                         <span className="ml-1 text-[21px] text-hint">
-                            / {cards?.length}
+                            / {cards?.length ?? 0}
                         </span>
                     </> :
                     <CircularProgressBar
@@ -164,17 +164,17 @@ export function TeachingMethodsProvider({ children }: any) {
     );
 }
 
-const TeachingMethodsContext = createContext<TeachingMethodsContextType | null>(null);
+export const TeachingMethodsContext = createContext<TeachingMethodsContextType | null>(null);
 
 type TeachingMethodsContextType = {
     setIsChangeSideAllowed: (value: boolean) => void
     type: TypeOptions
     cards: (CardResponse & { side?: CardSideType })[] | undefined
     currentIndex: number
-    setProgress: (value: number) => void
     setCurrentCardIndex: (index: number) => void
     save: (newStatistics: UpdateCardStatisticsRequest) => Promise<boolean>
     getOptionCardsSet: (length: number) => { card: CardResponse, isCorrect: boolean }[]
+    setProgress: (value: number) => void
 };
 
 export const useTeachingMethodsBuild = () => {

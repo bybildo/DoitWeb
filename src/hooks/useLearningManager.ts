@@ -1,10 +1,29 @@
 import type { OptionalCard } from "@app-types/types";
 import { CardSideType, type CardResponse, type TeachingMethodsType, type UpdateCardStatisticsRequest } from "@api/dtos";
-import { useTeachingMethodsBuild } from "@contexts/TeachingMethodsContext";
-import { useEffect, useMemo, useState } from 'react';
+import { TeachingMethodsContext, useTeachingMethodsBuild } from "@contexts/TeachingMethodsContext";
+import { useContext, useEffect, useMemo, useState } from 'react';
+import { FSRSTeachingMethodContext } from "@contexts/FSRSTeachingMethodContext";
 
-export function useLearningManager(methodType: TeachingMethodsType, optionsLength: number = -1) {
-    const { cards, currentIndex, setCurrentCardIndex, save, getOptionCardsSet } = useTeachingMethodsBuild();
+type Props = {
+    methodType: TeachingMethodsType,
+    optionsLength?: number
+}
+
+export function useLearningManager({ methodType, optionsLength = -1 }: Props) {
+    const standardCtx = useContext(TeachingMethodsContext);
+    const fsrsCtx = useContext(FSRSTeachingMethodContext);
+
+    const ctx = standardCtx ?? fsrsCtx;
+    
+    if (!ctx) {
+        throw new Error("useLearningManager must be used within TeachingMethodsProvider or FSRSTeachingMethodsProvider");
+    }
+    
+    const isFsrsMode = fsrsCtx !== null;
+    const type = standardCtx?.type ?? "term";
+    const setProgress = standardCtx?.setProgress ?? (() => { });
+
+    const { cards, currentIndex, setCurrentCardIndex, save, getOptionCardsSet } = ctx;
 
     const card = cards?.[currentIndex];
     const [optionCards, setOptionCards] = useState<OptionalCard[]>([]);
@@ -50,7 +69,7 @@ export function useLearningManager(methodType: TeachingMethodsType, optionsLengt
         return result;
     }
 
-    return { card, cards, optionCards, nextCard, prevCard, sumbitResult, sumbitAndNext, setIndex: setCurrentCardIndex };
+    return { card, cards, optionCards, nextCard, prevCard, sumbitResult, sumbitAndNext, setIndex: setCurrentCardIndex, type, setProgress, isFsrsMode };
 }
 
 type Card = CardResponse & { side?: CardSideType };
@@ -85,7 +104,12 @@ function buildBatches(cards: Card[], batchSize: number): Card[][] {
     return batches;
 }
 
-export function useMatchingManager(methodType: TeachingMethodsType, batchSize: number) {
+type PropsMatch = {
+    methodType: TeachingMethodsType,
+    batchSize?: number
+}
+
+export function useMatchingManager({ methodType, batchSize = 3 }: PropsMatch) {
     const { cards, currentIndex, setCurrentCardIndex, save } = useTeachingMethodsBuild();
 
     const batches = useMemo(() => {
@@ -113,7 +137,7 @@ export function useMatchingManager(methodType: TeachingMethodsType, batchSize: n
     }, [boundaries, currentIndex]);
 
     const batchCards = useMemo(() => batches[batchIndex] ?? [], [batches, batchIndex]);
-    
+
     function advanceIndex(matchedSoFar: number, batchTotal: number) {
         const startBoundary = boundaries[batchIndex] ?? 0;
         const nextIdx = batchIndex + 1;

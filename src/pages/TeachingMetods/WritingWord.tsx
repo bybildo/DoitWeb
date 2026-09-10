@@ -24,7 +24,7 @@ type Props = {
 }
 
 export default function WritingWord({ type = "default" }: Props) {
-    const { card, sumbitResult, nextCard } = useLearningManager(type === "default" ? TeachingMethodsType.Writing : TeachingMethodsType.AuditionWriting);
+    const { card, sumbitResult, nextCard } = useLearningManager({ methodType: type === "default" ? TeachingMethodsType.Writing : TeachingMethodsType.AuditionWriting});
 
     const containerRef = useRef<HTMLDivElement>(null);
     const backspaceIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);

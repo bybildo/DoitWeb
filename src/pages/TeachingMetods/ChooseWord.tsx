@@ -12,7 +12,7 @@ type Props = {
 }
 
 export default function ChooseWord({ type = "default" }: Props) {
-    const { card, optionCards, sumbitAndNext, nextCard } = useLearningManager(type === "default" ? TeachingMethodsType.Choosing : TeachingMethodsType.AuditionChoosing, OPTIONS_LENGTH);
+    const { card, optionCards, sumbitAndNext, nextCard } = useLearningManager({ methodType: type === "default" ? TeachingMethodsType.Choosing : TeachingMethodsType.AuditionChoosing, optionsLength: OPTIONS_LENGTH});
 
     const startTimeRef = useRef(Date.now());
     const audioRef = useRef<HTMLAudioElement | null>(null);

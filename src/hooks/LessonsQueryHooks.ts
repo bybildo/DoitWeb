@@ -1,9 +1,9 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { copyLessonAsync, createLessonAsync, createLessonDraftAsync, deleteLessonAsync, deleteLessonDraftAsync, getAllPopularShortListAsync, getCardsListAsync, getFavoriteLessonsShortListAsync, getLatestLessonsShortListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsDraftShortListAsync, getMyLessonsShortListAsync, getUserLessonShortListAsync, getWeekPopularShortListAsync, updateFavorite, updateLearningMemorizationType, updateLessonAsync, updateLessonImageAsync } from "@api/lessonsApi";
+import { copyLessonAsync, createLessonAsync, createLessonDraftAsync, deleteLessonAsync, deleteLessonDraftAsync, getAllPopularShortListAsync, getCardsListAsync, getFavoriteLessonsShortListAsync, getFsrsCardsListAsync, getLatestLessonsShortListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsDraftShortListAsync, getMyLessonsShortListAsync, getUserLessonShortListAsync, getWeekPopularShortListAsync, updateFavorite, updateFsrsCardStatisticsAsync, updateLearningMemorizationType, updateLessonAsync, updateLessonImageAsync } from "@api/lessonsApi";
 import { updateCardStatisticsAsync } from "@api/lessonsApi";
 import { t } from "i18next";
 import { UploadCardsImages } from "@api/imageApi";
-import type { GetUserShortListRequest } from "@api/dtos";
+import type { GetFsrsCardsRequest, GetUserShortListRequest } from "@api/dtos";
 
 export function useMyLessonShortListLoader(limit: number | null = null) {
     return useQuery({
@@ -199,6 +199,20 @@ export function useCardsListLoader(lessonId: string) {
     });
 }
 
+export function useFsrsCardsListLoader(request: GetFsrsCardsRequest) {
+    return useQuery({
+        queryKey: ["fsrs-cards", request.lessonId, request.isQuotaIgnored], 
+        queryFn: () => getFsrsCardsListAsync(request),
+
+        enabled: !!request.lessonId,
+        retry: false,
+        staleTime: 0,
+        gcTime: 0,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
+    });
+}
+
 export function useCardStatisticsUpdate(lessonId: string) {
     const queryClient = useQueryClient();
 
@@ -209,6 +223,23 @@ export function useCardStatisticsUpdate(lessonId: string) {
                 queryKey: ['cards', lessonId],
             });
 
+            queryClient.invalidateQueries({
+                queryKey: ['lessons', lessonId],
+            });
+
+            queryClient.invalidateQueries({
+                queryKey: ['lessons', 'shortList'],
+            });
+        },
+    });
+}
+
+export function useFsrsCardStatisticsUpdate(lessonId: string) {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: updateFsrsCardStatisticsAsync,
+        onSuccess: () => {
             queryClient.invalidateQueries({
                 queryKey: ['lessons', lessonId],
             });

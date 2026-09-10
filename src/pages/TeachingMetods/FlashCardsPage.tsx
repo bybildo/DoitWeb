@@ -15,9 +15,7 @@ type ExitingCard = { card: CardResponse; rotation: number; direction: ExitDirect
 export default function FlashCardsPage() {
     const { t } = useTranslation();
     const navigate = useNavigate();
-    const { cards, setIndex: setGlobalIndex } = useLearningManager(TeachingMethodsType.FlashCards);
-    const { type } = useTeachingMethodsBuild();
-    const { setProgress } = useTeachingMethodsBuild();
+    const { cards, setIndex: setGlobalIndex, type, setProgress, isFsrsMode } = useLearningManager({ methodType: TeachingMethodsType.FlashCards });
 
     const [index, setIndex] = useState(0);
     const [rotations, setRotations] = useState<Record<CardResponse["id"], number>>({});
@@ -219,7 +217,7 @@ export default function FlashCardsPage() {
 
                                 return (
                                     <div
-                                        key={c.id}
+                                        key={isTrackingMode ? c.id : `${c.id}-${index + pos}`}
                                         onClick={isFront && !isAnimating ? flip : undefined}
                                         className={`absolute inset-0 transition-transform duration-300 ease-out
                                             ${isFront ? "cursor-pointer [perspective:100vw]" : "pointer-events-none"}`}
@@ -293,22 +291,24 @@ export default function FlashCardsPage() {
                 )}
             </div>
 
-            <div className="absolute bottom-6 left-6 flex items-center gap-3">
-                <span className="text-sm text-text select-none">
-                    {t("TeachingMethod.FlashCards.Tracking.ToggleLabel")}
-                </span>
-                <button
-                    type="button"
-                    onClick={handleToggleTracking}
-                    className={`relative flex h-7 w-12 items-center rounded-full transition-colors duration-200
+            {!isFsrsMode && (
+                <div className="absolute bottom-6 left-6 flex items-center gap-3">
+                    <span className="text-sm text-text select-none">
+                        {t("TeachingMethod.FlashCards.Tracking.ToggleLabel")}
+                    </span>
+                    <button
+                        type="button"
+                        onClick={handleToggleTracking}
+                        className={`relative flex h-7 w-12 items-center rounded-full transition-colors duration-200
                     ${isTrackingMode ? "bg-accent" : "bg-hint/30"}`}
-                >
-                    <span
-                        className={`absolute h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200
+                    >
+                        <span
+                            className={`absolute h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-200
                         ${isTrackingMode ? "translate-x-6" : "translate-x-1"}`}
-                    />
-                </button>
-            </div>
+                        />
+                    </button>
+                </div>
+            )}
         </div>
     );
 }

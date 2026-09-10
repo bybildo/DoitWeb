@@ -11,6 +11,7 @@
  */
 
 export enum TeachingMethodsType {
+  FSRS = "FSRS",
   FlashCards = "FlashCards",
   Choosing = "Choosing",
   Writing = "Writing",
@@ -115,6 +116,12 @@ export interface AiLessonGeneratorRequest {
   pictureUrl?: string | null;
 }
 
+export interface CardFsrsTeachingResponse {
+  card: CardResponse;
+  teachingMethod: TeachingMethodsType;
+  status: CardProgressStatusType;
+}
+
 export interface CardProgressResponse {
   status: CardProgressStatusType;
   /** @format double */
@@ -166,6 +173,17 @@ export interface DraftCard {
   termImageUrl?: string | null;
   definition?: string | null;
   definitionImageUrl?: string | null;
+}
+
+export interface FsrsSessionResponse {
+  queue: CardFsrsTeachingResponse[];
+  allCards: CardResponse[];
+}
+
+export interface GetFsrsCardsRequest {
+  /** @format uuid */
+  lessonId: string;
+  isQuotaIgnored?: boolean;
 }
 
 export interface GetUserShortListRequest {

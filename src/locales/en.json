@@ -153,6 +153,10 @@
         }
     },
     "TeachingMethod": {
+        "FSRS": {
+            "title": "FSRS",
+            "description": "A smart spaced-repetition method that schedules each card at the optimal time for long-term retention."
+        },
         "FlashCards": {
             "title": "Flash Cards",
             "description": "Classic term → definition review with a memory rating after each card.",

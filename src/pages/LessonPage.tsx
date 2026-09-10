@@ -462,6 +462,9 @@ function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) 
 
                     const status = formateProgressStatus(cardWithProgress.progress.status, cardWithProgress.progress.percent);
 
+                    const nextRepetitionAt = cardWithProgress.progress.nextRepetitionAt;
+                    const isFutureRepetition = nextRepetitionAt ? new Date(nextRepetitionAt) > new Date() : false;
+
                     return (
                         <div key={index} className="grid grid-cols-[3cqw_1fr_1.6fr_12cqw_14cqw_14cqw] items-center px-lessonCS-medium
                      py-lessonCS-small border-b border-text/5 last:border-b-0">
@@ -546,9 +549,10 @@ function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) 
                                 <p className="text-lesson-small font-semibold">{cardWithProgress.progress.percent}%</p>
                             </div>
 
-                            <p className={`text-lesson-small ${cardWithProgress.progress.nextRepetitionAt ? "text-red-500 font-semibold" : "text-hint"}`}>
-                                {cardWithProgress.progress.nextRepetitionAt ?
-                                    DateFormatter.toNearest(cardWithProgress.progress.nextRepetitionAt) : "—"}
+                            <p className={`text-lesson-small ${nextRepetitionAt ? isFutureRepetition ?
+                                "text-green-500 font-semibold" : "text-red-500 font-semibold" : "text-hint"}`}>
+                                {nextRepetitionAt ?
+                                    DateFormatter.toNearest(nextRepetitionAt) : "—"}
                             </p>
                         </div>
                     )
