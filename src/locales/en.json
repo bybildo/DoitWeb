@@ -205,6 +205,18 @@
             "findPairs": "Find a pair",
             "startNow": "Start now"
         },
+        "CompleteSentence": {
+            "title": "Completion",
+            "description": "Fill in the missing word to complete the sentence.",
+            "Check": "Check",
+            "CorrectAnswerShown": "Here's the correct answer."
+        },
+        "RestoreOrder": {
+            "title": "Ordering",
+            "description": "Put the words in the correct order.",
+            "Check": "Check",
+            "CorrectOrderShown": "Here's the correct order."
+        },
         "Process": {
             "dontKnow": "I don't know"
         }

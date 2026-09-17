@@ -20,6 +20,8 @@ export enum TeachingMethodsType {
   Matching = "Matching",
   TrueOrFalse = "TrueOrFalse",
   Memory = "Memory",
+  RestoreOrder = "RestoreOrder",
+  CompleteSentence = "CompleteSentence",
 }
 
 export enum PrivacyType {
@@ -154,6 +156,10 @@ export interface CardResponse {
   termAudioUrl?: string | null;
   definitionImageUrl?: string | null;
   definitionAudioUrl?: string | null;
+  /** @format int32 */
+  termWordCount: number;
+  /** @format int32 */
+  definitionWordCount: number;
 }
 
 export interface CardWithProgressResponse {

@@ -51,7 +51,7 @@ export function TeachingMethodsProvider({ children }: any) {
                 startOver(shuffle(cards.map(card => ({
                     ...card, term: card.definition, definition: card.term,
                     termImageUrl: card.definitionImageUrl, definitionImageUrl: card.termImageUrl, side: CardSideType.Definition,
-                    definitionAudioUrl: card.termAudioUrl, termAudioUrl: card.definitionAudioUrl
+                    definitionAudioUrl: card.termAudioUrl, termAudioUrl: card.definitionAudioUrl, definitionWordCount: card.termWordCount, termWordCount: card.definitionWordCount
                 }))));
             else if (currentSide === TypeOptions.Mixed) {
                 const shaffledCards = shuffle([...cards]);
@@ -59,7 +59,7 @@ export function TeachingMethodsProvider({ children }: any) {
                     .map(card => ({
                         ...card, term: card.definition, definition: card.term,
                         termImageUrl: card.definitionImageUrl, definitionImageUrl: card.termImageUrl, side: CardSideType.Definition,
-                        definitionAudioUrl: card.termAudioUrl, termAudioUrl: card.definitionAudioUrl
+                        definitionAudioUrl: card.termAudioUrl, termAudioUrl: card.definitionAudioUrl, definitionWordCount: card.termWordCount, termWordCount: card.definitionWordCount
                     }));
                 const secondHalfCards = shaffledCards.slice(Math.floor(shaffledCards.length / 2))
                     .map(card => ({ ...card, side: CardSideType.Term }));
