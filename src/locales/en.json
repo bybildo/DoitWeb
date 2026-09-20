@@ -374,5 +374,30 @@
                 "Oldest": "Oldest"
             }
         }
+    },
+    "Search": {
+        "SearchIn": "Search in",
+        "SelectAll": "Select all",
+        "DeselectAll": "Deselect all",
+        "InteractedOnly": "Only among studied",
+        "SearchButton": "Search",
+        "NoResults": "No results",
+        "ResultsTitle": "Search results",
+        "SectionsSuffix": "sections",
+        "PlaceholderMark": "placeholder",
+        "PlaceholderDescription": "Placeholder description",
+        "PlaceholderActivity": "Activity: placeholder",
+        "Categories": {
+            "Lessons": "Lessons",
+            "Topics": "Topics",
+            "Tags": "Tags",
+            "Users": "Users",
+            "Collocations": "Collocations"
+        },
+        "Collocation": {
+            "Lesson": "Lesson",
+            "Next": "Next",
+            "NotStudied": "Not studied yet"
+        }
     }
 }

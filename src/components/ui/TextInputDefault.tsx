@@ -9,10 +9,11 @@ type Props = {
     icon?: ComponentType<SVGProps<SVGSVGElement>>,
     type?: "shadow" | "outline",
     children?: ReactNode;
-
+    onFocus?: () => void;
+    onKeyDown?: (event: React.KeyboardEvent<HTMLInputElement>) => void;
 }
 
-export default function TextInputDefault({ className, leftIconClassName, children, placeholder, value = "", onChange = () => { },
+export default function TextInputDefault({ className, leftIconClassName, children, placeholder, value = "", onChange = () => { }, onFocus = () => { }, onKeyDown = () => { },
     icon: Icon, type = "shadow" }: Props) {
     return (
         <div className={`relative rounded-[0.7vw] bg-primary text-text p-[0.7vw] gap-[0.4vw]
@@ -24,6 +25,8 @@ export default function TextInputDefault({ className, leftIconClassName, childre
                 placeholder={placeholder}
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
+                onFocus={onFocus}
+                onKeyDown={onKeyDown}
                 className="w-full outline-none bg-transparent text-default caret-text/40 placeholder:text-hint/90"
             />
             {children}

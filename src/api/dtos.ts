@@ -118,6 +118,17 @@ export interface AiLessonGeneratorRequest {
   pictureUrl?: string | null;
 }
 
+export interface CardForSearchResponse {
+  card: CardResponse;
+  hasStatistic?: boolean;
+  /** @format int32 */
+  progress?: number;
+  /** @format date-time */
+  due?: string;
+  /** @format uuid */
+  lessonId?: string | null;
+}
+
 export interface CardFsrsTeachingResponse {
   card: CardResponse;
   teachingMethod: TeachingMethodsType;
@@ -284,6 +295,8 @@ export interface MyUserInfoResponse {
 }
 
 export interface ProfileUserInfoResponse {
+  /** @format uuid */
+  id: string;
   /** @minLength 1 */
   name: string;
   /** @minLength 1 */
@@ -295,6 +308,29 @@ export interface ProfileUserInfoResponse {
 export interface QuizletExportRequest {
   /** @minLength 1 */
   quizletPath: string;
+}
+
+export interface SearchRequest {
+  /** @format int32 */
+  skip?: number;
+  /** @format int32 */
+  take?: number;
+  /** @minLength 1 */
+  text: string;
+  interactedOnly?: boolean;
+  sortType?: LessonSortType;
+}
+
+export interface SearchTagsRequest {
+  text?: string | null;
+  /** @format int32 */
+  limit?: number;
+}
+
+export interface SearchTopicRequest {
+  text?: string | null;
+  /** @format int32 */
+  limit?: number;
 }
 
 export interface ShortUserInfoResponse {
@@ -311,9 +347,27 @@ export interface TagResponse {
   text: string;
 }
 
+export interface TagSearchResponse {
+  /** @format int64 */
+  id: number;
+  /** @minLength 1 */
+  text: string;
+  /** @format int32 */
+  usesTotal: number;
+}
+
 export interface TopicResponse {
   /** @minLength 1 */
   text: string;
+}
+
+export interface TopicSearchResponse {
+  /** @format int32 */
+  id: number;
+  /** @minLength 1 */
+  text: string;
+  /** @format int32 */
+  usesTotal: number;
 }
 
 export interface TranslatePhraseRequest {

@@ -13,6 +13,7 @@ import type { GoogleTokenRequest } from "@api/dtos";
 import { useState } from "react";
 import UserMenu from "./UserMenu";
 import { useNavigate } from "react-router-dom";
+import SearchBox from "./SearchBox";
 
 type Props = {
     className?: string
@@ -22,7 +23,7 @@ type Props = {
 export default function SiteCap({ className = "", headerOffset = 0 }: Props) {
     const { t } = useTranslation();
     const navigate = useNavigate();
-    const {userShortInfo, isServerOffline } = useGlobalBuild();
+    const { userShortInfo, isServerOffline } = useGlobalBuild();
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
 
     const queryClient = useQueryClient();
@@ -47,9 +48,8 @@ export default function SiteCap({ className = "", headerOffset = 0 }: Props) {
     };
 
     return (
-        <div className={`bg-backround fixed top-0 right-0 h-[3.4vw]
-        flex items-center justify-between ${className}`} style={{transform: `translateY(-${headerOffset}px)`}}>
-            <TextInputDefault icon={SearchIcon} className="ml-[2vw] w-[30vw] h-[60%] text-[1.1vw]" placeholder={t('Cap.TextInput')} />
+        <div className={`bg-backround fixed top-0 right-0 h-[3.4vw] flex items-center justify-between ${className}`} style={{ transform: `translateY(-${headerOffset}px)` }}>
+            <SearchBox className="ml-[2vw] w-[30vw] h-[60%]" />
             {!userShortInfo ?
                 !isServerOffline &&
                 <div className="scale-90 origin-right mr-[1vw]">
