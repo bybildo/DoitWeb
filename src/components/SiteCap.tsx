@@ -1,9 +1,6 @@
 import { useTranslation } from "react-i18next";
-
 import BellIcon from "./icons/bell";
-import TextInputDefault from "./ui/TextInputDefault";
 import FireSeries from "./ui/FireSeries";
-import SearchIcon from "./icons/search";
 import ArrowShortIcon from "./icons/arrowShort";
 import { useGlobalBuild } from "@contexts/GlobalContext";
 import { useQueryClient } from "@tanstack/react-query";

@@ -192,17 +192,8 @@ export default function SearchBox({ className = "" }: Props) {
                     </div>
 
                     {isSubmitted && (
-                        <div className="flex flex-col gap-homeGap-large overflow-y-auto pr-[6px] border-t border-hint/10 pt-homeGap-medium
+                        <div className="flex flex-col gap-homeGap-large overflow-y-auto pr-[6px] border-t border-hint/10
                         [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-                            <div className="flex items-center justify-between">
-                                <p className="text-home-title font-semibold text-text select-none">
-                                    {t("Search.ResultsTitle")}
-                                </p>
-                                <span className="text-home-small text-hint select-none">
-                                    {activeSectionsCount} {t("Search.SectionsSuffix")} · <PlaceholderBadge />
-                                </span>
-                            </div>
-
                             {has("lessons") && <LessonsSection query={lessonsQuery} />}
                             {has("topics") && <TopicsSection query={topicsQuery} />}
                             {has("tags") && <TagsSection query={tagsQuery} />}
@@ -218,14 +209,7 @@ export default function SearchBox({ className = "" }: Props) {
 
 /* ---------- Shared bits ---------- */
 
-function PlaceholderBadge() {
-    const { t } = useTranslation();
-    return (
-        <span className="text-[10px] font-semibold uppercase tracking-wide text-fire/70 select-none">
-            {t("Search.PlaceholderMark")}
-        </span>
-    );
-}
+
 
 function SectionHeader({
     titleKey,
@@ -244,8 +228,6 @@ function SectionHeader({
                 <p className="text-home-default font-semibold text-text select-none">{t(titleKey)}</p>
                 {isPending && <Spinner className="w-[13px] h-[13px] text-accent" />}
             </div>
-            {/* TODO: реальна кількість результатів секції, коли бекенд повертатиме total */}
-            <PlaceholderBadge />
         </div>
     );
 }
@@ -423,23 +405,23 @@ function CollocationsSection({ query }: { query: ReturnType<typeof useSearchColl
                             <div
                                 key={i}
                                 onClick={() => clickable && navigate(`/lessons/${item.lessonId}`)}
-                                className={`flex flex-col gap-[6px] rounded-large border border-hint/12 p-cardSpacing-small
+                                className={`h-full flex flex-col gap-[6px] rounded-large border border-hint/12 p-cardSpacing-small
                                 transition-colors ${clickable ? "cursor-pointer hover:border-accent/30 hover:bg-accent/[0.03]" : ""}`}
                             >
-                                <div className="flex items-center justify-between gap-[6px]">
-                                    <p className="text-home-default font-semibold text-text truncate">{item.card.term}</p>
-                                    {audioUrl && <AudioButton src={audioUrl} />}
+                                <div className="flex items-start justify-between gap-[6px]">
+                                    <p className="text-home-default font-semibold text-text break-words">
+                                        {item.card.term}
+                                    </p>
+                                    {audioUrl && <div className="shrink-0"><AudioButton src={audioUrl} /></div>}
                                 </div>
-                                <p className="text-[11px] text-hint truncate">{item.card.definition}</p>
+                                
+                                <p className="text-[11px] text-hint break-words flex-1">
+                                    {item.card.definition}
+                                </p>
 
-                                {item.hasStatistic ? (
-                                    <div className="flex flex-col gap-[3px] pt-[4px] border-t border-hint/10">
-                                        {/* TODO: CardForSearchResponse дає lessonId, але не назву уроку —
-                                           або тягнути назву окремим запитом, або додати lessonTitle на бекенді */}
-                                        <p className="text-[11px] text-hint truncate">
-                                            {t("Search.Collocation.Lesson")}: <PlaceholderBadge />
-                                        </p>
-                                        {item.due && (
+                                {item.hasStatistic && (
+                                    <div className="mt-auto flex flex-col gap-[3px] pt-[4px] border-t border-hint/10">
+                                        {item.due && item.progress! > 0 && (
                                             <p className="text-[11px] text-hint">
                                                 {t("Search.Collocation.Next")}: {DateFormatter.toNearest(item.due)}
                                             </p>
@@ -453,10 +435,6 @@ function CollocationsSection({ query }: { query: ReturnType<typeof useSearchColl
                                             </div>
                                         )}
                                     </div>
-                                ) : (
-                                    <p className="text-[11px] text-hint/60 italic pt-[2px]">
-                                        {t("Search.Collocation.NotStudied")}
-                                    </p>
                                 )}
                             </div>
                         );
@@ -466,7 +444,6 @@ function CollocationsSection({ query }: { query: ReturnType<typeof useSearchColl
         </div>
     );
 }
-
 /* ---------- Icons ---------- */
 
 function BookIcon({ className = "" }: { className?: string }) {
