@@ -40,7 +40,7 @@ export default function GenerateFromAI({ onCancel, onImport }: Props) {
     const { topicSearch, setTopicSearch, topicSearchElements, languageCodes,
         termLanguageCodeSearch, setTermLanguageCodeSearch,
         definitionLanguageCodeSearch, setDefinitionLanguageCodeSearch } =
-        useAddLessonUiLoader(tags, topic, setTopic);
+        useAddLessonUiLoader({ type: "new", tags, topic, setTopic, termLanguageCode, setTermLanguageCode, definitionLanguageCode, setDefinitionLanguageCode });
 
     const fileInputRef = useRef<HTMLInputElement>(null);
 

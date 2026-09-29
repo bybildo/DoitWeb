@@ -213,7 +213,9 @@ export default function ImportFromText({ onCancel, onImport, onExpandedImport }:
                 term: card.term as string | null | undefined,
                 definition: card.definition as string | null | undefined,
                 termImageUrl: card.termImageUrl as string | null | undefined,
-                definitionImageUrl: card.definitionImageUrl as string | null | undefined
+                definitionImageUrl: card.definitionImageUrl as string | null | undefined,
+                definitionWordCount: 0,
+                termWordCount: 0
             };
         });
     }

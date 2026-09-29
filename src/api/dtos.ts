@@ -27,6 +27,9 @@ export enum TeachingMethodsType {
 export enum PrivacyType {
   Public = "Public",
   Private = "Private",
+  ByLink = "ByLink",
+  ByPassword = "ByPassword",
+  ByUsername = "ByUsername",
 }
 
 export enum LessonSortType {
@@ -92,6 +95,12 @@ export interface AddLessonRequest {
   tags?: string[] | null;
   /** @format uri */
   imageUrl?: string | null;
+  /**
+   * @minLength 1
+   * @maxLength 16
+   */
+  password?: string | null;
+  accessUsers?: string[] | null;
   /** @format uuid */
   fromDraftId?: string | null;
 }
@@ -443,6 +452,12 @@ export interface UpdateLessonRequest {
   tags?: string[] | null;
   /** @format uri */
   imageUrl?: string | null;
+  /**
+   * @minLength 1
+   * @maxLength 16
+   */
+  password?: string | null;
+  accessUsers?: string[] | null;
   /** @format uuid */
   fromLessonId: string;
 }

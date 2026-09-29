@@ -46,7 +46,9 @@
             "CardsTooLong": "Cards are too long",
             "CardsNotField": "Cards field is invalid",
             "NotFieldAndTooLongCards": "Cards field is invalid and too long",
-            "UploadImageError": "Error loading images."
+            "UploadImageError": "Error loading images.",
+            "PasswordBlank": "Password cannot be blank",
+            "PasswordTooLong": "Password is too long"
         },
         "Cap": {
             "Back": "Back",
@@ -63,7 +65,23 @@
             "Public": "Public",
             "PublicDescription": "Everyone can see this lesson",
             "Private": "Private",
-            "PrivateDescription": "Only you can see this lesson"
+            "PrivateDescription": "Only you can see this lesson",
+            "ByLink": "By link",
+            "ByLinkDescription": "Anyone with the link can access",
+            "ByPassword": "By password",
+            "ByPasswordDescription": "Anyone with the password can access",
+            "ByUsername": "By username",
+            "ByUsernameDescription": "Only selected users can access",
+            "PasswordPlaceholder": "Enter password",
+            "AddUsers": "Add users",
+            "HideSearch": "Hide search",
+            "ViewAdded": "View added ({{count}})",
+            "SearchUsersTitle": "Add users",
+            "SearchUsersPlaceholder": "Search by username",
+            "Searching": "Searching...",
+            "NoUsersFound": "No users found",
+            "AddedUsersTitle": "Added users ({{count}})",
+            "Close": "Close"
         },
         "LessonSettings": {
             "Title": "Lesson title",

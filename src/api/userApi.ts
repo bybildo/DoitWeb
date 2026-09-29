@@ -39,3 +39,8 @@ export const isUsernameExist = async (username: string): Promise<boolean> => {
     const response = await apiClient.get(`/user/isUsernameValid/${username}`);
     return response.data;
 }
+
+export const nameListAsync = async (name: string): Promise<string[]> => {
+    const response = await apiClient.get(`/user/nameList/${name}`);
+    return response.data;
+}

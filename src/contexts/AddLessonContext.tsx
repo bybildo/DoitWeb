@@ -1,6 +1,6 @@
 import type { AddLessonCreationType, CardInBuilder, ParsedLessonImport, UpdateLessonImageRequest } from "@app-types/types";
 import type { LessonValidationErrors } from "@domain/validators/AddLessonValidation.type";
-import { PrivacyType, type AddLessonDraftRequest, type AddLessonRequest, type CardRequest, type CardResponse, type TranslatePhraseRequest, type TranslatePhrasesListRequest, type UpdateLessonRequest, type UploadImageRequest, type UploadImageResponse } from "@api/dtos";
+import { PrivacyType, type AddLessonDraftRequest, type AddLessonRequest, type CardRequest, type CardResponse, type ProfileUserInfoResponse, type TranslatePhraseRequest, type TranslatePhrasesListRequest, type UpdateLessonRequest, type UploadImageRequest, type UploadImageResponse } from "@api/dtos";
 import { validateLesson } from "@domain/validators/AddLessonValidator";
 import { useAddCardsBuilder } from "@hooks/useAddCardsBuilder";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
@@ -11,7 +11,6 @@ import { useNavigate, useParams } from "react-router-dom";
 import { t } from "i18next";
 import type { LessonMeshCoverHandle } from "@components/CSSMeshGradients";
 import { translatePhrase, translatePhrases } from "@api/translatorApi";
-import { UploadCardsImages } from "@api/imageApi";
 
 export function AddLessonProvider({ children }: any) {
     const { id } = useParams();
@@ -27,6 +26,10 @@ export function AddLessonProvider({ children }: any) {
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [privacy, setPrivacy] = useState(PrivacyType.Private);
+
+    const [password, setPassword] = useState("");
+    const [userNames, setUserNames] = useState<ProfileUserInfoResponse[]>([]);
+
     const {
         cards, updateCard, deleteCard, addCard, addCards, swapCards, clearAllTerms, clearAllDefinitions,
         removeEmptyCards, removeAllCards, removeDuplicates, sortAlphabetically, setCardImage, moveCard
@@ -50,7 +53,7 @@ export function AddLessonProvider({ children }: any) {
 
     const prepareLessonData = async () => {
         let normalizedCards = cardNormlize(cards);
-        const lessonValidationResult = validateLesson(title, description, normalizedCards);
+        const lessonValidationResult = validateLesson(title, description, normalizedCards, privacy, password);
 
         if (!lessonValidationResult.ok) {
             setErrors(lessonValidationResult.errors);
@@ -76,6 +79,8 @@ export function AddLessonProvider({ children }: any) {
             privacy: privacy,
             tags: tags,
             ...(imageState === "uploaded" && typeof uploadedImage === "string" && { imageUrl: uploadedImage, }),
+            password: password,
+            userNames: userNames?.map(user => user.username),
         };
 
         return { baseRequestData, normalizedCards };
@@ -299,7 +304,9 @@ export function AddLessonProvider({ children }: any) {
             term: card.term ?? "",
             definition: card.definition ?? "",
             termImageUrl: card.termImageUrl ?? null,
-            definitionImageUrl: card.definitionImageUrl ?? null
+            definitionImageUrl: card.definitionImageUrl ?? null,
+            definitionWordCount: 0,
+            termWordCount: 0,
         })));
     }
 
@@ -330,7 +337,10 @@ export function AddLessonProvider({ children }: any) {
             term: card.card.term ?? "",
             definition: card.card.definition ?? "",
             termImageUrl: card.card.termImageUrl ?? null,
-            definitionImageUrl: card.card.definitionImageUrl ?? null
+            definitionImageUrl: card.card.definitionImageUrl ?? null,
+            definitionWordCount: 0,
+            termWordCount: 0,
+
         })), true);
         setUploadedImage(editedLesson.lessonImageUrl ?? null);
         setImageState(editedLesson.lessonImageUrl ? "uploaded" : "generating");
@@ -521,7 +531,7 @@ export function AddLessonProvider({ children }: any) {
             removeEmptyCards, removeAllCards, removeDuplicates, sortAlphabetically, privacy, setPrivacy, errors, setErrors, swapCards: onSwapCards, tags, addTag, removeTag,
             topic, setTopic, termLanguageCode, setTermLanguageCode, definitionLanguageCode, setDefinitionLanguageCode, saveDraft, deleteDraft, imageState, handleSetImageState,
             imageGeneratorRef, setUploadedImage, uploadedImage, translatePhrase: translate, translateAll, setCardImage, uploadCardsImagesIsPending,
-             updateLesson: updateLessonFunc, deleteLesson: deleteLessonFunc, moveCard, expandedImport
+             updateLesson: updateLessonFunc, deleteLesson: deleteLessonFunc, moveCard, expandedImport, password, setPassword, userNames, setUserNames
         }}>
             {children}
         </AddLessonContext.Provider>
@@ -572,6 +582,12 @@ type AddLessonContextType = {
 
     errors: LessonValidationErrors | undefined;
     setErrors: React.Dispatch<React.SetStateAction<LessonValidationErrors | undefined>>;
+
+    password: string;
+    setPassword: (v: string) => void;
+
+    userNames: ProfileUserInfoResponse[];
+    setUserNames: (v: ProfileUserInfoResponse[]) => void;
 
     translatePhrase: (cardId: string) => Promise<void>;
     translateAll: (type?: "definition" | "hint") => Promise<void>;

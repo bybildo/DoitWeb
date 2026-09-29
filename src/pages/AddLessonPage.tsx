@@ -35,7 +35,7 @@ export default function AddLessonPage({ className = "", type = "new" }: Props) {
     const { title, setTitle, description, errors, setErrors, privacy, setPrivacy, setDescription, cards, swapCards,
         tags, addTag, removeTag, topic, setTopic, termLanguageCode, setTermLanguageCode, definitionLanguageCode,
         setDefinitionLanguageCode, addCards, setType, imageState, handleSetImageState, imageGeneratorRef, setUploadedImage,
-        uploadedImage, translateAll, uploadCardsImagesIsPending, expandedImport } = useAddLessonBuild();
+        uploadedImage, translateAll, uploadCardsImagesIsPending, expandedImport, password, setPassword, userNames, setUserNames } = useAddLessonBuild();
 
     const { tagSearch, setTagSearch, tagSearchElements, topicSearch, setTopicSearch,
         topicSearchElements, languageCodes, termLanguageCodeSearch, setTermLanguageCodeSearch, definitionLanguageCodeSearch,
@@ -66,7 +66,7 @@ export default function AddLessonPage({ className = "", type = "new" }: Props) {
                         <div className={`gap-[0.2cqw] w-full ${sectionStyle}`}>
                             <div className="flex flex-row justify-between items-center">
                                 <p className="select-none font-default font-semibold text-addLesson-header">{t("AddLesson.Title")}</p>
-                                <SetPrivacyDropdown value={privacy} onChange={setPrivacy} />
+                                <SetPrivacyDropdown value={privacy} onChange={setPrivacy} password={password} setPassword={setPassword} userNames={userNames} setUserNames={setUserNames} />
                             </div>
                             <p className="select-none text-hint font-default font-normal text-addLesson-default">{t("AddLesson.TitlePlaceholder")}</p>
                         </div>
