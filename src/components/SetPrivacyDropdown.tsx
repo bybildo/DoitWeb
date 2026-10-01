@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 
 import ArrowShortIcon from "@components/icons/arrowShort";
 import SimpleButton from "@components/ui/SimpleButton";
-import { PrivacyType, type ProfileUserInfoResponse, type SearchRequest } from "@api/dtos";
+import { PrivacyType, type ProfileUserInfoResponse, type SearchRequest, type ShortUserInfoResponse } from "@api/dtos";
 import { privacyIcon } from "@utils/UiHelper";
 import { useSearchUsers } from "@hooks/SearchQueryHooks";
 import { MAX_PASSWORD_LENGTH } from "@constants/length";
@@ -27,8 +27,8 @@ type Props = {
     onChange?: (value: PrivacyType) => void;
     password?: string;
     setPassword?: (value: string) => void;
-    userNames?: ProfileUserInfoResponse[];
-    setUserNames?: (value: ProfileUserInfoResponse[]) => void;
+    userNames?: ShortUserInfoResponse[];
+    setUserNames?: (value: ShortUserInfoResponse[]) => void;
     className?: string;
 }
 
@@ -85,7 +85,7 @@ export default function SetPrivacyDropdown({
 
     const addedIds = useMemo(() => new Set(userNames.map(u => u.id)), [userNames]);
 
-    const handleAddUser = (user: ProfileUserInfoResponse) => {
+    const handleAddUser = (user: ShortUserInfoResponse) => {
         if (addedIds.has(user.id)) handleRemoveUser(user.id);
         else setUserNames?.([...userNames, user]);
     };
@@ -255,7 +255,7 @@ export default function SetPrivacyDropdown({
                                     ${alreadyAdded ? "opacity-50 cursor-default" : "hover:bg-secondary/40 cursor-pointer"}`}
                                 >
                                     <div className="w-[2cqw] h-[2cqw] min-w-[30px] min-h-[30px] rounded-full bg-hint/10 overflow-hidden shrink-0">
-                                        {user.imageUrl && <img src={user.imageUrl} alt="" className="w-full h-full object-cover" />}
+                                        {user.pictureUrl && <img src={user.pictureUrl} alt="" className="w-full h-full object-cover" />}
                                     </div>
                                     <div className="flex flex-col gap-[0.05cqw] min-w-0 flex-1">
                                         <p className="text-addLesson-small font-semibold text-text truncate">{user.name}</p>
@@ -296,7 +296,7 @@ export default function SetPrivacyDropdown({
                                 className="flex items-center gap-[0.7cqw] rounded-[0.7cqw] p-[0.5cqw] hover:bg-secondary/40 transition-colors"
                             >
                                 <div className="w-[3cqw] h-[3cqw] min-w-[30px] min-h-[30px] rounded-full bg-hint/10 overflow-hidden shrink-0">
-                                    {user.imageUrl && <img src={user.imageUrl} alt="" className="w-full h-full object-cover" />}
+                                    {user.pictureUrl && <img src={user.pictureUrl} alt="" className="w-full h-full object-cover" />}
                                 </div>
                                 <div className="flex flex-col gap-[0.05cqw] min-w-0 flex-1">
                                     <p className="text-addLesson-small font-semibold text-text truncate">{user.name}</p>

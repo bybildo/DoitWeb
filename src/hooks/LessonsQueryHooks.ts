@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { copyLessonAsync, createLessonAsync, createLessonDraftAsync, deleteLessonAsync, deleteLessonDraftAsync, getAllPopularShortListAsync, getCardsListAsync, getFavoriteLessonsShortListAsync, getFsrsCardsListAsync, getLatestLessonsShortListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsDraftShortListAsync, getMyLessonsShortListAsync, getUserLessonShortListAsync, getWeekPopularShortListAsync, updateFavorite, updateFsrsCardStatisticsAsync, updateLearningMemorizationType, updateLessonAsync, updateLessonImageAsync } from "@api/lessonsApi";
+import { copyLessonAsync, createLessonAsync, createLessonDraftAsync, deleteLessonAsync, deleteLessonDraftAsync, getAllPopularShortListAsync, getCardsListAsync, getFavoriteLessonsShortListAsync, getFsrsCardsListAsync, getLatestLessonsShortListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsDraftShortListAsync, getMyLessonsShortListAsync, getPrivacySettings, getUserLessonShortListAsync, getWeekPopularShortListAsync, updateFavorite, updateFsrsCardStatisticsAsync, updateLearningMemorizationType, updateLessonAsync, updateLessonImageAsync } from "@api/lessonsApi";
 import { updateCardStatisticsAsync } from "@api/lessonsApi";
 import { t } from "i18next";
 import { UploadCardsImages } from "@api/imageApi";
@@ -357,5 +357,16 @@ export function useFavoriteUpdate(lessonId: string) {
                 queryKey: ['lessons', lessonId],
             });
         },
+    });
+}
+
+export function usePrivacySettingsLoader(lessonId?: string, enabled: boolean = true) {
+    return useQuery({
+        queryKey: ['lessons', lessonId, 'privacySettings'],
+        queryFn: () => getPrivacySettings(lessonId!),
+        enabled: !!enabled,
+        retry: false,
+        staleTime: 0,
+        gcTime: 0,
     });
 }

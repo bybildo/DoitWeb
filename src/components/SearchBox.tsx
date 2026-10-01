@@ -7,6 +7,7 @@ import {
 import type {
     SearchRequest, TopicSearchResponse, TagSearchResponse,
     ProfileUserInfoResponse, CardForSearchResponse,
+    ShortUserInfoResponse,
 } from "@api/dtos";
 import TextInputDefault from "@components/ui/TextInputDefault";
 import SearchIcon from "@components/icons/search";
@@ -362,7 +363,7 @@ function UsersSection({ query }: { query: ReturnType<typeof useSearchUsers> }) {
                 <EmptyState />
             ) : (
                 <div className="grid grid-cols-4 gap-homeGap-regular">
-                    {users.map((user: ProfileUserInfoResponse) => (
+                    {users.map((user: ShortUserInfoResponse) => (
                         <div
                             key={user.username}
                             onClick={() => navigate(`/profile/${user.username}`)}
@@ -370,7 +371,7 @@ function UsersSection({ query }: { query: ReturnType<typeof useSearchUsers> }) {
                             hover:border-accent/30 hover:bg-accent/[0.03] transition-colors cursor-pointer"
                         >
                             <div className="w-[36px] h-[36px] rounded-full bg-hint/10 overflow-hidden shrink-0">
-                                {user.imageUrl && <img src={user.imageUrl} alt="" className="w-full h-full object-cover" />}
+                                {user.pictureUrl && <img src={user.pictureUrl} alt="" className="w-full h-full object-cover" />}
                             </div>
                             <div className="flex flex-col gap-[2px] min-w-0">
                                 <p className="text-home-default font-semibold text-text truncate">{user.name}</p>

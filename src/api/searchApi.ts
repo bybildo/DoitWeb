@@ -1,5 +1,5 @@
 import { apiClient } from "./client";
-import type { CardForSearchResponse, LessonsShortListResponse, ProfileUserInfoResponse, SearchRequest, TagSearchResponse, TopicSearchResponse } from "./dtos";
+import type { CardForSearchResponse, LessonsShortListResponse, SearchRequest, ShortUserInfoResponse, TagSearchResponse, TopicSearchResponse } from "./dtos";
 
 export const searchLessonsAsync = async (request: SearchRequest): Promise<LessonsShortListResponse[]> => {
     const response = await apiClient.get<LessonsShortListResponse[]>(`/search/lesson`, {params: request});
@@ -16,8 +16,8 @@ export const searchTagsAsync = async (request: SearchRequest): Promise<TagSearch
     return response.data;
 };
 
-export const searchUsersAsync = async (request: SearchRequest): Promise<ProfileUserInfoResponse[]> => {
-    const response = await apiClient.get<ProfileUserInfoResponse[]>(`/search/user`, {params: request});
+export const searchUsersAsync = async (request: SearchRequest): Promise<ShortUserInfoResponse[]> => {
+    const response = await apiClient.get<ShortUserInfoResponse[]>(`/search/user`, {params: request});
     return response.data;
 };
 

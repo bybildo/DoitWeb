@@ -66,7 +66,8 @@ export default function AddLessonPage({ className = "", type = "new" }: Props) {
                         <div className={`gap-[0.2cqw] w-full ${sectionStyle}`}>
                             <div className="flex flex-row justify-between items-center">
                                 <p className="select-none font-default font-semibold text-addLesson-header">{t("AddLesson.Title")}</p>
-                                <SetPrivacyDropdown value={privacy} onChange={setPrivacy} password={password} setPassword={setPassword} userNames={userNames} setUserNames={setUserNames} />
+                                <SetPrivacyDropdown value={privacy} onChange={setPrivacy} password={password} setPassword={setPassword} userNames={userNames} 
+                                setUserNames={setUserNames}/>
                             </div>
                             <p className="select-none text-hint font-default font-normal text-addLesson-default">{t("AddLesson.TitlePlaceholder")}</p>
                         </div>

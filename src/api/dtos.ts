@@ -95,10 +95,7 @@ export interface AddLessonRequest {
   tags?: string[] | null;
   /** @format uri */
   imageUrl?: string | null;
-  /**
-   * @minLength 1
-   * @maxLength 16
-   */
+  /** @maxLength 16 */
   password?: string | null;
   accessUsers?: string[] | null;
   /** @format uuid */
@@ -303,6 +300,11 @@ export interface MyUserInfoResponse {
   imageUrl: string;
 }
 
+export interface PrivacySettingsResponse {
+  password?: string | null;
+  userAccess?: ShortUserInfoResponse[] | null;
+}
+
 export interface ProfileUserInfoResponse {
   /** @format uuid */
   id: string;
@@ -349,6 +351,7 @@ export interface ShortUserInfoResponse {
   name: string;
   /** @minLength 1 */
   pictureUrl: string;
+  username?: string | null;
 }
 
 export interface TagResponse {
@@ -452,10 +455,7 @@ export interface UpdateLessonRequest {
   tags?: string[] | null;
   /** @format uri */
   imageUrl?: string | null;
-  /**
-   * @minLength 1
-   * @maxLength 16
-   */
+  /** @maxLength 16 */
   password?: string | null;
   accessUsers?: string[] | null;
   /** @format uuid */

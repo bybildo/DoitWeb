@@ -1,11 +1,11 @@
 import type { AddLessonCreationType, CardInBuilder, ParsedLessonImport, UpdateLessonImageRequest } from "@app-types/types";
 import type { LessonValidationErrors } from "@domain/validators/AddLessonValidation.type";
-import { PrivacyType, type AddLessonDraftRequest, type AddLessonRequest, type CardRequest, type CardResponse, type ProfileUserInfoResponse, type TranslatePhraseRequest, type TranslatePhrasesListRequest, type UpdateLessonRequest, type UploadImageRequest, type UploadImageResponse } from "@api/dtos";
+import { PrivacyType, type AddLessonDraftRequest, type AddLessonRequest, type CardRequest, type CardResponse, type ShortUserInfoResponse, type TranslatePhraseRequest, type TranslatePhrasesListRequest, type UpdateLessonRequest, type UploadImageRequest, type UploadImageResponse } from "@api/dtos";
 import { validateLesson } from "@domain/validators/AddLessonValidator";
 import { useAddCardsBuilder } from "@hooks/useAddCardsBuilder";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useGlobalBuild } from "./GlobalContext";
-import { useCreateLesson, useCreateLessonDraft, useDeleteLesson, useDeleteLessonsDraft, useLessonsDraftLoader, useLessonsLoader, useUpdateLesson, useUpdateLessonImage, useUploadCardsImages } from "@hooks/LessonsQueryHooks";
+import { useCreateLesson, useCreateLessonDraft, useDeleteLesson, useDeleteLessonsDraft, useLessonsDraftLoader, useLessonsLoader, usePrivacySettingsLoader, useUpdateLesson, useUpdateLessonImage, useUploadCardsImages } from "@hooks/LessonsQueryHooks";
 import { MAX_TAG_TEXT_LENGTH, MAX_TAGS_LENGTH, MIN_TAG_TEXT_LENGTH } from "@constants/length";
 import { useNavigate, useParams } from "react-router-dom";
 import { t } from "i18next";
@@ -28,7 +28,7 @@ export function AddLessonProvider({ children }: any) {
     const [privacy, setPrivacy] = useState(PrivacyType.Private);
 
     const [password, setPassword] = useState("");
-    const [userNames, setUserNames] = useState<ProfileUserInfoResponse[]>([]);
+    const [userNames, setUserNames] = useState<ShortUserInfoResponse[]>([]);
 
     const {
         cards, updateCard, deleteCard, addCard, addCards, swapCards, clearAllTerms, clearAllDefinitions,
@@ -43,6 +43,7 @@ export function AddLessonProvider({ children }: any) {
     const { addError } = useGlobalBuild();
     const { data: draft, isError: isDraftError, isPending: isDraftPending } = useLessonsDraftLoader(id!, !!id && type === "draft");
     const { data: editedLesson, isError: isEditError, isPending: isEditPending } = useLessonsLoader(id!, !!id && type === "lesson");
+    const { data: privacySettings, isError: isPrivacyError, isPending: isPrivacySettingsPending } = usePrivacySettingsLoader(id!, !!id && type === "lesson");
     const { mutateAsync: createLesson, isPending: createLessonIsPending } = useCreateLesson(addError);
     const { mutateAsync: updateImageLesson } = useUpdateLessonImage(addError);
     const { mutateAsync: updateLesson, isPending: updateLessonIsPending } = useUpdateLesson(id!, addError);
@@ -80,7 +81,7 @@ export function AddLessonProvider({ children }: any) {
             tags: tags,
             ...(imageState === "uploaded" && typeof uploadedImage === "string" && { imageUrl: uploadedImage, }),
             password: password,
-            userNames: userNames?.map(user => user.username),
+            accessUsers: userNames?.map(user => user.username!),
         };
 
         return { baseRequestData, normalizedCards };
@@ -346,6 +347,17 @@ export function AddLessonProvider({ children }: any) {
         setImageState(editedLesson.lessonImageUrl ? "uploaded" : "generating");
     }
 
+    function loadPrivacySettings() {
+        if (isPrivacySettingsPending) return;
+
+        if (isPrivacyError || !privacySettings) {
+            return;
+        }
+
+        setPassword(privacySettings.password ?? "");
+        privacySettings.userAccess && setUserNames(privacySettings.userAccess ?? []);
+    }
+
     function handleSetImageState(e: React.MouseEvent) {
         e.preventDefault();
         if (imageState === "uploaded") setImageState("generating");
@@ -479,10 +491,10 @@ export function AddLessonProvider({ children }: any) {
                     if (!trimmed) return ""; // Захист від порожніх рядків
                     return trimmed.charAt(0).toUpperCase() + trimmed.slice(1).toLowerCase();
                 })
-                .filter(tag => 
-                    tag.length >= MIN_TAG_TEXT_LENGTH && 
+                .filter(tag =>
+                    tag.length >= MIN_TAG_TEXT_LENGTH &&
                     tag.length <= MAX_TAG_TEXT_LENGTH
-                ); 
+                );
 
             setTags(prevTags => {
                 const combinedTags = Array.from(new Set([...prevTags, ...validTags]));
@@ -514,6 +526,10 @@ export function AddLessonProvider({ children }: any) {
     }, [editedLesson, isEditError, isEditPending]);
 
     useEffect(() => {
+        loadPrivacySettings();
+    }, [privacySettings, isPrivacyError, isPrivacySettingsPending]);
+
+    useEffect(() => {
         translateAll("hint");
     }, [termLanguageCode, definitionLanguageCode]);
 
@@ -531,7 +547,7 @@ export function AddLessonProvider({ children }: any) {
             removeEmptyCards, removeAllCards, removeDuplicates, sortAlphabetically, privacy, setPrivacy, errors, setErrors, swapCards: onSwapCards, tags, addTag, removeTag,
             topic, setTopic, termLanguageCode, setTermLanguageCode, definitionLanguageCode, setDefinitionLanguageCode, saveDraft, deleteDraft, imageState, handleSetImageState,
             imageGeneratorRef, setUploadedImage, uploadedImage, translatePhrase: translate, translateAll, setCardImage, uploadCardsImagesIsPending,
-             updateLesson: updateLessonFunc, deleteLesson: deleteLessonFunc, moveCard, expandedImport, password, setPassword, userNames, setUserNames
+            updateLesson: updateLessonFunc, deleteLesson: deleteLessonFunc, moveCard, expandedImport, password, setPassword, userNames, setUserNames
         }}>
             {children}
         </AddLessonContext.Provider>
@@ -586,8 +602,8 @@ type AddLessonContextType = {
     password: string;
     setPassword: (v: string) => void;
 
-    userNames: ProfileUserInfoResponse[];
-    setUserNames: (v: ProfileUserInfoResponse[]) => void;
+    userNames: ShortUserInfoResponse[];
+    setUserNames: (v: ShortUserInfoResponse[]) => void;
 
     translatePhrase: (cardId: string) => Promise<void>;
     translateAll: (type?: "definition" | "hint") => Promise<void>;
@@ -598,7 +614,7 @@ type AddLessonContextType = {
     removeDuplicates: () => void;
     sortAlphabetically: () => void;
     moveCard: (id: string, newIndex: number) => void;
-    
+
     expandedImport: (json: ParsedLessonImport) => void;
 
     saveLesson: () => Promise<boolean>;
