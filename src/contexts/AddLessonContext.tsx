@@ -1,6 +1,6 @@
 import type { AddLessonCreationType, CardInBuilder, ParsedLessonImport, UpdateLessonImageRequest } from "@app-types/types";
 import type { LessonValidationErrors } from "@domain/validators/AddLessonValidation.type";
-import { PrivacyType, type AddLessonDraftRequest, type AddLessonRequest, type CardRequest, type CardResponse, type ShortUserInfoResponse, type TranslatePhraseRequest, type TranslatePhrasesListRequest, type UpdateLessonRequest, type UploadImageRequest, type UploadImageResponse } from "@api/dtos";
+import { PrivacyType, type AddLessonDraftRequest, type AddLessonRequest, type CardRequest, type CardResponse, type ShortUserInfoResponse, type TranslatePhraseRequest, type TranslatePhrasesListRequest, type UpdateLessonRequest, type UploadImageRequest, type UploadImageResponse, type UsersAcessesResponse } from "@api/dtos";
 import { validateLesson } from "@domain/validators/AddLessonValidator";
 import { useAddCardsBuilder } from "@hooks/useAddCardsBuilder";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
@@ -28,7 +28,7 @@ export function AddLessonProvider({ children }: any) {
     const [privacy, setPrivacy] = useState(PrivacyType.Private);
 
     const [password, setPassword] = useState("");
-    const [userNames, setUserNames] = useState<ShortUserInfoResponse[]>([]);
+    const [userNames, setUserNames] = useState<UsersAcessesResponse[]>([]);
 
     const {
         cards, updateCard, deleteCard, addCard, addCards, swapCards, clearAllTerms, clearAllDefinitions,
@@ -81,7 +81,7 @@ export function AddLessonProvider({ children }: any) {
             tags: tags,
             ...(imageState === "uploaded" && typeof uploadedImage === "string" && { imageUrl: uploadedImage, }),
             password: password,
-            accessUsers: userNames?.map(user => user.username!),
+            accessUsers: userNames?.map(user => user.userId!),
         };
 
         return { baseRequestData, normalizedCards };
@@ -602,8 +602,8 @@ type AddLessonContextType = {
     password: string;
     setPassword: (v: string) => void;
 
-    userNames: ShortUserInfoResponse[];
-    setUserNames: (v: ShortUserInfoResponse[]) => void;
+    userNames: UsersAcessesResponse[];
+    setUserNames: (v: UsersAcessesResponse[]) => void;
 
     translatePhrase: (cardId: string) => Promise<void>;
     translateAll: (type?: "definition" | "hint") => Promise<void>;

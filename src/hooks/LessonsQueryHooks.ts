@@ -1,9 +1,9 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { copyLessonAsync, createLessonAsync, createLessonDraftAsync, deleteLessonAsync, deleteLessonDraftAsync, getAllPopularShortListAsync, getCardsListAsync, getFavoriteLessonsShortListAsync, getFsrsCardsListAsync, getLatestLessonsShortListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsDraftShortListAsync, getMyLessonsShortListAsync, getPrivacySettings, getUserLessonShortListAsync, getWeekPopularShortListAsync, updateFavorite, updateFsrsCardStatisticsAsync, updateLearningMemorizationType, updateLessonAsync, updateLessonImageAsync } from "@api/lessonsApi";
+import { copyLessonAsync, createLessonAsync, createLessonDraftAsync, deleteLessonAsync, deleteLessonDraftAsync, getAllPopularShortListAsync, getCardsListAsync, getFavoriteLessonsShortListAsync, getFsrsCardsListAsync, getLatestLessonsShortListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsDraftShortListAsync, getMyLessonsShortListAsync, getPrivacySettings, getUserLessonShortListAsync, getWeekPopularShortListAsync, updateFavorite, updateFsrsCardStatisticsAsync, updateLearningMemorizationType, updateLessonAsync, updateLessonImageAsync, updateLessonPassword, updateUserAccess } from "@api/lessonsApi";
 import { updateCardStatisticsAsync } from "@api/lessonsApi";
 import { t } from "i18next";
 import { UploadCardsImages } from "@api/imageApi";
-import type { GetFsrsCardsRequest, GetUserShortListRequest } from "@api/dtos";
+import type { GetFsrsCardsRequest, GetUserShortListRequest, UpdateLessonPasswordRequest, UpdateUserAccessRequest } from "@api/dtos";
 
 export function useMyLessonShortListLoader(limit: number | null = null) {
     return useQuery({
@@ -368,5 +368,33 @@ export function usePrivacySettingsLoader(lessonId?: string, enabled: boolean = t
         retry: false,
         staleTime: 0,
         gcTime: 0,
+    });
+}
+
+export function useUpdateUserAccess(lessonId: string) {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (request: UpdateUserAccessRequest) => updateUserAccess(lessonId, request),
+
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ['lessons', lessonId, 'privacySettings'],
+            });
+        },
+    });
+}
+
+export function useUpdateLessonPassword(lessonId: string) {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (request: UpdateLessonPasswordRequest) => updateLessonPassword(lessonId, request),
+
+        onSuccess: () => {
+            queryClient.invalidateQueries({
+                queryKey: ['lessons', lessonId, 'privacySettings'],
+            });
+        },
     });
 }

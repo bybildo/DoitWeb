@@ -3,14 +3,12 @@ import { useTranslation } from "react-i18next";
 
 import ArrowShortIcon from "@components/icons/arrowShort";
 import SimpleButton from "@components/ui/SimpleButton";
-import { PrivacyType, type ProfileUserInfoResponse, type SearchRequest, type ShortUserInfoResponse } from "@api/dtos";
+import { PrivacyType, type SearchRequest, type ShortUserInfoResponse, type UsersAcessesResponse } from "@api/dtos";
 import { privacyIcon } from "@utils/UiHelper";
 import { useSearchUsers } from "@hooks/SearchQueryHooks";
-import { MAX_PASSWORD_LENGTH } from "@constants/length";
-import VisibleIcon from "./icons/visible";
-import InvisibleIcon from "./icons/invisible";
 import CheckIcon from "./icons/check";
 import CloseIcon from "./icons/close";
+import PasswordInput from "./PasswordInput";
 
 const OPTIONS = [
     { value: PrivacyType.Public, icon: privacyIcon(PrivacyType.Public), title: "Public", description: "PublicDescription" },
@@ -27,8 +25,8 @@ type Props = {
     onChange?: (value: PrivacyType) => void;
     password?: string;
     setPassword?: (value: string) => void;
-    userNames?: ShortUserInfoResponse[];
-    setUserNames?: (value: ShortUserInfoResponse[]) => void;
+    userNames?: UsersAcessesResponse[];
+    setUserNames?: (value: UsersAcessesResponse[]) => void;
     className?: string;
 }
 
@@ -36,14 +34,13 @@ export default function SetPrivacyDropdown({
     value = PrivacyType.Public,
     onChange,
     password = "",
-    setPassword,
+    setPassword = () => {},
     userNames = [],
     setUserNames,
     className = "",
 }: Props) {
     const { t } = useTranslation();
     const [open, setOpen] = useState(false);
-    const [showPassword, setShowPassword] = useState(false);
     const [isUserSearchOpen, setIsUserSearchOpen] = useState(false);
     const [isAddedListOpen, setIsAddedListOpen] = useState(false);
     const [userSearchText, setUserSearchText] = useState("");
@@ -83,15 +80,15 @@ export default function SetPrivacyDropdown({
         userSearchText.trim().length > 0
     );
 
-    const addedIds = useMemo(() => new Set(userNames.map(u => u.id)), [userNames]);
+    const addedIds = useMemo(() => new Set(userNames.map(u => u.userId)), [userNames]);
 
-    const handleAddUser = (user: ShortUserInfoResponse) => {
-        if (addedIds.has(user.id)) handleRemoveUser(user.id);
+    const handleAddUser = (user: UsersAcessesResponse) => {
+        if (addedIds.has(user.userId)) handleRemoveUser(user.userId);
         else setUserNames?.([...userNames, user]);
     };
 
     const handleRemoveUser = (userId: string) => {
-        setUserNames?.(userNames.filter(u => u.id !== userId));
+        setUserNames?.(userNames.filter(u => u.userId !== userId));
     };
 
     return (
@@ -153,32 +150,7 @@ export default function SetPrivacyDropdown({
                                 <div className={`overflow-hidden transition-all duration-300 ease-in-out
                                 ${selected ? "max-h-[6cqw] opacity-100" : "max-h-0 opacity-0"}`}>
                                     <div className="px-[0.8cqw] pb-[0.4cqw]">
-                                        <div className="relative">
-                                            <input
-                                                type={showPassword ? "text" : "password"}
-                                                value={password}
-                                                onChange={(e) => setPassword?.(e.target.value)}
-                                                placeholder={t("AddLesson.Privacy.PasswordPlaceholder")}
-                                                className="w-full rounded-[0.7cqw] border border-hint/30 focus:border-accent/50
-                                                bg-primary pl-[1cqw] pr-[3cqw] py-[0.7cqw] font-default text-addLesson-small
-                                                text-text placeholder:text-hint outline-none transition-colors"
-                                            />
-                                            <button
-                                                type="button"
-                                                onClick={() => setShowPassword(v => !v)}
-                                                className="absolute right-[0.5cqw] top-1/2 -translate-y-1/2 flex items-center justify-center
-                                                w-[1.8cqw] h-[1.8cqw] rounded-[0.5cqw] text-hint hover:text-accent hover:bg-accent/10 transition-colors"
-                                            >
-                                                {showPassword
-                                                    ? <VisibleIcon className="w-[1.5cqw] h-[1.5cqw]" />
-                                                    : <InvisibleIcon className="w-[1.5cqw] h-[1.5cqw]" />}
-                                            </button>
-                                        </div>
-                                        {password.length > MAX_PASSWORD_LENGTH - 3 && (
-                                            <p className={`select-none font-default text-addLesson-small text-end mt-[0.3cqw] ${password.length > MAX_PASSWORD_LENGTH ? "text-error animate-shake" : "text-hint"}`}>
-                                                {password.length}/{MAX_PASSWORD_LENGTH}
-                                            </p>
-                                        )}
+                                        <PasswordInput value={password} onChange={setPassword} placeholder={t("AddLesson.Privacy.PasswordPlaceholder")}/>
                                     </div>
                                 </div>
                             )}
@@ -250,11 +222,11 @@ export default function SetPrivacyDropdown({
                                 <button
                                     key={user.id}
                                     type="button"
-                                    onClick={() => handleAddUser(user)}
+                                    onClick={() => handleAddUser({ name: user.name, username: user.username, pictureUrl: user.pictureUrl, userId: user.id } as UsersAcessesResponse)}
                                     className={`flex items-center gap-[0.7cqw] rounded-[0.7cqw] p-[0.5cqw] text-left transition-colors
                                     ${alreadyAdded ? "opacity-50 cursor-default" : "hover:bg-secondary/40 cursor-pointer"}`}
                                 >
-                                    <div className="w-[2cqw] h-[2cqw] min-w-[30px] min-h-[30px] rounded-full bg-hint/10 overflow-hidden shrink-0">
+                                    <div className="w-[3cqw] h-[3cqw] min-w-[30px] min-h-[30px] rounded-full bg-hint/10 overflow-hidden shrink-0">
                                         {user.pictureUrl && <img src={user.pictureUrl} alt="" className="w-full h-full object-cover" />}
                                     </div>
                                     <div className="flex flex-col gap-[0.05cqw] min-w-0 flex-1">
@@ -292,7 +264,7 @@ export default function SetPrivacyDropdown({
                     <div className="flex flex-col gap-[0.4cqw] max-h-[16cqw] overflow-y-auto">
                         {userNames.map((user) => (
                             <div
-                                key={user.id}
+                                key={user.userId}
                                 className="flex items-center gap-[0.7cqw] rounded-[0.7cqw] p-[0.5cqw] hover:bg-secondary/40 transition-colors"
                             >
                                 <div className="w-[3cqw] h-[3cqw] min-w-[30px] min-h-[30px] rounded-full bg-hint/10 overflow-hidden shrink-0">
@@ -304,7 +276,7 @@ export default function SetPrivacyDropdown({
                                 </div>
                                 <button
                                     type="button"
-                                    onClick={() => handleRemoveUser(user.id)}
+                                    onClick={() => handleRemoveUser(user.userId)}
                                     className="flex items-center justify-center w-[1.6cqw] h-[1.6cqw] rounded-full
                                     text-hint hover:text-error hover:bg-error/10 transition-colors shrink-0"
                                 >

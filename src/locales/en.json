@@ -128,6 +128,8 @@
         "LastRepetition": "Last repetition",
         "TeachingMethodTitle": "Ways of passing the lesson",
         "TeachingMethodDescription": "Choose the mode - FSRS will select the cards that have time to repeat",
+        "AccessTitle": "Access settings",
+        "AccessDescription": "View and manage access",
         "ListOfCardsTitle": "List of cards",
         "ListOfCardsDescription": "Choose the mode - FSRS will select the cards that have time to repeat",
         "TeachingMethodRandom": "Random",
@@ -166,9 +168,27 @@
             "Edit": "Edit",
             "Duplicate": "Create a copy",
             "Export": "Export",
+            "Access": "Access",
             "Delete": "Delete lesson",
             "ConfirmDelete": "Click again to confirm"
         }
+    },
+    "AccessSettings": {
+        "CurrentPassword": "Current password",
+        "NewPassword": "New password",
+        "NewPasswordPlaceholder": "Enter new password",
+        "NoPasswordSet": "No password set",
+        "AddUsers": "Add users",
+        "SearchUsersPlaceholder": "Search by username",
+        "Searching": "Searching...",
+        "NoUsersFound": "No users found",
+        "UsersWithAccess": "Users with access ({{count}})",
+        "Loading": "Loading...",
+        "NoUsers": "No one has access yet.",
+        "AddedAt": "added {{date}}",
+        "Cancel": "Cancel",
+        "Save": "Save",
+        "Saving": "Saving..."
     },
     "TeachingMethod": {
         "FSRS": {

@@ -1,6 +1,6 @@
 import type { UpdateLessonImageRequest } from '@app-types/types';
 import { apiClient } from './client';
-import type { AddLessonDraftRequest, AddLessonRequest, CardFsrsTeachingResponse, CardResponse, CopyLessonRequest, FsrsSessionResponse, GetFsrsCardsRequest, GetUserShortListRequest, LessonDraftResponse, LessonResponse, LessonsShortListResponse, PrivacySettingsResponse, UpdateCardStatisticsRequest, UpdateFavoriteRequest, UpdateLearningMemorizationRequest, UpdateLessonRequest } from './dtos';
+import type { AddLessonDraftRequest, AddLessonRequest, CardFsrsTeachingResponse, CardResponse, CopyLessonRequest, FsrsSessionResponse, GetFsrsCardsRequest, GetUserShortListRequest, LessonDraftResponse, LessonResponse, LessonsShortListResponse, PrivacySettingsResponse, UpdateCardStatisticsRequest, UpdateFavoriteRequest, UpdateLearningMemorizationRequest, UpdateLessonPasswordRequest, UpdateLessonRequest, UpdateUserAccessRequest } from './dtos';
 
 export const getMyLessonsShortListAsync = async (limit: number | null): Promise<LessonsShortListResponse[]> => {
     const response = await apiClient.get<LessonsShortListResponse[]>(`/lessons/list/myShortList`, { params: { limit } });
@@ -123,4 +123,12 @@ export const updateFavorite = async (data: UpdateFavoriteRequest) => {
 export const getPrivacySettings = async (lessonId: string) : Promise<PrivacySettingsResponse> => {
     const response = await apiClient.get(`/lessons/${lessonId}/privacySettings`);
     return response.data;
+}
+
+export const updateUserAccess = async (lessonId: string, request: UpdateUserAccessRequest) => {
+    await apiClient.put(`/lessons/${lessonId}/updateUserAccess`, request);
+}
+
+export const updateLessonPassword = async (lessonId: string, request: UpdateLessonPasswordRequest) => {
+    await apiClient.put(`/lessons/${lessonId}/updatePasswordAccess`, request);
 }

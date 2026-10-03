@@ -260,6 +260,7 @@ export interface LessonResponse {
   memorizationType: LearningMemorizationType;
   cards: CardWithProgressResponse[];
   isFavorite: boolean;
+  isAuthor: boolean;
   fromLanguage: string | null;
   toLanguage: string | null;
   lessonImageUrl: string | null;
@@ -302,7 +303,7 @@ export interface MyUserInfoResponse {
 
 export interface PrivacySettingsResponse {
   password?: string | null;
-  userAccess?: ShortUserInfoResponse[] | null;
+  userAccess?: UsersAcessesResponse[] | null;
 }
 
 export interface ProfileUserInfoResponse {
@@ -436,6 +437,14 @@ export interface UpdateLearningMemorizationRequest {
   memorizationType: LearningMemorizationType;
 }
 
+export interface UpdateLessonPasswordRequest {
+  /**
+   * @minLength 1
+   * @maxLength 16
+   */
+  password: string;
+}
+
 export interface UpdateLessonRequest {
   /**
    * @minLength 1
@@ -470,6 +479,10 @@ export interface UpdateNameRequest {
   name: string;
 }
 
+export interface UpdateUserAccessRequest {
+  userIds?: string[] | null;
+}
+
 export interface UpdateUsernameRequest {
   /**
    * @minLength 2
@@ -492,4 +505,17 @@ export interface UploadImageResponse {
   key: string;
   /** @minLength 1 */
   url: string;
+}
+
+export interface UsersAcessesResponse {
+  /** @minLength 1 */
+  userId: string;
+  /** @minLength 1 */
+  name: string;
+  /** @minLength 1 */
+  username: string;
+  /** @minLength 1 */
+  pictureUrl: string;
+  /** @format date-time */
+  addedAt?: string | null;
 }

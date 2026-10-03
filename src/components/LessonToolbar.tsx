@@ -4,6 +4,7 @@ import TrashIcon from "./icons/trash";
 import EditIcon from "./icons/edit";
 import CopyIcon from "./icons/copy";
 import { ExportIcon } from "./icons/export";
+import AccessIcon from "./icons/access";
 
 type ActionConfig = {
     id: string;
@@ -16,15 +17,18 @@ type ActionConfig = {
 };
 
 type Props = {
-    onClose: () => void;
     isAuthor: boolean;
+    isShowAccess: boolean;
+
+    onClose: () => void;
     onEdit: () => void;
     onDuplicate: () => void;
     onExport: () => void;
+    onAccess: () => void;
     onDelete: () => void;
 };
 
-export default function LessonToolbar({ onClose, isAuthor, onEdit, onDuplicate, onExport, onDelete }: Props) {
+export default function LessonToolbar({isAuthor, isShowAccess, onClose, onEdit, onDuplicate, onExport, onAccess, onDelete }: Props) {
     const { t } = useTranslation();
 
     const [confirmingId, setConfirmingId] = useState<string | null>(null);
@@ -69,6 +73,13 @@ export default function LessonToolbar({ onClose, isAuthor, onEdit, onDuplicate, 
             Icon: ExportIcon,
             action: onExport,
             visible: true,
+        },
+        {
+            id: "access",
+            labelKey: "Lesson.Toolbar.Access",
+            Icon: AccessIcon,
+            action: onAccess,
+            visible: isAuthor && isShowAccess,
         },
         {
             id: "delete",

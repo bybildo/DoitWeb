@@ -24,6 +24,7 @@ import { privacyIcon } from "@utils/UiHelper";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
+import AccessSettings from "@components/AccessSettings";
 
 const STATUS_STYLE: Record<CardProgressStatusType, string> = {
     New: "bg-blue-500/10 text-blue-600",
@@ -55,6 +56,7 @@ export default function LessonPage() {
         { text: "Урок 2", route: "/lesson/2" },
     ];
 
+    const [isAccessOpen, setIsAccessOpen] = useState(false);
     const [isExportOpen, setIsExportOpen] = useState(false);
     const [isLessonToolbarOpen, setIsLessonToolbarOpen] = useState(false);
     const [isFavorite, setIsFavorite] = useState(false);
@@ -84,6 +86,11 @@ export default function LessonPage() {
     function onExportClick() {
         setIsExportOpen(true);
     };
+
+    function onAccessClick() {
+        setIsAccessOpen(prev => !prev);
+        setIsLessonToolbarOpen(false);
+    }
 
     async function onDeleteClick() {
         if (deleteLessonIsPending) return;
@@ -127,10 +134,12 @@ export default function LessonPage() {
                                     <div className="absolute top-0 right-0 mt-[2.5cqw]">
                                         <LessonToolbar
                                             onClose={() => setIsLessonToolbarOpen(false)}
-                                            isAuthor={lesson?.authorName === "You"}
+                                            isAuthor={lesson?.isAuthor || false}
+                                            isShowAccess={lesson?.privacy === PrivacyType.ByPassword || lesson?.privacy === PrivacyType.ByLink || lesson?.privacy === PrivacyType.ByUsername}
                                             onEdit={onEditClick}
                                             onDuplicate={onCopyLessonClick}
                                             onExport={onExportClick}
+                                            onAccess={onAccessClick}
                                             onDelete={onDeleteClick}
                                         />
                                     </div>
@@ -178,6 +187,18 @@ export default function LessonPage() {
                             </div>
                         </div>
                     </div>
+
+                    {isAccessOpen &&
+                        <>
+                            <div className="flex flex-col">
+                                <p className="text-lesson-title font-semibold">{t("Lesson.AccessTitle")}</p>
+                                <p className="textlesson-default font-normal text-hint">{t("Lesson.AccessDescription")}</p>
+                            </div>
+
+                            <AccessSettings isEnabled={isAccessOpen} lessonId={lesson?.id} privacy={lesson?.privacy} onClose={() => setIsAccessOpen(false)} 
+                                className="relative flex flex-row w-full justify-between bg-white rounded-large shadow-default p-lessonCS-large" />
+                        </>
+                    }
 
                     <div className="flex flex-col">
                         <p className="text-lesson-title font-semibold">{t("Lesson.TeachingMethodTitle")}</p>
