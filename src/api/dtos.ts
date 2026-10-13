@@ -56,6 +56,18 @@ export enum CardProgressStatusType {
   Relearning = "Relearning",
 }
 
+export interface AddCollectionRequest {
+  /**
+   * @minLength 1
+   * @maxLength 200
+   */
+  title: string;
+  /** @maxLength 500 */
+  description?: string | null;
+  /** @format uuid */
+  parentId?: string | null;
+}
+
 export interface AddLessonDraftRequest {
   /** @format uuid */
   id?: string | null;
@@ -186,6 +198,25 @@ export interface CardWithProgressResponse {
   progress: CardProgressResponse;
 }
 
+export interface CollectionResponse {
+  /** @format uuid */
+  id: string;
+  /** @minLength 1 */
+  title: string;
+  description?: string | null;
+  /** @format int32 */
+  progress: number;
+  /** @format int32 */
+  lessonCount: number;
+  /** @format int32 */
+  collectionCount: number;
+  titleGuidResponse?: TitleGuidResponse;
+  /** @format uuid */
+  parentCollectionId?: string | null;
+  child?: ShortCollectionResponse[] | null;
+  lessons?: LessonsShortListResponse[] | null;
+}
+
 export interface CopyLessonRequest {
   /** @format uuid */
   lessonId?: string;
@@ -261,6 +292,7 @@ export interface LessonResponse {
   cards: CardWithProgressResponse[];
   isFavorite: boolean;
   isAuthor: boolean;
+  titleGuidResponse?: TitleGuidResponse;
   fromLanguage: string | null;
   toLanguage: string | null;
   lessonImageUrl: string | null;
@@ -301,6 +333,13 @@ export interface MyUserInfoResponse {
   imageUrl: string;
 }
 
+export interface PaginationRequest {
+  /** @format int32 */
+  skip?: number;
+  /** @format int32 */
+  take?: number;
+}
+
 export interface PrivacySettingsResponse {
   password?: string | null;
   userAccess?: UsersAcessesResponse[] | null;
@@ -327,10 +366,9 @@ export interface SearchRequest {
   skip?: number;
   /** @format int32 */
   take?: number;
-  /** @minLength 1 */
-  text: string;
-  interactedOnly?: boolean;
   sortType?: LessonSortType;
+  text?: string | null;
+  interactedOnly?: boolean;
 }
 
 export interface SearchTagsRequest {
@@ -343,6 +381,33 @@ export interface SearchTopicRequest {
   text?: string | null;
   /** @format int32 */
   limit?: number;
+}
+
+export interface SetPrivacyCollectionRequest {
+  /** @format uuid */
+  collectionId: string;
+  privacyType: PrivacyType;
+  /**
+   * @minLength 1
+   * @maxLength 16
+   */
+  password?: string | null;
+  usersIds?: string[] | null;
+}
+
+export interface ShortCollectionResponse {
+  /** @format uuid */
+  id: string;
+  /** @minLength 1 */
+  title: string;
+  /** @format int32 */
+  progress: number;
+  /** @format int32 */
+  lessonCount: number;
+  /** @format int32 */
+  collectionCount: number;
+  /** @format date-time */
+  openedAt?: string | null;
 }
 
 export interface ShortUserInfoResponse {
@@ -367,6 +432,13 @@ export interface TagSearchResponse {
   text: string;
   /** @format int32 */
   usesTotal: number;
+}
+
+export interface TitleGuidResponse {
+  /** @minLength 1 */
+  title: string;
+  /** @format uuid */
+  guid: string;
 }
 
 export interface TopicResponse {
@@ -423,6 +495,13 @@ export interface UpdateCardStatisticsRequest {
   mistakesCount?: number | null;
   userAnswer?: string | null;
   cardSide?: CardSideType;
+}
+
+export interface UpdateCollectionItemRequest {
+  /** @format uuid */
+  collectionId?: string;
+  lessonIds?: string[] | null;
+  collectionIds?: string[] | null;
 }
 
 export interface UpdateFavoriteRequest {

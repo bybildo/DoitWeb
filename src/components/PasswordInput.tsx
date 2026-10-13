@@ -35,7 +35,7 @@ export default function PasswordInput({
                     pl-[1cqw] pr-[3cqw] py-[0.7cqw]
                     font-default text-addLesson-small
                     text-text placeholder:text-hint
-                    outline-none transition-colors
+                    outline-none transition-colors  
                     disabled:opacity-50
                     ${className}
                 `}
