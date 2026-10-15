@@ -5,6 +5,9 @@ import EditIcon from "./icons/edit";
 import CopyIcon from "./icons/copy";
 import { ExportIcon } from "./icons/export";
 import AccessIcon from "./icons/access";
+import AddToCollection from "./AddToCollection";
+import FolderIcon from "./icons/folder";
+import AddToFolderIcon from "./icons/addToFolder";
 
 type ActionConfig = {
     id: string;
@@ -14,9 +17,13 @@ type ActionConfig = {
     visible: boolean;
     destructive?: boolean;
     needsConfirm?: boolean;
+    keepOpen?: boolean;
 };
 
 type Props = {
+    lessonId: string;
+
+    isShowCopy: boolean;
     isAuthor: boolean;
     isShowAccess: boolean;
 
@@ -28,9 +35,10 @@ type Props = {
     onDelete: () => void;
 };
 
-export default function LessonToolbar({isAuthor, isShowAccess, onClose, onEdit, onDuplicate, onExport, onAccess, onDelete }: Props) {
+export default function LessonToolbar({ lessonId, isShowCopy, isAuthor, isShowAccess, onClose, onEdit, onDuplicate, onExport, onAccess, onDelete }: Props) {
     const { t } = useTranslation();
 
+    const [isAddToCollectionOpen, setIsAddToCollectionOpen] = useState(false);
     const [confirmingId, setConfirmingId] = useState<string | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
 
@@ -54,6 +62,14 @@ export default function LessonToolbar({isAuthor, isShowAccess, onClose, onEdit, 
 
     const ACTIONS: ActionConfig[] = [
         {
+            id: "collection",
+            labelKey: "Lesson.Toolbar.Collection",
+            Icon: AddToFolderIcon,
+            action: () => setIsAddToCollectionOpen(true),
+            visible: true,
+            keepOpen: true,
+        },
+        {
             id: "edit",
             labelKey: "Lesson.Toolbar.Edit",
             Icon: EditIcon,
@@ -65,14 +81,7 @@ export default function LessonToolbar({isAuthor, isShowAccess, onClose, onEdit, 
             labelKey: "Lesson.Toolbar.Duplicate",
             Icon: CopyIcon,
             action: onDuplicate,
-            visible: true,
-        },
-        {
-            id: "export",
-            labelKey: "Lesson.Toolbar.Export",
-            Icon: ExportIcon,
-            action: onExport,
-            visible: true,
+            visible: isShowCopy,
         },
         {
             id: "access",
@@ -80,6 +89,13 @@ export default function LessonToolbar({isAuthor, isShowAccess, onClose, onEdit, 
             Icon: AccessIcon,
             action: onAccess,
             visible: isAuthor && isShowAccess,
+        },
+        {
+            id: "export",
+            labelKey: "Lesson.Toolbar.Export",
+            Icon: ExportIcon,
+            action: onExport,
+            visible: true,
         },
         {
             id: "delete",
@@ -102,13 +118,13 @@ export default function LessonToolbar({isAuthor, isShowAccess, onClose, onEdit, 
 
         action.action();
         setConfirmingId(null);
-        onClose();
+        if (!action.keepOpen) onClose();
     };
 
     return (
         <div
             ref={containerRef}
-            className="z-50 w-[20cqw] bg-primary rounded-[1cqw] shadow-default border border-hint/10 p-[0.5cqw] flex flex-col gap-[0.2cqw]"
+            className="relative z-50 w-[20cqw] bg-primary rounded-[1cqw] shadow-default border border-hint/10 p-[0.5cqw] flex flex-col gap-[0.2cqw]"
         >
             {visibleActions.map((action) => {
                 const isConfirming = confirmingId === action.id;
@@ -120,6 +136,7 @@ export default function LessonToolbar({isAuthor, isShowAccess, onClose, onEdit, 
                         onMouseLeave={() => isConfirming && setConfirmingId(null)}
                         className={`flex items-center gap-[0.9cqw] px-[1cqw] py-[0.9cqw] rounded-[0.7cqw]
                         font-default font-medium text-addLesson-small text-left transition-colors duration-150
+                        ${action.id === "collection" && isAddToCollectionOpen ? "bg-accent/10!" : ""}
                         ${isConfirming
                                 ? "bg-error/10 text-error"
                                 : action.destructive
@@ -133,6 +150,14 @@ export default function LessonToolbar({isAuthor, isShowAccess, onClose, onEdit, 
                     </button>
                 );
             })}
+
+            {isAddToCollectionOpen && (
+                <AddToCollection
+                    lessonId={lessonId}
+                    onClose={() => setIsAddToCollectionOpen(false)}
+                    className="right-full! left-auto! top-0! mr-[8px]"
+                />
+            )}
         </div>
     );
 }

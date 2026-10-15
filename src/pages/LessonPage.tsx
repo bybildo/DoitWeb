@@ -133,7 +133,9 @@ export default function LessonPage() {
                                 {isLessonToolbarOpen && (
                                     <div className="absolute top-0 right-0 mt-[2.5cqw]">
                                         <LessonToolbar
+                                            lessonId={lesson?.id!}
                                             onClose={() => setIsLessonToolbarOpen(false)}
+                                            isShowCopy={lesson?.isAuthor || lesson?.privacy === PrivacyType.Public}
                                             isAuthor={lesson?.isAuthor || false}
                                             isShowAccess={lesson?.privacy === PrivacyType.ByPassword || lesson?.privacy === PrivacyType.ByLink || lesson?.privacy === PrivacyType.ByUsername}
                                             onEdit={onEditClick}

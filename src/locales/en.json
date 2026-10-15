@@ -165,6 +165,7 @@
             "IncludeProgressHint": "Status, stability, difficulty, next repetition"
         },
         "Toolbar": {
+            "Collection": "Add to collection",
             "Edit": "Edit",
             "Duplicate": "Create a copy",
             "Export": "Export",
@@ -435,5 +436,21 @@
             "Next": "Next",
             "NotStudied": "Not studied yet"
         }
+    },
+    "AddToCollection": {
+        "NewCollection": "New collection",
+        "NewCollectionHint": "Create a collection with this lesson",
+        "TitlePlaceholder": "Title (optional)",
+        "DescriptionPlaceholder": "Description (optional)",
+        "EmptyHint": "Leave empty for an automatic name",
+        "Create": "Create",
+        "Or": "or add to existing",
+        "SearchPlaceholder": "Search my collections",
+        "Searching": "Searching...",
+        "NoResults": "No collections found",
+        "Lessons": "lessons",
+        "Collections": "collections",
+        "Added": "Added",
+        "CreatedSuccessfully" : "Collection created successfully"
     }
 }

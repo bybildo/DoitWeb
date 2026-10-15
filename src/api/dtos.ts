@@ -57,11 +57,8 @@ export enum CardProgressStatusType {
 }
 
 export interface AddCollectionRequest {
-  /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  title: string;
+  /** @maxLength 200 */
+  title?: string | null;
   /** @maxLength 500 */
   description?: string | null;
   /** @format uuid */
@@ -383,6 +380,18 @@ export interface SearchTopicRequest {
   limit?: number;
 }
 
+export interface SearchWithLessonOrCollectionRequest {
+  /** @format int32 */
+  skip?: number;
+  /** @format int32 */
+  take?: number;
+  sortType?: LessonSortType;
+  text?: string | null;
+  interactedOnly?: boolean;
+  /** @format uuid */
+  lessonOrCollectionId?: string | null;
+}
+
 export interface SetPrivacyCollectionRequest {
   /** @format uuid */
   collectionId: string;
@@ -408,6 +417,7 @@ export interface ShortCollectionResponse {
   collectionCount: number;
   /** @format date-time */
   openedAt?: string | null;
+  isAdded?: boolean | null;
 }
 
 export interface ShortUserInfoResponse {

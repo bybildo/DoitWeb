@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tansta
 
 import type {PaginationRequest, SearchRequest, SetPrivacyCollectionRequest, UpdateCollectionItemRequest} from "@api/dtos";
 import { addCollectionAsync, addToCollectionAsync, copyCollectionAsync, getCollectionAccessAsync, getCollectionAsync, getCollectionsBySearchAsync, getLastOpenCollectionsAsync, getMyCollectionsAsync, getMyCollectionsBySearchAsync, getOpenCollectionsBySearchAsync, getUserCollectionsAsync, removeCollectionAsync, removeFromCollectionAsync, setCollectionAccessAsync } from "@api/collectionsApi";
+import { t } from "i18next";
 
 // #region Queries / Loaders
 
@@ -116,13 +117,14 @@ export function useOpenCollectionsBySearchLoader(searchRequest: SearchRequest) {
     });
 }
 
-export function useAddCollection(addError?: (message: string) => void) {
+export function useAddCollection(addError?: (message: string) => void, addSuccess?: (message: string) => void) {
     const queryClient = useQueryClient();
 
     return useMutation({
         mutationFn: addCollectionAsync,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['collections', 'list'] });
+            if (addSuccess) addSuccess(t("AddToCollection.CreatedSuccessfully"));
         },
         onError: (error) => {
             if (addError) addError(error.message);
