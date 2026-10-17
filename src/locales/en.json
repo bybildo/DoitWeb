@@ -451,6 +451,13 @@
         "Lessons": "lessons",
         "Collections": "collections",
         "Added": "Added",
-        "CreatedSuccessfully" : "Collection created successfully"
+        "CreatedSuccessfully": "Collection created successfully"
+    },
+    "Collection": {
+        "LessonsCount": "lessons",
+        "CollectionsCount": "collections",
+        "Progress": "Progress",
+        "LastOpened": "Last opened",
+        "LastUpdated": "Updated"
     }
 }

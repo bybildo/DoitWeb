@@ -410,14 +410,17 @@ export interface ShortCollectionResponse {
   /** @minLength 1 */
   title: string;
   /** @format int32 */
-  progress: number;
-  /** @format int32 */
   lessonCount: number;
   /** @format int32 */
   collectionCount: number;
   /** @format date-time */
+  updatedAt: string;
+  /** @format date-time */
   openedAt?: string | null;
   isAdded?: boolean | null;
+  imageUrl?: string | null;
+  /** @format int32 */
+  progress?: number | null;
 }
 
 export interface ShortUserInfoResponse {

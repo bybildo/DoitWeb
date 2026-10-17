@@ -44,6 +44,12 @@ export interface UpdateLessonImageRequest {
     imageFile: File;
 }
 
+export interface UpdateCollectionImageRequest {
+    collectionId: string;
+    imageFile: File;
+}
+
+
 export interface UploadUserImageRequest {
     image: File;
 }

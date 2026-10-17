@@ -31,6 +31,7 @@ export default function LessonOnList({ className = "", lessonsList, type = "less
                         className="absolute inset-0 w-full h-full object-cover"
                         src={lessonsList.imageUrl}
                         alt=""
+                        draggable={false}
                     />
                 )};
                 <div className="relative z-10 flex flex-row items-center gap-[5px] bg-primary/80 rounded-small px-[8px] py-[4px]">

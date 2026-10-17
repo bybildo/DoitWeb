@@ -1,69 +1,85 @@
+import type { UpdateCollectionImageRequest } from '@app-types/types';
 import { apiClient } from './client';
 import type { AddCollectionRequest, CollectionResponse, PaginationRequest, PrivacySettingsResponse, SearchRequest, SetPrivacyCollectionRequest, ShortCollectionResponse, UpdateCollectionItemRequest } from './dtos';
 
 export const addCollectionAsync = async (data: AddCollectionRequest): Promise<string> => {
-    const response = await apiClient.post<string>('/collection', data);
+    const response = await apiClient.post<string>('/collections', data);
     return response.data;
 };
 
 export const copyCollectionAsync = async (collectionId: string): Promise<string> => {
-    const response = await apiClient.post<string>(`/collection/copy/${collectionId}`);
+    const response = await apiClient.post<string>(`/collections/copy/${collectionId}`);
     return response.data;
 };
 
 export const removeCollectionAsync = async (collectionId: string): Promise<void> => {
-    await apiClient.delete(`/collection/${collectionId}`);
+    await apiClient.delete(`/collections/${collectionId}`);
 };
 
 export const addToCollectionAsync = async (data: UpdateCollectionItemRequest): Promise<string> => {
-    const response = await apiClient.post<string>('/collection/items', data);
+    const response = await apiClient.post<string>('/collections/items', data);
     return response.data;
 };
 
 export const removeFromCollectionAsync = async (data: UpdateCollectionItemRequest): Promise<void> => {
-    await apiClient.delete('/collection/items', { data });
+    await apiClient.delete('/collections/items', { data });
 };
 
 export const getCollectionAsync = async (collectionId: string): Promise<CollectionResponse> => {
-    const response = await apiClient.get<CollectionResponse>(`/collection/${collectionId}`);
+    const response = await apiClient.get<CollectionResponse>(`/collections/${collectionId}`);
     return response.data;
 };
 
 export const getCollectionAccessAsync = async (collectionId: string): Promise<PrivacySettingsResponse> => {
-    const response = await apiClient.get<PrivacySettingsResponse>(`/collection/${collectionId}/access`);
+    const response = await apiClient.get<PrivacySettingsResponse>(`/collections/${collectionId}/access`);
     return response.data;
 };
 
 export const setCollectionAccessAsync = async (data: SetPrivacyCollectionRequest): Promise<void> => {
-    await apiClient.put('/collection/access', data);
+    await apiClient.put('/collections/access', data);
 };
 
 export const getMyCollectionsAsync = async (params: PaginationRequest): Promise<ShortCollectionResponse[]> => {
-    const response = await apiClient.get<ShortCollectionResponse[]>('/collection/my', { params });
+    const response = await apiClient.get<ShortCollectionResponse[]>('/collections/my', { params });
     return response.data;
 };
 
 export const getLastOpenCollectionsAsync = async (params: PaginationRequest): Promise<ShortCollectionResponse[]> => {
-    const response = await apiClient.get<ShortCollectionResponse[]>('/collection/lastOpened', { params });
+    const response = await apiClient.get<ShortCollectionResponse[]>('/collections/lastOpened', { params });
     return response.data;
 };
 
 export const getUserCollectionsAsync = async (fromUserId: string, params: SearchRequest): Promise<ShortCollectionResponse[]> => {
-    const response = await apiClient.get<ShortCollectionResponse[]>(`/collection/user/${fromUserId}`, { params });
+    const response = await apiClient.get<ShortCollectionResponse[]>(`/collections/user/${fromUserId}`, { params });
     return response.data;
 };
 
 export const getCollectionsBySearchAsync = async (params: SearchRequest): Promise<ShortCollectionResponse[]> => {
-    const response = await apiClient.get<ShortCollectionResponse[]>('/collection/search', { params });
+    const response = await apiClient.get<ShortCollectionResponse[]>('/collections/search', { params });
     return response.data;
 };
 
 export const getMyCollectionsBySearchAsync = async (params: SearchRequest): Promise<ShortCollectionResponse[]> => {
-    const response = await apiClient.get<ShortCollectionResponse[]>('/collection/searchMy', { params });
+    const response = await apiClient.get<ShortCollectionResponse[]>('/collections/searchMy', { params });
     return response.data;
 };
 
 export const getOpenCollectionsBySearchAsync = async (params: SearchRequest): Promise<ShortCollectionResponse[]> => {
-    const response = await apiClient.get<ShortCollectionResponse[]>('/collection/searchOpen', { params });
+    const response = await apiClient.get<ShortCollectionResponse[]>('/collections/searchOpen', { params });
     return response.data;
+};
+
+
+export const updateCollectionImageAsync = async (data: UpdateCollectionImageRequest) => {
+    const formData = new FormData();
+
+    formData.append('collectionId', data.collectionId!.toString());
+    formData.append('imageFile', data.imageFile);
+
+    const response = await fetch('/api/collections/imageUpdate ', {
+        method: 'POST',
+        body: formData,
+    });
+
+    return response.body;
 };

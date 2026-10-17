@@ -3,11 +3,13 @@ import { useTranslation } from "react-i18next";
 import type { SearchWithLessonOrCollectionRequest, ShortCollectionResponse } from "@api/dtos";
 import { useGlobalBuild } from "@contexts/GlobalContext";
 import Spinner from "@components/ui/Spinner";
-import { useAddCollection, useAddToCollection, useMyCollectionsBySearchLoader, useRemoveFromCollection } from "@hooks/CollectionQueryHooks";
+import { useAddCollection, useAddToCollection, useMyCollectionsBySearchLoader, useRemoveFromCollection, useUpdateCollectionImage } from "@hooks/CollectionQueryHooks";
+import { LessonMeshCover, type LessonMeshCoverHandle } from "@components/CSSMeshGradients";
 import { MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH } from "@constants/length";
 import SearchIcon from "./icons/search";
 import CheckIcon from "./icons/check";
 import FolderIcon from "./icons/folder";
+import type { UpdateCollectionImageRequest } from "@app-types/types";
 
 const SEARCH_TAKE = 6;
 const SEARCH_DEBOUNCE_MS = 300;
@@ -18,10 +20,13 @@ type Props = {
     className?: string;
 };
 
+
 export default function AddToCollection({ lessonId, onClose, className = "" }: Props) {
     const { t } = useTranslation();
     const { addError, addSuccess } = useGlobalBuild();
+
     const containerRef = useRef<HTMLDivElement>(null);
+    const imageGeneratorRef = useRef<LessonMeshCoverHandle>(null);
 
     const [isCreating, setIsCreating] = useState(false);
     const [title, setTitle] = useState("");
@@ -33,8 +38,9 @@ export default function AddToCollection({ lessonId, onClose, className = "" }: P
     const [pendingId, setPendingId] = useState<string | null>(null);
 
     const { mutateAsync: addCollection, isPending: isCreatePending } = useAddCollection(addError, addSuccess);
-    const { mutateAsync: addToCollection } = useAddToCollection(undefined, addError);
+    const { mutateAsync: addToCollection, isPending : isAdding } = useAddToCollection(undefined, addError);
     const { mutateAsync: deleteFromCollection } = useRemoveFromCollection(undefined, addError);
+    const { mutateAsync: updateCollectionImage } = useUpdateCollectionImage(addError);
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -68,14 +74,18 @@ export default function AddToCollection({ lessonId, onClose, className = "" }: P
     const { data: collections, isPending: isSearchPending } = useMyCollectionsBySearchLoader(searchRequest);
 
     const handleCreate = async () => {
-        if (isCreatePending || !title.trim()) return;
+        if (isCreatePending || isAdding) return;
 
         try {
-            const collectionId = await addCollection({
-                title: title.trim(),
-                description: description.trim() || null,
-            });
+            const collectionId = await addCollection({title: title.trim(), description: description.trim() || null});
             await addToCollection({ collectionId, lessonIds: [lessonId] });
+
+            if (collectionId) {
+                const imageFile = await imageGeneratorRef.current?.exportToWebp();
+                if (imageFile) 
+                    updateCollectionImage({ collectionId, imageFile } as UpdateCollectionImageRequest);
+            }
+
             onClose();
         } catch {
             return;
@@ -117,7 +127,7 @@ export default function AddToCollection({ lessonId, onClose, className = "" }: P
                     ${isCreating ? "border-accent/40 bg-accent/5" : "border-hint/15 hover:bg-hint/5"}`}
                 >
                     <div className="flex items-center justify-center w-[30px] h-[30px] rounded-lesson-small bg-accent/10 text-accent shrink-0">
-                        <PlusIcon className="w-[14px] h-[14px]" />
+                        <p className="text-[20px] font-semibold">+</p>
                     </div>
                     <div className="flex flex-col gap-[1px] flex-1">
                         <p className="text-lesson-default font-semibold text-text select-none">
@@ -137,6 +147,7 @@ export default function AddToCollection({ lessonId, onClose, className = "" }: P
                 >
                     <div className="overflow-hidden min-h-0">
                         <div className="flex flex-col gap-lessonG-regular pt-[2px]">
+                            <LessonMeshCover ref={imageGeneratorRef} renderPreview={false} />
                             <input
                                 type="text"
                                 value={title}
@@ -164,12 +175,12 @@ export default function AddToCollection({ lessonId, onClose, className = "" }: P
                                 <button
                                     type="button"
                                     onClick={handleCreate}
-                                    disabled={isCreatePending || !title.trim()}
+                                    disabled={isCreatePending || isAdding}
                                     tabIndex={isCreating ? 0 : -1}
                                     className="flex items-center gap-[6px] rounded-lesson-medium bg-accent px-lessonCS-small py-[7px]
                                     text-lesson-small font-semibold text-white hover:bg-accent/90 transition-colors disabled:opacity-50"
                                 >
-                                    {isCreatePending && <Spinner className="w-[12px] h-[12px] text-white" />}
+                                    {(isCreatePending || isAdding) && <Spinner className="w-[12px] h-[12px] text-white" />}
                                     {t("AddToCollection.Create")}
                                 </button>
                             </div>
@@ -255,14 +266,6 @@ export default function AddToCollection({ lessonId, onClose, className = "" }: P
                 </>
             )}
         </div>
-    );
-}
-
-function PlusIcon({ className = "" }: { className?: string }) {
-    return (
-        <svg viewBox="0 0 24 24" fill="none" className={className} xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-        </svg>
     );
 }
 

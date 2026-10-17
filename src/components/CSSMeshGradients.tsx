@@ -7,6 +7,7 @@ type Props = {
 
 interface MeshCoverProps extends Props {
     minHeight?: string;
+    renderPreview?: boolean;
 }
 
 export interface LessonMeshCoverHandle {
@@ -18,11 +19,12 @@ interface MeshConfig {
     gradients: string[];
 }
 
+
 const EXPORT_WIDTH = 1280;
 const EXPORT_HEIGHT = 720;
 
 export const LessonMeshCover = forwardRef<LessonMeshCoverHandle, MeshCoverProps>(
-    ({ className = "" }, ref) => {
+    ({ className = "", renderPreview = true }, ref) => {
         const [mesh, setMesh] = useState<MeshConfig>(generateRandomMesh());
         const exportCoverRef = useRef<HTMLDivElement | null>(null);
 
@@ -76,7 +78,7 @@ export const LessonMeshCover = forwardRef<LessonMeshCoverHandle, MeshCoverProps>
             inset: 0,
             backgroundRepeat: 'repeat',
             opacity: 0.35,
-            mixBlendMode: 'overlay', 
+            mixBlendMode: 'overlay',
             pointerEvents: 'none',
         };
 
@@ -89,23 +91,25 @@ export const LessonMeshCover = forwardRef<LessonMeshCoverHandle, MeshCoverProps>
 
         return (
             <>
-                <div
-                    className={className}
-                    onClick={handleGenerateNext}
-                    style={{
-                        width: '100%',
-                        height: '100%',
-                        borderRadius: '1.6cqw',
-                        overflow: 'hidden',
-                        cursor: 'pointer',
-                        transition: 'background 0.5s ease',
-                    }}
-                >
-                    <div style={meshStyle}>
-                        <div style={noiseOverlayStyle} />
-                        <div style={grainDarkenStyle} />
+                {renderPreview && (
+                    <div
+                        className={className}
+                        onClick={handleGenerateNext}
+                        style={{
+                            width: '100%',
+                            height: '100%',
+                            borderRadius: '1.6cqw',
+                            overflow: 'hidden',
+                            cursor: 'pointer',
+                            transition: 'background 0.5s ease',
+                        }}
+                    >
+                        <div style={meshStyle}>
+                            <div style={noiseOverlayStyle} />
+                            <div style={grainDarkenStyle} />
+                        </div>
                     </div>
-                </div>
+                )}
 
                 <div
                     style={{

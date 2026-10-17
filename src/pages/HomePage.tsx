@@ -1,13 +1,18 @@
+import CollectionList from "@components/CollectionList";
 import InfoBar from "@components/InfoBar";
 import LessonList from "@components/LessonList";
 import { useLessonListLoader } from "@hooks/useLessonListLoader";
 
 export default function HomePage() {
-    const { userLessonsList, favoriteLessonsList, latestLessonsList, userLessonsDraftList, allPopularLessonsList, weekPopularLessonsList } = useLessonListLoader();
+    const { userLessonsList, favoriteLessonsList, latestLessonsList, userLessonsDraftList, allPopularLessonsList, weekPopularLessonsList, userCollectionList} = useLessonListLoader();
+
+    console.log(userCollectionList);
 
     return (
         <div className="@container flex flex-row w-full">
             <div className="w-[80%] flex flex-col py-[1.5vw] px-[3vw] gap-[2.2vw]">
+                {userCollectionList && userCollectionList.length > 0 &&
+                    <CollectionList title="Your collections" collectionsList={userCollectionList} />}
                 {userLessonsList && userLessonsList.length > 0 &&
                     <LessonList title="Latest lessons you created" lessonsList={userLessonsList} />}
                 {userLessonsDraftList && userLessonsDraftList.length > 0 &&
