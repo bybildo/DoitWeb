@@ -6,8 +6,7 @@ import CopyIcon from "./icons/copy";
 import { ExportIcon } from "./icons/export";
 import AccessIcon from "./icons/access";
 import AddToCollection from "./AddToCollection";
-import FolderIcon from "./icons/folder";
-import AddToFolderIcon from "./icons/addToFolder";
+import PlusIcon from "./icons/plus";
 
 type ActionConfig = {
     id: string;
@@ -64,7 +63,7 @@ export default function LessonToolbar({ lessonId, isShowCopy, isAuthor, isShowAc
         {
             id: "collection",
             labelKey: "Lesson.Toolbar.Collection",
-            Icon: AddToFolderIcon,
+            Icon: PlusIcon,
             action: () => setIsAddToCollectionOpen(true),
             visible: true,
             keepOpen: true,

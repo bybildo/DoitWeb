@@ -23,7 +23,7 @@ export default function FavoriteButton({ lessonId, isFavorite, setIsFavorite, cl
         setIsFavorite(newState);
 
         try {
-            await updateFavorite({ lessonId, isFavorite: newState });
+            await updateFavorite({ materialId: lessonId, isFavorite: newState });
         } catch (error) {
             setIsFavorite(!newState);
             console.error("Failed to update favorite status", error);

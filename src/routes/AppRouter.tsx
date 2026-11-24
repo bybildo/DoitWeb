@@ -16,6 +16,7 @@ import MenuSetingPage from "@pages/Settings/MenuSetingPage";
 import ProfilePage from "@pages/ProfilePage";
 import FSRS from "@pages/TeachingMetods/FSRS";
 import { FSRSTeachingMethodsProvider } from "@contexts/FSRSTeachingMethodContext";
+import CollectionPage from "@pages/CollectionPage";
 
 export default function AppRouter() {
     return (
@@ -39,6 +40,9 @@ export default function AppRouter() {
                         <Route path=":id" element={<LessonPage />} />
                         <Route path=":id/FSRS" element={<FSRSTeachingMethodsProvider><FSRS /></FSRSTeachingMethodsProvider>} />
                         <Route path=":id/*" element={<TeachingMethodsProvider><TeachingMethodsRouter /></TeachingMethodsProvider>} />
+                    </Route>
+                    <Route path="collections">
+                        <Route path=":id" element={<CollectionPage />} />
                     </Route>
                 </Route>
             </Route>

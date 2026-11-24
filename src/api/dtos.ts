@@ -200,18 +200,31 @@ export interface CollectionResponse {
   id: string;
   /** @minLength 1 */
   title: string;
-  description?: string | null;
+  description: string | null;
   /** @format int32 */
   progress: number;
   /** @format int32 */
   lessonCount: number;
   /** @format int32 */
   collectionCount: number;
-  titleGuidResponse?: TitleGuidResponse;
+  privacyType: PrivacyType;
+  isFavorite: boolean;
   /** @format uuid */
-  parentCollectionId?: string | null;
-  child?: ShortCollectionResponse[] | null;
-  lessons?: LessonsShortListResponse[] | null;
+  authorId: string;
+  /** @minLength 1 */
+  authorName: string;
+  /** @minLength 1 */
+  authorUrl: string;
+  isAuthor: boolean;
+  /** @format date-time */
+  updatedAt: string;
+  /** @format date-time */
+  lastOpenedAt: string | null;
+  titleGuidResponse: TitleGuidResponse;
+  /** @format uuid */
+  parentCollectionId: string | null;
+  child: ShortCollectionResponse[] | null;
+  lessons: LessonsShortListResponse[] | null;
 }
 
 export interface CopyLessonRequest {
@@ -519,7 +532,7 @@ export interface UpdateCollectionItemRequest {
 
 export interface UpdateFavoriteRequest {
   /** @format uuid */
-  lessonId: string;
+  materialId: string;
   isFavorite: boolean;
 }
 

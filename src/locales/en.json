@@ -454,6 +454,14 @@
         "CreatedSuccessfully": "Collection created successfully"
     },
     "Collection": {
+        "Page": {
+            "Back": "Back to parent collection",
+            "Collections": "Collections",
+            "CollectionsDescription": "Collections inside this one.",
+            "Lessons": "Lessons",
+            "LessonsDescription": "Lessons in this collection.",
+            "NoLessons": "No lessons in this collection yet."
+        },
         "LessonsCount": "lessons",
         "CollectionsCount": "collections",
         "Progress": "Progress",
