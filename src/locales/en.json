@@ -466,6 +466,10 @@
         "CollectionsCount": "collections",
         "Progress": "Progress",
         "LastOpened": "Last opened",
-        "LastUpdated": "Updated"
+        "LastUpdated": "Updated",
+        "CardsCount": "cards",
+        "DueCount": "{{count}} to review",
+        "NewCount": "{{count}} new",
+        "ReviewAll": "Review all"
     }
 }

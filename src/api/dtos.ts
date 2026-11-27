@@ -332,6 +332,17 @@ export interface LessonsShortListResponse {
   progress?: number | null;
 }
 
+export interface MasteryProgressPercentDto {
+  /** @format int32 */
+  memorization?: number;
+  /** @format int32 */
+  fsrsReview?: number;
+  /** @format int32 */
+  fsrsLearning?: number;
+  /** @format int32 */
+  fsrsRelearning?: number;
+}
+
 export interface MyUserInfoResponse {
   /** @minLength 1 */
   name: string;
@@ -422,18 +433,23 @@ export interface ShortCollectionResponse {
   id: string;
   /** @minLength 1 */
   title: string;
+  imageUrl?: string | null;
   /** @format int32 */
   lessonCount: number;
   /** @format int32 */
   collectionCount: number;
+  /** @format int32 */
+  cardCount: number;
   /** @format date-time */
   updatedAt: string;
   /** @format date-time */
   openedAt?: string | null;
-  isAdded?: boolean | null;
-  imageUrl?: string | null;
   /** @format int32 */
-  progress?: number | null;
+  fsrsDueCount: number;
+  /** @format int32 */
+  fsrsNewCount: number;
+  isAdded?: boolean;
+  masteryProgressPercent?: MasteryProgressPercentDto;
 }
 
 export interface ShortUserInfoResponse {

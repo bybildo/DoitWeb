@@ -34,7 +34,7 @@ export default function SetPrivacyDropdown({
     value = PrivacyType.Public,
     onChange,
     password = "",
-    setPassword = () => {},
+    setPassword = () => { },
     userNames = [],
     setUserNames,
     className = "",
@@ -138,12 +138,12 @@ export default function SetPrivacyDropdown({
                                     </p>
                                 </div>
                                 <span
-                                    className={`w-[1.4cqw] h-[1.4cqw] min-w-[16px] min-h-[16px] rounded-full border-2 shrink-0
-                                    flex items-center justify-center transition-colors
-                                    ${selected ? "border-accent" : "border-hint/50"}`}
-                                >
-                                    {selected && <span className="w-[0.7cqw] h-[0.7cqw] min-w-[8px] min-h-[8px] rounded-full bg-accent" />}
-                                </span>
+                                    className={`rounded-full shrink-0 transition-all
+                                    ${selected
+                                        ? "w-[8px] h-[8px] m-[4px] bg-accent ring-2 ring-accent ring-offset-2 ring-offset-primary"
+                                        : "w-[16px] h-[16px] border-2 border-hint/50 bg-transparent"
+                                    }`}
+                                />
                             </button>
 
                             {optValue === PrivacyType.ByPassword && (

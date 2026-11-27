@@ -3,21 +3,30 @@ import { useTranslation } from "react-i18next";
 import type { ShortCollectionResponse } from "@api/dtos";
 import ProcentBar from "./ui/ProcentBar";
 import FolderIcon from "./icons/folder";
+import { DotsIcon } from "./CardsToolbar";
 import { DateFormatter } from "@utils/DateFormatter";
 
 type Props = {
     className?: string;
     collection: ShortCollectionResponse;
     orientation?: "vertical" | "horizontal";
+    onMenuClick?: () => void;
 };
 
-export default function CollectionOnList({ className = "", collection, orientation = "vertical" }: Props) {
+export default function CollectionOnList({ className = "", collection, orientation = "vertical", onMenuClick }: Props) {
     const { t } = useTranslation();
     const navigate = useNavigate();
 
-    const progress = collection.progress ?? 0;
+    const mp = collection.masteryProgressPercent;
+    const headline = mp?.memorization ?? 0;
+    const mastered = Math.min(100, mp?.fsrsReview ?? 0);
+    const inProgress = Math.min(100 - mastered, (mp?.fsrsLearning ?? 0) + (mp?.fsrsRelearning ?? 0));
+    const fresh = Math.max(0, 100 - mastered - inProgress);
+
     const hasOpened = !!collection.openedAt;
     const dateValue = collection.openedAt ?? collection.updatedAt;
+    const dueCount = collection.fsrsDueCount ?? 0;
+    const newCount = collection.fsrsNewCount ?? 0;
 
     function handleClick() {
         navigate(`/collections/${collection.id}`);
@@ -30,6 +39,12 @@ export default function CollectionOnList({ className = "", collection, orientati
                 <>
                     {" • "}
                     {collection.collectionCount} {t("Collection.CollectionsCount")}
+                </>
+            )}
+            {collection.cardCount > 0 && (
+                <>
+                    {" • "}
+                    {collection.cardCount} {t("Collection.CardsCount")}
                 </>
             )}
         </>
@@ -62,10 +77,10 @@ export default function CollectionOnList({ className = "", collection, orientati
                     <div className="flex flex-col gap-homeGap-small">
                         <div className="flex flex-col gap-[4px]">
                             <div className="flex flex-row justify-between">
-                                <p className="text-home-default text-text/60">{t("Collection.Progress")}</p>
-                                <p className="text-home-default text-accent">{progress}%</p>
+                                <p className="text-[12px] text-text/60">{t("Collection.Progress")}</p>
+                                <p className="text-[12px] font-medium text-accent">{headline}%</p>
                             </div>
-                            <ProcentBar className="w-full h-[6px]" percent={progress} />
+                            <ProcentBar className="w-full h-[6px]" percent={headline} />
                         </div>
 
                         <p className="text-home-default text-text/60">
@@ -80,38 +95,95 @@ export default function CollectionOnList({ className = "", collection, orientati
     }
 
     return (
-        <div
-            className={`group relative select-none card-style min-w-[340px] p-cardSpacing-medium
-            flex flex-col gap-homeGap-medium cursor-pointer ${className}`}
-            onClick={handleClick}>
-            <div className="flex flex-row items-start justify-between gap-homeGap-medium">
-                <div className="flex flex-col gap-[6px] min-w-0">
-                    <p className="text-home-title font-semibold leading-tight line-clamp-2">{collection.title}</p>
-                    <p className="text-home-default text-text/60">{counts}</p>
+        <div className={`group relative select-none w-[300px] cursor-pointer ${className}`} onClick={handleClick}>
+            <div className="relative flex flex-col drop-shadow-[0_2px_6px_rgba(0,0,0,0.15)]">
+                <div className="absolute inset-x-0 top-[35px] bottom-0 bg-white rounded-b-large pointer-events-none" />
+
+                <svg width="0" height="0" className="absolute" aria-hidden="true">
+                    <defs>
+                        <clipPath id="collection-folder-clip" clipPathUnits="objectBoundingBox">
+                            <path d="M0,0.24 Q0,0 0.07,0 L0.28,0 C0.35,0 0.35,0.20 0.42,0.20 L0.93,0.20 Q1,0.20 1,0.36 L1,1 L0,1 Z" />
+                        </clipPath>
+                    </defs>
+                </svg>
+
+                <div
+                    className="relative h-[120px] w-full bg-hint/20 overflow-hidden"
+                    style={{ clipPath: "url(#collection-folder-clip)" }}>
+                    {collection.imageUrl && (
+                        <img
+                            className="absolute inset-0 w-full h-full object-cover transition-transform duration-300"
+                            src={collection.imageUrl}
+                            alt=""
+                        />
+                    )}
+                    <div className="absolute inset-x-0 bottom-0 h-[65%] bg-gradient-to-t from-black/65 to-transparent" />
+
+                    <svg
+                        viewBox="0 0 300 120"
+                        className="absolute inset-0 w-full h-full pointer-events-none"
+                        aria-hidden="true">
+                        <path
+                            d="M0,122 L0,28.8 Q0,0 21,0 L84,0 C105,0 105,24 126,24 L279,24 Q300,24 300,43.2 L300,122"
+                            fill="none"
+                            stroke="white"
+                            strokeWidth="10"
+                        />
+                    </svg>
+
+                    <div className="absolute inset-x-1 bottom-0 flex flex-row items-center gap-homeGap-regular px-cardSpacing-small pb-cardSpacing-small">
+                        <p className="text-home-title font-semibold text-white truncate flex-1">{collection.title}</p>
+                        {onMenuClick && (
+                            <button
+                                type="button"
+                                onClick={(e) => { e.stopPropagation(); onMenuClick(); }}
+                                className="flex items-center justify-center w-[28px] h-[28px] shrink-0 rounded-small
+                                bg-black/35 text-white hover:bg-black/55 transition-colors">
+                                <DotsIcon className="w-[16px] h-[16px] rotate-90" />
+                            </button>
+                        )}
+                    </div>
                 </div>
-                <FolderIcon className="w-auto h-[28px] shrink-0 text-text/45 transition-colors duration-200 group-hover:text-accent" />
-            </div>
 
-            <div className="relative h-[172px] w-full rounded-large overflow-hidden bg-hint/15">
-                {collection.imageUrl && (
-                    <img
-                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                        src={collection.imageUrl}
-                        alt=""
-                    />
-                )}
-            </div>
+                <div className="relative flex flex-col gap-homeGap-small bg-primary border-x-[5px] border-b-[5px] border-white rounded-b-large px-cardSpacing-small pt-homeGap-small pb-cardSpacing-small">
+                    <p className="text-[12px] text-text/65 truncate">{counts}</p>
 
-            <div className="flex flex-col gap-homeGap-small">
-                <p className="text-home-default justify-between flex text-text/60">
-                    {t("Collection.Progress")}: <span className="text-accent">{progress}%</span>
-                </p>
-                <ProcentBar className="w-full h-[10px]" percent={progress} />
-                <p className="text-home-default text-text/60">
-                    {hasOpened ? t("Collection.LastOpened") : t("Collection.LastUpdated")}
-                    {": "}
-                    {DateFormatter.toNearest(dateValue)}
-                </p>
+                    <div className="flex flex-col gap-[3px]">
+                        <div className="flex flex-row justify-between">
+                            <p className="text-[12px] text-text/60">{t("Collection.Progress")}:</p>
+                        </div>
+                        <div className="flex flex-row w-full h-[6px] gap-[2px] rounded-full overflow-hidden bg-hint/20">
+                            {mastered > 0 && <div className="h-full bg-emerald-500" style={{ width: `${mastered}%` }} />}
+                            {inProgress > 0 && <div className="h-full bg-accent" style={{ width: `${inProgress}%` }} />}
+                            {fresh > 0 && <div className="h-full bg-hint/40" style={{ width: `${fresh}%` }} />}
+                        </div>
+                    </div>
+
+                    <p className="text-[12px] text-text/50 truncate">
+                        {hasOpened ? t("Collection.LastOpened") : t("Collection.LastUpdated")}
+                        {": "}
+                        {DateFormatter.toNearest(dateValue)}
+                    </p>
+
+                    {(dueCount > 0 || newCount > 0) && (
+                        <div className="flex flex-row flex-wrap items-center gap-[6px]">
+                            {newCount > 0 && (
+                                <span className="flex items-center gap-[5px] rounded-full bg-accent/10 px-[8px] py-[2px]
+                                text-[12px] font-semibold text-accent">
+                                    <span className="w-[5px] h-[5px] rounded-full bg-accent" />
+                                    {t("Collection.NewCount", { count: newCount })}
+                                </span>
+                            )}
+                            {dueCount > 0 && (
+                                <span className="flex items-center gap-[5px] rounded-full bg-error/10 px-[8px] py-[2px]
+                                text-[12px] font-semibold text-error">
+                                    <span className="w-[5px] h-[5px] rounded-full bg-error" />
+                                    {t("Collection.DueCount", { count: dueCount })}
+                                </span>
+                            )}
+                        </div>
+                    )}
+                </div>
             </div>
         </div>
     );
