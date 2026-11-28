@@ -224,6 +224,7 @@ export interface CollectionResponse {
   /** @format date-time */
   lastOpenedAt: string | null;
   titleGuidResponse: TitleGuidResponse;
+  imageUrl: string | null;
   /** @format uuid */
   parentCollectionId: string | null;
   child: ShortCollectionResponse[] | null;
@@ -541,6 +542,20 @@ export interface UpdateCardStatisticsRequest {
   mistakesCount?: number | null;
   userAnswer?: string | null;
   cardSide?: CardSideType;
+}
+
+export interface UpdateCollectionInformationRequest {
+  /** @format uuid */
+  collectionId: string;
+  title?: string | null;
+  description?: string | null;
+  privacy?: PrivacyType;
+  /**
+   * @minLength 1
+   * @maxLength 16
+   */
+  password?: string | null;
+  usersIds?: string[] | null;
 }
 
 export interface UpdateCollectionItemRequest {

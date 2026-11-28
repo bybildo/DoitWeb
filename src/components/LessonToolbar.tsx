@@ -76,18 +76,18 @@ export default function LessonToolbar({ lessonId, isShowCopy, isAuthor, isShowAc
             visible: isAuthor,
         },
         {
-            id: "duplicate",
-            labelKey: "Lesson.Toolbar.Duplicate",
-            Icon: CopyIcon,
-            action: onDuplicate,
-            visible: isShowCopy,
-        },
-        {
             id: "access",
             labelKey: "Lesson.Toolbar.Access",
             Icon: AccessIcon,
             action: onAccess,
             visible: isAuthor && isShowAccess,
+        },
+        {
+            id: "duplicate",
+            labelKey: "Lesson.Toolbar.Duplicate",
+            Icon: CopyIcon,
+            action: onDuplicate,
+            visible: isShowCopy,
         },
         {
             id: "export",

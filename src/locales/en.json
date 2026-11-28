@@ -56,7 +56,13 @@
             "SaveDraft": "Save Draft",
             "DeleteLesson": "Delete Lesson",
             "Create": "Save Lesson",
-            "Update": "Update Lesson"
+            "Update": "Update Lesson",
+            "Updated": "Lesson updated",
+            "Created": "Lesson created",
+            "DraftSaved": "Draft saved",
+            "DraftDeleted": "Draft deleted",
+            "Deleted": "Lesson deleted"
+
         },
         "Title": "Create a lesson",
         "TitlePlaceholder": "Create a new study set to start leaning",
@@ -475,7 +481,33 @@
             "CollectionsDescription": "Nested collections in this folder",
             "Lessons": "Lessons in collection",
             "LessonsDescription": "Practice lessons included in this collection",
-            "NoLessons": "There are no lessons in this collection yet"
+            "NoLessons": "There are no lessons in this collection yet",
+            "Deleted" : "Collection deleted"
+        },
+        "Toolbar": {
+            "AddToCollection": "Add to collection",
+            "MoveToCollection": "Move to collection",
+            "Edit": "Edit collection",
+            "Privacy": "Privacy settings",
+            "Delete": "Delete collection",
+            "ConfirmDelete": "Click again to confirm"
+        },
+        "Edit": {
+            "Title": "Title",
+            "TitlePlaceholder": "Collection title",
+            "Description": "Description",
+            "DescriptionPlaceholder": "Add a description (optional)",
+            "Cancel": "Cancel",
+            "Save": "Save",
+            "Saving": "Saving...",
+            "SuccessCollectionUpdate": "Collection updated"
+        },
+        "Validation": {
+            "EmptyTitle": "Title is required.",
+            "TitleTooLong": "Title is too long.",
+            "DescriptionTooLong": "Description is too long.",
+            "EmptyPassword": "Password is required for password access.",
+            "PasswordTooLong": "Password is too long."
         }
     },
     "Privacy": {

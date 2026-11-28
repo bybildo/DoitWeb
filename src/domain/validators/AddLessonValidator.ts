@@ -92,7 +92,8 @@ export function validateLesson(title: string, description: string, cards: CardIn
 function hasLessonErrors(errors: LessonValidationErrors): boolean {
     return errors.titleError !== undefined
         || errors.descriptionError !== undefined
-        || errors.cardsError !== undefined;
+        || errors.cardsError !== undefined
+        || errors.passwordError !== undefined;
 }
 
 function getAllErrors(lessonValidationErrors: LessonValidationErrors): string[] {
@@ -101,5 +102,6 @@ function getAllErrors(lessonValidationErrors: LessonValidationErrors): string[] 
     if (lessonValidationErrors.descriptionError !== undefined) messages.push(lessonValidationErrors.descriptionError);
     if (lessonValidationErrors.cardsError !== undefined) messages.push(lessonValidationErrors.cardsError);
     if (lessonValidationErrors.passwordError !== undefined) messages.push(lessonValidationErrors.passwordError);
+    console.log(messages);
     return messages;
 }

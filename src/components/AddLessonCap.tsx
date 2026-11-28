@@ -4,6 +4,7 @@ import AccentLightButton from "./ui/AccentLightButton";
 import DoneIcon from "./icons/done";
 import { useAddLessonBuild } from "@contexts/AddLessonContext";
 import { useNavigate } from "react-router-dom";
+import { useGlobalBuild } from "@contexts/GlobalContext";
 
 type Props = {
     className?: string,
@@ -11,20 +12,30 @@ type Props = {
 
 export default function AddLessonCap({ className }: Props) {
     const navigate = useNavigate();
+    const { addSuccess } = useGlobalBuild();
     const { t } = useTranslation();
     const { type, saveLesson, saveDraft, deleteDraft, deleteLesson, updateLesson } = useAddLessonBuild();
 
     const handleSave = async () => {
-        const result = type === "lesson"
-            ? await updateLesson()
-            : await saveLesson();
+        const result = type === "lesson" ? await updateLesson() : await saveLesson();
 
-        if (result) navigate('/');
+        if (!result || !result.success) return;
+
+        if (type === "lesson" && result) {
+            addSuccess(t("AddLesson.Cap.Updated"));
+        }
+        else if (type === "new" && result) {
+            addSuccess(t("AddLesson.Cap.Created"));
+        }
+        
+        if (result) navigate('/lessons/' + result.id);
     };
 
     const onSaveDraft = async () => {
-        if (await saveDraft())
+        if (await saveDraft()){
+            addSuccess(t("AddLesson.Cap.DraftSaved"));
             navigate('/');
+        }
     }
 
     const onBack = () => {
@@ -33,12 +44,15 @@ export default function AddLessonCap({ className }: Props) {
 
     const onDeleteDraft = async () => {
         await deleteDraft();
+        addSuccess(t("AddLesson.Cap.DraftDeleted"));
         navigate('/');
     }
 
     const onDeleteLesson = async () => {
-        if (await deleteLesson())
+        if (await deleteLesson()) {
+            addSuccess(t("AddLesson.Cap.Deleted"));
             navigate('/');
+        }
     }
 
     return (

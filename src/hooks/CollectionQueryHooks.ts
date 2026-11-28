@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type {PaginationRequest, SearchRequest, SetPrivacyCollectionRequest, UpdateCollectionItemRequest} from "@api/dtos";
-import { addCollectionAsync, addToCollectionAsync, copyCollectionAsync, getCollectionAccessAsync, getCollectionAsync, getCollectionsBySearchAsync, getLastOpenCollectionsAsync, getMyCollectionsAsync, getMyCollectionsBySearchAsync, getOpenCollectionsBySearchAsync, getUserCollectionsAsync, removeCollectionAsync, removeFromCollectionAsync, setCollectionAccessAsync, updateCollectionImageAsync } from "@api/collectionsApi";
+import { addCollectionAsync, addToCollectionAsync, copyCollectionAsync, getCollectionAccessAsync, getCollectionAsync, getCollectionsBySearchAsync, getLastOpenCollectionsAsync, getMyCollectionsAsync, getMyCollectionsBySearchAsync, getOpenCollectionsBySearchAsync, getUserCollectionsAsync, removeCollectionAsync, removeFromCollectionAsync, setCollectionAccessAsync, updateCollectionImageAsync, updateCollectionInformationAsync } from "@api/collectionsApi";
 import { t } from "i18next";
 
 // #region Queries / Loaders
@@ -213,6 +213,28 @@ export function useSetCollectionAccess(collectionId: string, addError?: (message
         onError: (error) => {
             if (addError) addError(error.message);
         },
+    });
+}
+
+export function useUpdateCollectionInformation(addError: (message: string) => void) {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: updateCollectionInformationAsync,
+
+        onSuccess: (_, variables) => {
+            queryClient.invalidateQueries({
+                queryKey: ['collections', 'list'],
+            });
+
+            queryClient.invalidateQueries({
+                queryKey: ['collections', variables.collectionId],
+            });
+        },
+
+        onError: (error) => {
+            addError(error.message);
+        }
     });
 }
 

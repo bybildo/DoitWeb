@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { PrivacyType } from "@api/dtos";
+import { DotsIcon } from "@components/CardsToolbar";
+import CollectionToolbar from "@components/CollectionToolbar";
 import CircularProgressBar from "@components/ui/CircularProgressBar";
 import CollectionOnList from "@components/CollectionOnList";
 import LessonOnList from "@components/LessonOnList";
@@ -10,9 +12,12 @@ import CardsSetIcon from "@components/icons/cardsSet";
 import ClockIcon from "@components/icons/clock";
 import FolderIcon from "@components/icons/folder";
 import PersonIcon from "@components/icons/person";
-import { useCollectionLoader } from "@hooks/CollectionQueryHooks";
+import { useCollectionLoader, useRemoveCollection } from "@hooks/CollectionQueryHooks";
 import { DateFormatter } from "@utils/DateFormatter";
 import { privacyIcon } from "@utils/UiHelper";
+import EditCollection from "@components/EditCollection";
+import { CollectionAccessSettings } from "@components/AccessSettings";
+import { useGlobalBuild } from "@contexts/GlobalContext";
 
 export default function CollectionPage() {
     const { id } = useParams();
@@ -20,10 +25,16 @@ export default function CollectionPage() {
     const { t } = useTranslation();
 
     const { data: collection, isLoading, isError } = useCollectionLoader(id!);
+    const [isToolbarOpen, setIsToolbarOpen] = useState(false);
+    const [isEditing, setIsEditing] = useState(false);
+    const [isAccessOpen, setIsAccessOpen] = useState(false);
+    const {addError, addSuccess} = useGlobalBuild();
+    const {mutate: removeCollection, isPending: removePending} = useRemoveCollection(collection?.id!, addError);
 
     if (isLoading) return <div>Завантаження</div>;
     if (isError) return <div>Помилка</div>;
     if (!collection) return <div></div>;
+
 
     const children = collection.child ?? [];
     const lessons = collection.lessons ?? [];
@@ -38,6 +49,18 @@ export default function CollectionPage() {
         navigate(`/profile/${collection.authorId}`);
     }
 
+    function onConfirmEdit() {
+
+    }
+
+    async function onDeleteClick() {
+        if (removePending) return;
+
+        await removeCollection();
+        addSuccess(t("Collection.Page.Deleted"));
+        navigate("/");
+    }
+
     return (
         <div className="@container flex flex-col items-center py-[1vw]">
             <div className="@container w-[clamp(30vw,55rem,90vw)]">
@@ -50,7 +73,28 @@ export default function CollectionPage() {
                         </p>
                     )}
 
-                    <div className="flex flex-col gap-lessonG-medium w-full bg-white rounded-large shadow-default p-lessonCS-large">
+                    <div className="relative flex flex-col gap-lessonG-medium w-full bg-white rounded-large shadow-default p-lessonCS-large">
+                        {collection.isAuthor && (
+                            <div className="absolute top-[1.5cqw] right-[1.5cqw] z-10">
+                                <div onClick={() => setIsToolbarOpen(prev => !prev)}>
+                                    <DotsIcon className="w-[2cqw] h-[2cqw] cursor-pointer text-hint hover:text-text transition-colors" />
+                                </div>
+                                {isToolbarOpen && (
+                                    <div className="absolute top-0 right-0 mt-[2.5cqw]">
+                                        <CollectionToolbar
+                                            isAuthor={collection.isAuthor}
+                                            onClose={() => setIsToolbarOpen(false)}
+                                            onAddToCollection={() => { }}
+                                            onEdit={() => setIsEditing(isEditing => !isEditing)}
+                                            onPrivacy={() => { setIsAccessOpen(isAccessOpen => !isAccessOpen) }}
+                                            onDelete={onDeleteClick}
+                                            privacy={collection.privacyType}
+                                        />
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
                         <div className="flex flex-row w-full justify-between">
                             <div className="flex flex-col gap-lessonG-medium flex-1 min-w-0">
                                 <div className="flex flex-row flex-wrap gap-lessonG-regular">
@@ -71,7 +115,7 @@ export default function CollectionPage() {
                                 </div>
                             </div>
 
-                            <div className="shrink-0">
+                            <div className="shrink-0 mt-[1cqw]">
                                 <CircularProgressBar
                                     className="w-[10cqw] p-[0.6cqw]"
                                     progress={progress}
@@ -97,14 +141,13 @@ export default function CollectionPage() {
                                     info={DateFormatter.toAbsolute(collection.lastOpenedAt)}
                                     SvgElement={ClockIcon}
                                 />
-                            ) :
-                                (
-                                    <CollectionInformationElement
-                                        title={t("Collection.LastUpdated")}
-                                        info={DateFormatter.toAbsolute(collection.updatedAt)}
-                                        SvgElement={ClockIcon}
-                                    />
-                                )}
+                            ) : (
+                                <CollectionInformationElement
+                                    title={t("Collection.LastUpdated")}
+                                    info={DateFormatter.toAbsolute(collection.updatedAt)}
+                                    SvgElement={ClockIcon}
+                                />
+                            )}
 
                             <CollectionInformationElement
                                 title={t("Collection.LessonsInSet")}
@@ -127,6 +170,32 @@ export default function CollectionPage() {
                             )}
                         </div>
                     </div>
+
+                    {isEditing && (
+                        <div>
+                            <EditCollection
+                                collectionId={collection.id}
+                                title={collection.title}
+                                description={collection.description}
+                                privacy={collection.privacyType}
+                                imageUrl={collection.imageUrl}
+                                onClose={() => setIsEditing(false)}
+                            />
+                        </div>
+                    )}
+
+                    {isAccessOpen && (
+                        <>
+                            <div className="flex flex-col">
+                                <p className="text-lesson-title font-semibold">{t("Lesson.AccessTitle")}</p>
+                                <p className="text-lesson-default font-normal text-hint">{t("Lesson.AccessDescription")}</p>
+                            </div>
+
+                            <CollectionAccessSettings isEnabled={isAccessOpen} collectionId={collection.id} privacy={collection.privacyType} onClose={() => setIsAccessOpen(false)}
+                                className="relative flex flex-row w-full justify-between bg-white rounded-large shadow-default p-lessonCS-large" />
+                        </>
+
+                    )}
 
                     {children.length > 0 && (
                         <div className="flex flex-col gap-lessonG-regular">

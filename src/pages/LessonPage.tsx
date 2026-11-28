@@ -24,7 +24,7 @@ import { privacyIcon } from "@utils/UiHelper";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
-import AccessSettings from "@components/AccessSettings";
+import { LessonAccessSettings } from "@components/AccessSettings";
 
 const STATUS_STYLE: Record<CardProgressStatusType, string> = {
     New: "bg-blue-500/10 text-blue-600",
@@ -197,7 +197,7 @@ export default function LessonPage() {
                                 <p className="textlesson-default font-normal text-hint">{t("Lesson.AccessDescription")}</p>
                             </div>
 
-                            <AccessSettings isEnabled={isAccessOpen} lessonId={lesson?.id} privacy={lesson?.privacy} onClose={() => setIsAccessOpen(false)} 
+                            <LessonAccessSettings isEnabled={isAccessOpen} lessonId={lesson?.id} privacy={lesson?.privacy} onClose={() => setIsAccessOpen(false)} 
                                 className="relative flex flex-row w-full justify-between bg-white rounded-large shadow-default p-lessonCS-large" />
                         </>
                     }

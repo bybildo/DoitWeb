@@ -6,22 +6,113 @@ import {
 import { useSearchUsers } from "@hooks/SearchQueryHooks";
 import { DateFormatter } from "@utils/DateFormatter";
 import { usePrivacySettingsLoader, useUpdateUserAccess, useUpdateLessonPassword } from "@hooks/LessonsQueryHooks";
+import { useCollectionAccessLoader, useSetCollectionAccess } from "@hooks/CollectionQueryHooks";
 import PasswordInput from "./PasswordInput";
 import CheckIcon from "./icons/check";
 import CloseIcon from "./icons/close";
 
-type Props = {
+type BaseProps = {
     isEnabled: boolean;
-    lessonId?: string;
     privacy?: PrivacyType;
     onClose: () => void;
     className?: string;
 };
 
-export default function AccessSettings({ isEnabled, lessonId, privacy, onClose, className = "" }: Props) {
-    const { t } = useTranslation();
+type LessonProps = BaseProps & {
+    lessonId: string;
+};
 
+type CollectionProps = BaseProps & {
+    collectionId: string;
+};
+
+type AccessData = {
+    password?: string | null;
+    userAccess?: UsersAcessesResponse[] | null;
+};
+
+type SavePayload = {
+    users: UsersAcessesResponse[];
+    isUsersDirty: boolean;
+    newPassword: string;
+    isPasswordDirty: boolean;
+};
+
+type ViewProps = BaseProps & {
+    data?: AccessData;
+    isPending: boolean;
+    isSaving: boolean;
+    onSave: (payload: SavePayload) => Promise<void>;
+};
+
+export function LessonAccessSettings({ isEnabled, lessonId, privacy, onClose, className = "" }: LessonProps) {
     const { data, isPending } = usePrivacySettingsLoader(lessonId, isEnabled);
+    const { mutateAsync: updateUserAccess, isPending: isUserAccessSaving } = useUpdateUserAccess(lessonId);
+    const { mutateAsync: updateLessonPassword, isPending: isPasswordSaving } = useUpdateLessonPassword(lessonId);
+
+    const handleSave = async ({ users, isUsersDirty, newPassword, isPasswordDirty }: SavePayload) => {
+        const tasks: Promise<unknown>[] = [];
+
+        if (isUsersDirty) {
+            tasks.push(updateUserAccess({
+                userIds: users.map(u => u.userId),
+            }));
+        }
+
+        if (isPasswordDirty) {
+            tasks.push(updateLessonPassword({
+                password: newPassword,
+            }));
+        }
+
+        await Promise.all(tasks);
+        onClose();
+    };
+
+    return (
+        <AccessSettingsView
+            isEnabled={isEnabled}
+            privacy={privacy}
+            data={data}
+            isPending={isPending}
+            isSaving={isUserAccessSaving || isPasswordSaving}
+            onSave={handleSave}
+            onClose={onClose}
+            className={className}
+        />
+    );
+}
+
+export function CollectionAccessSettings({ isEnabled, collectionId, privacy, onClose, className = "" }: CollectionProps) {
+    const { data, isPending } = useCollectionAccessLoader(collectionId, isEnabled);
+    const { mutateAsync: updateCollectionAccess, isPending: isSaving } = useSetCollectionAccess(collectionId);
+
+    const handleSave = async ({ users, newPassword, isPasswordDirty }: SavePayload) => {
+        await updateCollectionAccess({
+            privacyType: privacy!,
+            collectionId,
+            password: isPasswordDirty ? newPassword : null,
+            usersIds: users.map(u => u.userId),
+        });
+        onClose();
+    };
+
+    return (
+        <AccessSettingsView
+            isEnabled={isEnabled}
+            privacy={privacy}
+            data={data}
+            isPending={isPending}
+            isSaving={isSaving}
+            onSave={handleSave}
+            onClose={onClose}
+            className={className}
+        />
+    );
+}
+
+function AccessSettingsView({ isEnabled, privacy, data, isPending, isSaving, onSave, onClose, className = "" }: ViewProps) {
+    const { t } = useTranslation();
 
     const [users, setUsers] = useState<UsersAcessesResponse[]>([]);
     const [newPassword, setNewPassword] = useState("");
@@ -60,7 +151,10 @@ export default function AccessSettings({ isEnabled, lessonId, privacy, onClose, 
         take: 5,
     }), [userSearchText]);
 
-    const { data: foundUsers, isPending: isSearchPending } = useSearchUsers(userSearchRequest, privacy === PrivacyType.ByUsername && userSearchText.trim().length > 0);
+    const { data: foundUsers, isPending: isSearchPending } = useSearchUsers(
+        userSearchRequest,
+        privacy === PrivacyType.ByUsername && userSearchText.trim().length > 0
+    );
 
     const userIds = useMemo(() => new Set(users.map(u => u.userId)), [users]);
 
@@ -90,30 +184,9 @@ export default function AccessSettings({ isEnabled, lessonId, privacy, onClose, 
         onClose();
     };
 
-    const { mutateAsync: updateUserAccess, isPending: isUserAccessSaving } = useUpdateUserAccess(lessonId!);
-    const { mutateAsync: updateLessonPassword, isPending: isPasswordSaving } = useUpdateLessonPassword(lessonId!);
-
-    const isSaving = isUserAccessSaving || isPasswordSaving;
-
-    const handleSave = async () => {
-        if (!isDirty || isSaving || !lessonId) return;
-
-        const tasks: Promise<unknown>[] = [];
-
-        if (isUsersDirty) {
-            tasks.push(updateUserAccess({
-                userIds: users.map(u => u.userId),
-            }));
-        }
-
-        if (isPasswordDirty) {
-            tasks.push(updateLessonPassword({
-                password: newPassword,
-            }));
-        }
-
-        await Promise.all(tasks);
-        onClose();
+    const handleSaveClick = async () => {
+        if (!isDirty || isSaving) return;
+        await onSave({ users, isUsersDirty, newPassword, isPasswordDirty });
     };
 
     if (!isEnabled) return null;
@@ -235,7 +308,7 @@ export default function AccessSettings({ isEnabled, lessonId, privacy, onClose, 
                     </button>
                     <button
                         type="button"
-                        onClick={handleSave}
+                        onClick={handleSaveClick}
                         disabled={!isDirty || isSaving}
                         className="rounded-lesson-medium px-lessonCS-medium py-[8px]
                         text-lesson-default font-semibold text-white bg-accent

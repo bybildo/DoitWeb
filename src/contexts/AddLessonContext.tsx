@@ -97,12 +97,12 @@ export function AddLessonProvider({ children }: any) {
         }
     };
 
-    const saveLesson = async (): Promise<boolean> => {
+    const saveLesson = async (): Promise<{success: boolean; id: string}> => {
         if (createLessonIsPending || createLessonDraftIsPending || uploadCardsImagesIsPending || isOprationEnd)
-            return false;
+            return { success: false, id: "" };
 
         const preparedData = await prepareLessonData();
-        if (!preparedData) return false;
+        if (!preparedData) return { success: false, id: "" };
 
         const addLessonRequestData: AddLessonRequest = {
             ...preparedData.baseRequestData,
@@ -117,15 +117,15 @@ export function AddLessonProvider({ children }: any) {
             await handleLessonCoverImage(lessonId);
         }
 
-        return true;
+        return { success: !!lessonId, id: lessonId || "" };
     };
 
-    const updateLessonFunc = async (): Promise<boolean> => {
+    const updateLessonFunc = async (): Promise<{success: boolean; id: string}> => {
         if (updateLessonIsPending || uploadCardsImagesIsPending || isOprationEnd)
-            return false;
+            return { success: false, id: "" };
 
         const preparedData = await prepareLessonData();
-        if (!preparedData) return false;
+        if (!preparedData) return { success: false, id: "" };
 
         const updateLessonRequestData: UpdateLessonRequest = {
             ...preparedData.baseRequestData,
@@ -138,7 +138,7 @@ export function AddLessonProvider({ children }: any) {
 
         await handleLessonCoverImage(id!);
 
-        return true;
+        return { success: true, id: id! };
     };
 
     const deleteLessonFunc = async (): Promise<boolean> => {
@@ -617,8 +617,8 @@ type AddLessonContextType = {
 
     expandedImport: (json: ParsedLessonImport) => void;
 
-    saveLesson: () => Promise<boolean>;
-    updateLesson: () => Promise<boolean>;
+    saveLesson: () => Promise<{success: boolean; id: string}>;
+    updateLesson: () => Promise<{success: boolean; id: string}>;
     deleteLesson: () => Promise<boolean>;
     saveDraft: () => Promise<boolean>;
     deleteDraft: () => Promise<void>;

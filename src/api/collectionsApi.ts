@@ -1,6 +1,6 @@
 import type { UpdateCollectionImageRequest } from '@app-types/types';
 import { apiClient } from './client';
-import type { AddCollectionRequest, CollectionResponse, PaginationRequest, PrivacySettingsResponse, SearchRequest, SetPrivacyCollectionRequest, ShortCollectionResponse, UpdateCollectionItemRequest } from './dtos';
+import type { AddCollectionRequest, CollectionResponse, PaginationRequest, PrivacySettingsResponse, SearchRequest, SetPrivacyCollectionRequest, ShortCollectionResponse, UpdateCollectionInformationRequest, UpdateCollectionItemRequest } from './dtos';
 
 export const addCollectionAsync = async (data: AddCollectionRequest): Promise<string> => {
     const response = await apiClient.post<string>('/collections', data);
@@ -69,6 +69,10 @@ export const getOpenCollectionsBySearchAsync = async (params: SearchRequest): Pr
     return response.data;
 };
 
+export const updateCollectionInformationAsync = async (params: UpdateCollectionInformationRequest) : Promise<void> => {
+    const response = await apiClient.patch('/collections', params);
+    return response.data;
+};
 
 export const updateCollectionImageAsync = async (data: UpdateCollectionImageRequest) => {
     const formData = new FormData();
