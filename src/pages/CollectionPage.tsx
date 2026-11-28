@@ -1,11 +1,18 @@
+import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { PrivacyType } from "@api/dtos";
 import CircularProgressBar from "@components/ui/CircularProgressBar";
 import CollectionOnList from "@components/CollectionOnList";
 import LessonOnList from "@components/LessonOnList";
+import CalendarIcon from "@components/icons/calendar";
 import CardsSetIcon from "@components/icons/cardsSet";
+import ClockIcon from "@components/icons/clock";
 import FolderIcon from "@components/icons/folder";
+import PersonIcon from "@components/icons/person";
 import { useCollectionLoader } from "@hooks/CollectionQueryHooks";
+import { DateFormatter } from "@utils/DateFormatter";
+import { privacyIcon } from "@utils/UiHelper";
 
 export default function CollectionPage() {
     const { id } = useParams();
@@ -20,6 +27,16 @@ export default function CollectionPage() {
 
     const children = collection.child ?? [];
     const lessons = collection.lessons ?? [];
+    const PrivacyIcon = privacyIcon(collection.privacyType);
+    const progress = collection.masteryProgress?.memorization ?? 0;
+
+    const tagStyle = `text-lesson-small text-accent py-lessonSS-small px-lessonSS-medium gap-lessonG-regular
+    rounded-lesson-small bg-accent/8 font-semibold select-none`;
+
+    function toAuthorProfilePage() {
+        if (!collection?.authorId) return;
+        navigate(`/profile/${collection.authorId}`);
+    }
 
     return (
         <div className="@container flex flex-col items-center py-[1vw]">
@@ -33,38 +50,81 @@ export default function CollectionPage() {
                         </p>
                     )}
 
-                    <div className="flex flex-row w-full justify-between bg-white rounded-large shadow-default p-lessonCS-large">
-                        <div className="flex flex-col gap-lessonG-medium w-[80%]">
-                            <div className="flex flex-col gap-lessonG-regular">
-                                <p className="text-lesson-header font-semibold">{collection.title}</p>
-                                {collection.description && (
-                                    <p className="text-lesson-default text-hint">{collection.description}</p>
-                                )}
+                    <div className="flex flex-col gap-lessonG-medium w-full bg-white rounded-large shadow-default p-lessonCS-large">
+                        <div className="flex flex-row w-full justify-between">
+                            <div className="flex flex-col gap-lessonG-medium flex-1 min-w-0">
+                                <div className="flex flex-row flex-wrap gap-lessonG-regular">
+                                    <p className={tagStyle}>{t("Collection.Page.Badge")}</p>
+                                    <div
+                                        className={`${tagStyle} flex flex-row items-center gap-lessonG-small
+                                        ${collection.privacyType !== PrivacyType.Public ? "text-hint bg-hint/20" : ""}`}>
+                                        {PrivacyIcon && <PrivacyIcon className="w-auto h-[1.5cqw]" />}
+                                        <p>{t(`Privacy.${collection.privacyType}`)}</p>
+                                    </div>
+                                </div>
+
+                                <div className="flex flex-col gap-lessonG-regular">
+                                    <p className="text-lesson-header font-semibold">{collection.title}</p>
+                                    {collection.description && (
+                                        <p className="text-lesson-default text-hint">{collection.description}</p>
+                                    )}
+                                </div>
                             </div>
 
-                            <div className="flex flex-row flex-wrap gap-lessonG-large">
-                                <div className="flex flex-row items-center gap-lessonG-regular text-hint">
-                                    <CardsSetIcon className="w-auto h-[1.8cqw]" />
-                                    <p className="text-lesson-default">
-                                        <span className="font-semibold text-text">{collection.lessonCount}</span> {t("Collection.LessonsCount")}
-                                    </p>
-                                </div>
-                                {collection.collectionCount > 0 && (
-                                    <div className="flex flex-row items-center gap-lessonG-regular text-hint">
-                                        <FolderIcon className="w-auto h-[1.8cqw]" />
-                                        <p className="text-lesson-default">
-                                            <span className="font-semibold text-text">{collection.collectionCount}</span> {t("Collection.CollectionsCount")}
-                                        </p>
-                                    </div>
-                                )}
+                            <div className="shrink-0">
+                                <CircularProgressBar
+                                    className="w-[10cqw] p-[0.6cqw]"
+                                    progress={progress}
+                                    bgColor="#e5e7eb"
+                                    fgColor="var(--color-accent)"
+                                />
                             </div>
                         </div>
 
-                        <div className="flex flex-col w-[20%] items-center">
-                            <div className="flex flex-row w-full justify-end">
-                                <CircularProgressBar className="w-[10cqw] p-[0.6cqw]" progress={collection.progress}
-                                    bgColor="#e5e7eb" fgColor="var(--color-accent)" />
+                        <div className="flex flex-row items-center gap-lessonG-large">
+                            <div className="cursor-pointer" onClick={toAuthorProfilePage}>
+                                <CollectionInformationElement
+                                    title={t("Collection.Author")}
+                                    info={collection.authorName}
+                                    img={collection.authorUrl}
+                                    SvgElement={PersonIcon}
+                                />
                             </div>
+
+                            {collection.lastOpenedAt ? (
+                                <CollectionInformationElement
+                                    title={t("Collection.LastRepetition")}
+                                    info={DateFormatter.toAbsolute(collection.lastOpenedAt)}
+                                    SvgElement={ClockIcon}
+                                />
+                            ) :
+                                (
+                                    <CollectionInformationElement
+                                        title={t("Collection.LastUpdated")}
+                                        info={DateFormatter.toAbsolute(collection.updatedAt)}
+                                        SvgElement={ClockIcon}
+                                    />
+                                )}
+
+                            <CollectionInformationElement
+                                title={t("Collection.LessonsInSet")}
+                                info={`${collection.lessonCount} ${t("Collection.LessonsCount")}`}
+                                SvgElement={CalendarIcon}
+                            />
+
+                            <CollectionInformationElement
+                                title={t("Collection.CardsInSet")}
+                                info={`${collection.cardCount} ${t("Collection.CardsCount")}`}
+                                SvgElement={CardsSetIcon}
+                            />
+
+                            {collection.collectionCount > 0 && (
+                                <CollectionInformationElement
+                                    title={t("Collection.CollectionsInSet")}
+                                    info={`${collection.collectionCount} ${t("Collection.CollectionsCount")}`}
+                                    SvgElement={FolderIcon}
+                                />
+                            )}
                         </div>
                     </div>
 
@@ -101,6 +161,47 @@ export default function CollectionPage() {
                         )}
                     </div>
                 </div>
+            </div>
+        </div>
+    );
+}
+
+type CIEProps = {
+    title: string;
+    info: string | null | undefined;
+    SvgElement?: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+    img?: string | null | undefined;
+};
+
+function CollectionInformationElement({ title, info, SvgElement, img }: CIEProps) {
+    const [isImgError, setImgError] = useState(false);
+
+    useEffect(() => {
+        setImgError(false);
+    }, [img]);
+
+    return (
+        <div className="flex flex-row items-center gap-lessonG-regular">
+            <div className="relative w-[4cqw] h-[4cqw] shrink-0">
+                {img && !isImgError ? (
+                    <img
+                        className="w-full h-full rounded-full object-cover select-none bg-text/5"
+                        src={img}
+                        alt=""
+                        onError={() => setImgError(true)}
+                    />
+                ) : (
+                    <div className="w-full h-full rounded-lesson-small bg-text/5"></div>
+                )}
+
+                {SvgElement && (!img || isImgError) && (
+                    <SvgElement className="overflow-visible absolute top-1/2 left-1/2 w-1/2 h-1/2 -translate-x-1/2 -translate-y-1/2 text-hint" />
+                )}
+            </div>
+
+            <div className="flex flex-col">
+                <p className="text-lesson-default text-hint">{title}</p>
+                <p className="text-lesson-default">{info}</p>
             </div>
         </div>
     );

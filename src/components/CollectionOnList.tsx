@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { ShortCollectionResponse } from "@api/dtos";
@@ -17,6 +18,12 @@ export default function CollectionOnList({ className = "", collection, orientati
     const { t } = useTranslation();
     const navigate = useNavigate();
 
+    const [isLightBg, setIsLightBg] = useState(!collection.imageUrl);
+
+    useEffect(() => {
+        setIsLightBg(!collection.imageUrl);
+    }, [collection.imageUrl]);
+
     const mp = collection.masteryProgressPercent;
     const headline = mp?.memorization ?? 0;
     const mastered = Math.min(100, mp?.fsrsReview ?? 0);
@@ -30,6 +37,36 @@ export default function CollectionOnList({ className = "", collection, orientati
 
     function handleClick() {
         navigate(`/collections/${collection.id}`);
+    }
+
+    function handleImageLoad(e: React.SyntheticEvent<HTMLImageElement>) {
+        try {
+            const img = e.currentTarget;
+            if (!img.naturalWidth || !img.naturalHeight) return;
+
+            const canvas = document.createElement("canvas");
+            canvas.width = 24;
+            canvas.height = 10;
+
+            const ctx = canvas.getContext("2d", { willReadFrequently: true });
+            if (!ctx) return;
+
+            const sy = Math.floor(img.naturalHeight * 0.65);
+            const sh = Math.max(1, img.naturalHeight - sy);
+            ctx.drawImage(img, 0, sy, img.naturalWidth, sh, 0, 0, 24, 10);
+
+            const { data } = ctx.getImageData(0, 0, 24, 10);
+            let luminanceSum = 0;
+            const pixels = data.length / 4;
+
+            for (let i = 0; i < data.length; i += 4) {
+                luminanceSum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+            }
+
+            setIsLightBg(luminanceSum / pixels > 210);
+        } catch {
+            setIsLightBg(false);
+        }
     }
 
     const counts = (
@@ -77,8 +114,8 @@ export default function CollectionOnList({ className = "", collection, orientati
                     <div className="flex flex-col gap-homeGap-small">
                         <div className="flex flex-col gap-[4px]">
                             <div className="flex flex-row justify-between">
-                                <p className="text-[12px] text-text/60">{t("Collection.Progress")}</p>
-                                <p className="text-[12px] font-medium text-accent">{headline}%</p>
+                                <p className="text-[11px] text-text/60">{t("Collection.Progress")}</p>
+                                <p className="text-[11px] font-medium text-accent">{headline}%</p>
                             </div>
                             <ProcentBar className="w-full h-[6px]" percent={headline} />
                         </div>
@@ -112,12 +149,13 @@ export default function CollectionOnList({ className = "", collection, orientati
                     style={{ clipPath: "url(#collection-folder-clip)" }}>
                     {collection.imageUrl && (
                         <img
+                            crossOrigin="anonymous"
+                            onLoad={handleImageLoad}
                             className="absolute inset-0 w-full h-full object-cover transition-transform duration-300"
                             src={collection.imageUrl}
                             alt=""
                         />
                     )}
-                    <div className="absolute inset-x-0 bottom-0 h-[65%] bg-gradient-to-t from-black/65 to-transparent" />
 
                     <svg
                         viewBox="0 0 300 120"
@@ -132,13 +170,17 @@ export default function CollectionOnList({ className = "", collection, orientati
                     </svg>
 
                     <div className="absolute inset-x-1 bottom-0 flex flex-row items-center gap-homeGap-regular px-cardSpacing-small pb-cardSpacing-small">
-                        <p className="text-home-title font-semibold text-white truncate flex-1">{collection.title}</p>
+                        <p className={`text-home-title font-semibold truncate flex-1 transition-colors duration-200 ${isLightBg ? "text-text" : "text-white"}`}>
+                            {collection.title}
+                        </p>
                         {onMenuClick && (
                             <button
                                 type="button"
                                 onClick={(e) => { e.stopPropagation(); onMenuClick(); }}
-                                className="flex items-center justify-center w-[28px] h-[28px] shrink-0 rounded-small
-                                bg-black/35 text-white hover:bg-black/55 transition-colors">
+                                className={`flex items-center justify-center w-[28px] h-[28px] shrink-0 rounded-small transition-colors
+                                ${isLightBg
+                                    ? "bg-black/10 text-black hover:bg-black/15"
+                                    : "bg-black/35 text-white hover:bg-black/55"}`}>
                                 <DotsIcon className="w-[16px] h-[16px] rotate-90" />
                             </button>
                         )}

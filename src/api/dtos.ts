@@ -201,12 +201,13 @@ export interface CollectionResponse {
   /** @minLength 1 */
   title: string;
   description: string | null;
-  /** @format int32 */
-  progress: number;
+  masteryProgress: MasteryProgressPercentDto;
   /** @format int32 */
   lessonCount: number;
   /** @format int32 */
   collectionCount: number;
+  /** @format int32 */
+  cardCount: number;
   privacyType: PrivacyType;
   isFavorite: boolean;
   /** @format uuid */
@@ -216,6 +217,8 @@ export interface CollectionResponse {
   /** @minLength 1 */
   authorUrl: string;
   isAuthor: boolean;
+  /** @format date-time */
+  createdAt: string;
   /** @format date-time */
   updatedAt: string;
   /** @format date-time */
@@ -316,20 +319,21 @@ export interface LessonsShortListResponse {
   /** @minLength 1 */
   title: string;
   /** @minLength 1 */
-  description: string;
+  imageUrl: string;
   /** @minLength 1 */
   topic: string;
   /** @format int32 */
   cardsCount: number;
-  /** @minLength 1 */
-  imageUrl: string;
-  isHavePictures: boolean;
   /** @format date-time */
-  createdAt: string;
+  updatedAt: string;
   /** @format date-time */
   openedAt?: string | null;
+  masteryProgressPercent?: MasteryProgressPercentDto;
   /** @format int32 */
-  progress?: number | null;
+  fsrsDueCount: number;
+  /** @format int32 */
+  fsrsNewCount: number;
+  isHavePictures: boolean;
 }
 
 export interface MasteryProgressPercentDto {

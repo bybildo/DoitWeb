@@ -454,22 +454,35 @@
         "CreatedSuccessfully": "Collection created successfully"
     },
     "Collection": {
-        "Page": {
-            "Back": "Back to parent collection",
-            "Collections": "Collections",
-            "CollectionsDescription": "Collections inside this one.",
-            "Lessons": "Lessons",
-            "LessonsDescription": "Lessons in this collection.",
-            "NoLessons": "No lessons in this collection yet."
-        },
+        "Author": "Author",
+        "Created": "Created",
+        "LastRepetition": "Last repetition",
+        "LessonsInSet": "Lessons in set",
+        "CollectionsInSet": "Collections in set",
+        "CardsInSet": "Cards in set",
         "LessonsCount": "lessons",
         "CollectionsCount": "collections",
+        "CardsCount": "cards",
         "Progress": "Progress",
         "LastOpened": "Last opened",
-        "LastUpdated": "Updated",
-        "CardsCount": "cards",
-        "DueCount": "{{count}} to review",
+        "LastUpdated": "Last updated",
         "NewCount": "{{count}} new",
-        "ReviewAll": "Review all"
+        "DueCount": "{{count}} due",
+        "Page": {
+            "Badge": "Collections",
+            "Back": "Back to parent collection",
+            "Collections": "Collections",
+            "CollectionsDescription": "Nested collections in this folder",
+            "Lessons": "Lessons in collection",
+            "LessonsDescription": "Practice lessons included in this collection",
+            "NoLessons": "There are no lessons in this collection yet"
+        }
+    },
+    "Privacy": {
+        "Public": "Public",
+        "Private": "Private",
+        "ByLink": "By link",
+        "ByPassword": "By password",
+        "ByUsername": "By username"
     }
 }
