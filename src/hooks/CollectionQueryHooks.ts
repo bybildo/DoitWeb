@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import type {PaginationRequest, SearchRequest, SetPrivacyCollectionRequest, UpdateCollectionItemRequest} from "@api/dtos";
-import { addCollectionAsync, addToCollectionAsync, copyCollectionAsync, getCollectionAccessAsync, getCollectionAsync, getCollectionsBySearchAsync, getLastOpenCollectionsAsync, getMyCollectionsAsync, getMyCollectionsBySearchAsync, getOpenCollectionsBySearchAsync, getUserCollectionsAsync, removeCollectionAsync, removeFromCollectionAsync, setCollectionAccessAsync, updateCollectionImageAsync, updateCollectionInformationAsync } from "@api/collectionsApi";
+import type { PaginationRequest, SearchRequest, SetPrivacyCollectionRequest, UpdateCollectionItemRequest } from "@api/dtos";
+import { addCollectionAsync, addToCollectionAsync, copyCollectionAsync, getCollectionAccessAsync, getCollectionAsync, getLastOpenCollectionsAsync, getMyCollectionsAsync, getUserCollectionsAsync, moveToRootAsync, removeCollectionAsync, removeFromCollectionAsync, setCollectionAccessAsync, subscribeCollectionAsync, unsubscribeCollectionAsync, updateCollectionImageAsync, updateCollectionInformationAsync } from "@api/collectionsApi";
 import { t } from "i18next";
 
 // #region Queries / Loaders
@@ -75,48 +75,6 @@ export function useUserCollectionsLoader(fromUserId: string, searchRequest: Sear
     });
 }
 
-export function useCollectionsBySearchLoader(searchRequest: SearchRequest) {
-    return useQuery({
-        queryKey: ['collections', 'list', 'search', searchRequest.text, searchRequest.sortType, searchRequest.interactedOnly, searchRequest.skip, searchRequest.take],
-        queryFn: () => getCollectionsBySearchAsync(searchRequest),
-
-        retry: false,
-        staleTime: 0,
-        gcTime: 1000 * 60 * 10,
-        placeholderData: keepPreviousData,
-        refetchOnWindowFocus: false,
-        refetchOnReconnect: false,
-    });
-}
-
-export function useMyCollectionsBySearchLoader(searchRequest: SearchRequest) {
-    return useQuery({
-        queryKey: ['collections', 'list', 'searchMy', searchRequest.text, searchRequest.sortType, searchRequest.interactedOnly, searchRequest.skip, searchRequest.take],
-        queryFn: () => getMyCollectionsBySearchAsync(searchRequest),
-
-        retry: false,
-        staleTime: 0,
-        gcTime: 1000 * 60 * 10,
-        placeholderData: keepPreviousData,
-        refetchOnWindowFocus: false,
-        refetchOnReconnect: false,
-    });
-}
-
-export function useOpenCollectionsBySearchLoader(searchRequest: SearchRequest) {
-    return useQuery({
-        queryKey: ['collections', 'list', 'searchOpen', searchRequest.text, searchRequest.sortType, searchRequest.skip, searchRequest.take],
-        queryFn: () => getOpenCollectionsBySearchAsync(searchRequest),
-
-        retry: false,
-        staleTime: 0,
-        gcTime: 1000 * 60 * 10,
-        placeholderData: keepPreviousData,
-        refetchOnWindowFocus: false,
-        refetchOnReconnect: false,
-    });
-}
-
 export function useAddCollection(addError?: (message: string) => void, addSuccess?: (message: string) => void) {
     const queryClient = useQueryClient();
 
@@ -132,13 +90,14 @@ export function useAddCollection(addError?: (message: string) => void, addSucces
     });
 }
 
-export function useCopyCollection(addError?: (message: string) => void) {
+export function useCopyCollection(addError?: (message: string) => void, addSuccess?: () => void) {
     const queryClient = useQueryClient();
 
     return useMutation({
         mutationFn: copyCollectionAsync,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['collections', 'list'] });
+            if (addSuccess) addSuccess();
         },
         onError: (error) => {
             if (addError) addError(error.message);
@@ -161,17 +120,17 @@ export function useRemoveCollection(collectionId: string, addError?: (message: s
     });
 }
 
-export function useAddToCollection(collectionId?: string, addError?: (message: string) => void) {
+export function useMoveToRoot(parentCollectionId?: string, addError?: (message: string) => void, useSuccess?: () => void) {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: addToCollectionAsync,
-        onSuccess: (_, variables: UpdateCollectionItemRequest) => {
-            const targetId = collectionId || variables.collectionId;
+        mutationFn: moveToRootAsync,
+        onSuccess: (collectionId) => {
             queryClient.invalidateQueries({ queryKey: ['collections', 'list'] });
-            if (targetId) {
-                queryClient.invalidateQueries({ queryKey: ['collections', targetId] });
-            }
+            queryClient.invalidateQueries({ queryKey: ['collections', parentCollectionId] });
+            queryClient.invalidateQueries({ queryKey: ['collections', collectionId] });
+
+            if (useSuccess) useSuccess();
         },
         onError: (error) => {
             if (addError) addError(error.message);
@@ -179,13 +138,43 @@ export function useAddToCollection(collectionId?: string, addError?: (message: s
     });
 }
 
-export function useRemoveFromCollection(collectionId?: string, addError?: (message: string) => void) {
+export function useAddToCollection(addError?: (message: string) => void, onSuccess?: () => void, parentCollectionId?: string) {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: addToCollectionAsync,
+        onSuccess: (_, variables: UpdateCollectionItemRequest) => {
+            const targetId = variables.collectionId;
+            const parentId = parentCollectionId!;
+            queryClient.invalidateQueries({ queryKey: ['collections', 'list'] });
+            if (targetId) {
+                queryClient.invalidateQueries({ queryKey: ['collections', targetId] });
+            }
+            if (parentId) {
+                queryClient.invalidateQueries({ queryKey: ['collections', parentId] });
+            }
+            for (const collectionId of variables.collectionIds || []) {
+                queryClient.invalidateQueries({ queryKey: ['collections', collectionId] });
+            }
+            for (const lessonId of variables.lessonIds || []) {
+                queryClient.invalidateQueries({ queryKey: ['lessons', lessonId] });
+            }
+
+            if (onSuccess) onSuccess();
+        },
+        onError: (error) => {
+            if (addError) addError(error.message);
+        },
+    });
+}
+
+export function useRemoveFromCollection(addError?: (message: string) => void) {
     const queryClient = useQueryClient();
 
     return useMutation({
         mutationFn: removeFromCollectionAsync,
         onSuccess: (_, variables: UpdateCollectionItemRequest) => {
-            const targetId = collectionId || variables.collectionId;
+            const targetId = variables.collectionId;
             queryClient.invalidateQueries({ queryKey: ['collections', 'list'] });
             if (targetId) {
                 queryClient.invalidateQueries({ queryKey: ['collections', targetId] });
@@ -254,6 +243,62 @@ export function useUpdateCollectionImage(addError: (message: string) => void) {
             });
         },
 
+        onError: (error) => {
+            addError(error.message);
+        }
+    });
+}
+
+export function useSubscribeCollection(addError: (message: string) => void, addSuccess?: (message: string) => void) {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: subscribeCollectionAsync,
+
+        onSuccess: (_, variables) => {
+            queryClient.invalidateQueries({
+                queryKey: ['collections', variables.parentCollectionId],
+            });
+
+            queryClient.invalidateQueries({
+                queryKey: ["search", "collections"],
+            });
+
+            queryClient.invalidateQueries({
+                queryKey: ['collections', 'list'],
+            });
+
+            if (addSuccess) addSuccess(t("Collection.Toolbar.UnsubscribeSuccess"));
+        },      
+
+        onError: (error) => {
+            addError(error.message);
+        }
+    });
+}
+
+export function useUnsubscribeCollection(addError: (message: string) => void, addSuccess?: (message: string) => void) {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: unsubscribeCollectionAsync,
+
+        onSuccess: (_, variables) => {
+             queryClient.invalidateQueries({
+                queryKey: ['collections', variables.parentCollectionId],
+            });
+
+            queryClient.invalidateQueries({
+                queryKey: ["search", "collections"],
+            });
+
+            queryClient.invalidateQueries({
+                queryKey: ['collections', 'list'],
+            });
+
+            if (addSuccess) addSuccess(t("Collection.Toolbar.UnsubscribeSuccess"));
+        },        
+        
         onError: (error) => {
             addError(error.message);
         }

@@ -397,6 +397,18 @@ export interface SearchRequest {
   interactedOnly?: boolean;
 }
 
+export interface SearchShortCollectionResponse {
+  /** @format uuid */
+  id: string;
+  /** @minLength 1 */
+  title: string;
+  /** @format int32 */
+  lessonCount: number;
+  /** @format int32 */
+  collectionCount: number;
+  isAdded: boolean;
+}
+
 export interface SearchTagsRequest {
   text?: string | null;
   /** @format int32 */
@@ -419,6 +431,10 @@ export interface SearchWithLessonOrCollectionRequest {
   interactedOnly?: boolean;
   /** @format uuid */
   lessonOrCollectionId?: string | null;
+  /** @format uuid */
+  subscribeCollectionId?: string | null;
+  /** @format uuid */
+  moveCollectionId?: string | null;
 }
 
 export interface SetPrivacyCollectionRequest {
@@ -453,7 +469,7 @@ export interface ShortCollectionResponse {
   fsrsDueCount: number;
   /** @format int32 */
   fsrsNewCount: number;
-  isAdded?: boolean;
+  isSubscribe: boolean;
   masteryProgressPercent?: MasteryProgressPercentDto;
 }
 

@@ -152,9 +152,10 @@ export default function LessonToolbar({ lessonId, isShowCopy, isAuthor, isShowAc
 
             {isAddToCollectionOpen && (
                 <AddToCollection
-                    lessonId={lessonId}
+                    contentId={lessonId}
                     onClose={() => setIsAddToCollectionOpen(false)}
                     className="right-full! left-auto! top-0! mr-[8px]"
+                    type="lessonToCollection"
                 />
             )}
         </div>

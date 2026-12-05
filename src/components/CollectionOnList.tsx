@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { ShortCollectionResponse } from "@api/dtos";
 import ProcentBar from "./ui/ProcentBar";
 import FolderIcon from "./icons/folder";
 import { DotsIcon } from "./CardsToolbar";
 import { DateFormatter } from "@utils/DateFormatter";
+import LinkIcon from "./icons/link";
 
 type Props = {
     className?: string;
@@ -170,17 +171,22 @@ export default function CollectionOnList({ className = "", collection, orientati
                     </svg>
 
                     <div className="absolute inset-x-1 bottom-0 flex flex-row items-center gap-homeGap-regular px-cardSpacing-small pb-cardSpacing-small">
-                        <p className={`text-home-title font-semibold truncate flex-1 transition-colors duration-200 ${isLightBg ? "text-text" : "text-white"}`}>
-                            {collection.title}
-                        </p>
+                        <div className={`flex flex-row items-center gap-[6px] ${isLightBg ? "text-text" : "text-white"}`}>
+                            <p className="text-home-title font-semibold truncate flex-1 transition-colors duration-200">
+                                {collection.title}
+                            </p>
+                            {collection.isSubscribe && (
+                                <LinkIcon className={`w-[14px] h-[14px] shrink-0 transition-colors duration-200`} />
+                            )}
+                        </div>
                         {onMenuClick && (
                             <button
                                 type="button"
                                 onClick={(e) => { e.stopPropagation(); onMenuClick(); }}
                                 className={`flex items-center justify-center w-[28px] h-[28px] shrink-0 rounded-small transition-colors
                                 ${isLightBg
-                                    ? "bg-black/10 text-black hover:bg-black/15"
-                                    : "bg-black/35 text-white hover:bg-black/55"}`}>
+                                        ? "bg-black/10 text-black hover:bg-black/15"
+                                        : "bg-black/35 text-white hover:bg-black/55"}`}>
                                 <DotsIcon className="w-[16px] h-[16px] rotate-90" />
                             </button>
                         )}

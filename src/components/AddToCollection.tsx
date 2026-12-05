@@ -1,27 +1,30 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { SearchWithLessonOrCollectionRequest, ShortCollectionResponse } from "@api/dtos";
+import type { SearchWithLessonOrCollectionRequest, SearchShortCollectionResponse, UpdateCollectionItemRequest } from "@api/dtos";
 import { useGlobalBuild } from "@contexts/GlobalContext";
 import Spinner from "@components/ui/Spinner";
-import { useAddCollection, useAddToCollection, useMyCollectionsBySearchLoader, useRemoveFromCollection, useUpdateCollectionImage } from "@hooks/CollectionQueryHooks";
+import { useAddCollection, useAddToCollection, useCopyCollection, useMoveToRoot, useRemoveFromCollection, useSubscribeCollection, useUnsubscribeCollection, useUpdateCollectionImage } from "@hooks/CollectionQueryHooks";
 import { LessonMeshCover, type LessonMeshCoverHandle } from "@components/CSSMeshGradients";
 import { MAX_DESCRIPTION_LENGTH, MAX_TITLE_LENGTH } from "@constants/length";
 import SearchIcon from "./icons/search";
 import CheckIcon from "./icons/check";
 import FolderIcon from "./icons/folder";
 import type { UpdateCollectionImageRequest } from "@app-types/types";
+import { useSearchMyCollections } from "@hooks/SearchQueryHooks";
 
 const SEARCH_TAKE = 6;
 const SEARCH_DEBOUNCE_MS = 300;
 
 type Props = {
-    lessonId: string;
+    type: "lessonToCollection" | "subscribeToCollection" | "moveToCollection" | "copyToCollection";
+
+    contentId: string;
+    parentContentId?: string;
     onClose: () => void;
     className?: string;
 };
 
-
-export default function AddToCollection({ lessonId, onClose, className = "" }: Props) {
+export default function AddToCollection({ type = "lessonToCollection", contentId, parentContentId, onClose, className = "" }: Props) {
     const { t } = useTranslation();
     const { addError, addSuccess } = useGlobalBuild();
 
@@ -38,9 +41,34 @@ export default function AddToCollection({ lessonId, onClose, className = "" }: P
     const [pendingId, setPendingId] = useState<string | null>(null);
 
     const { mutateAsync: addCollection, isPending: isCreatePending } = useAddCollection(addError, addSuccess);
-    const { mutateAsync: addToCollection, isPending : isAdding } = useAddToCollection(undefined, addError);
-    const { mutateAsync: deleteFromCollection } = useRemoveFromCollection(undefined, addError);
     const { mutateAsync: updateCollectionImage } = useUpdateCollectionImage(addError);
+
+    const { mutateAsync: addToCollection, isPending: isAdding } = useAddToCollection(addError,
+        () => { addSuccess(t("AddToCollection.MovedSuccessfully")); onClose() });
+    const { mutateAsync: deleteFromCollection } = useRemoveFromCollection(addError);
+
+    const { mutateAsync: subscribeToCollection, isPending: isSubscribing } = useSubscribeCollection(addError);
+    const { mutateAsync: unsubscribeFromCollection, isPending: isUnsubscribing } = useUnsubscribeCollection(addError);
+
+    const { mutateAsync: moveToRoot, isPending: isMovingToRoot } = useMoveToRoot(parentContentId, addError,
+        () => { addSuccess(t("AddToCollection.MovedSuccessfully")); onClose() });
+    const { mutateAsync: moveToCollection, isPending: isMoveToCollection, } = useAddToCollection(addError,
+        () => { if (type === "moveToCollection") { addSuccess(t("AddToCollection.MovedSuccessfully")); onClose() } }, parentContentId!
+    )
+
+    const { mutateAsync: copyCollection, isPending: isCopying } = useCopyCollection(addError);
+
+    const isMoving = isMovingToRoot || isMoveToCollection || isCreating;
+
+    const searchRequest: SearchWithLessonOrCollectionRequest = useMemo(() => ({
+        text: debouncedText ?? "",
+        take: SEARCH_TAKE,
+        lessonOrCollectionId: type === "lessonToCollection" ? contentId : null,
+        subscribeCollectionId: type === "subscribeToCollection" ? contentId : null,
+        moveCollectionId: type === "moveToCollection" || type === "copyToCollection" ? contentId : null,
+    }), [debouncedText, contentId, type]);
+
+    const { data: collections, isPending: isSearchPending } = useSearchMyCollections(searchRequest, true);
 
     useEffect(() => {
         const handleClickOutside = (event: MouseEvent) => {
@@ -65,24 +93,51 @@ export default function AddToCollection({ lessonId, onClose, className = "" }: P
         return () => clearTimeout(timeout);
     }, [searchText]);
 
-    const searchRequest: SearchWithLessonOrCollectionRequest = useMemo(() => ({
-        text: debouncedText ?? "",
-        take: SEARCH_TAKE,
-        lessonOrCollectionId: lessonId,
-    }), [debouncedText, lessonId]);
+    const handleToRoot = async () => {
+        if (!contentId) return;
 
-    const { data: collections, isPending: isSearchPending } = useMyCollectionsBySearchLoader(searchRequest);
+        if (type === "moveToCollection") {
+            if (isMoving || !parentContentId || type !== "moveToCollection") return;
+            await moveToRoot(contentId);
+        }
+
+        if (type === "copyToCollection") {
+
+            if (isCopying) return;
+            await copyCollection(contentId);
+            addSuccess(t("AddToCollection.CopiedSuccessfully"));
+            onClose();
+        }
+    }
 
     const handleCreate = async () => {
         if (isCreatePending || isAdding) return;
 
         try {
-            const collectionId = await addCollection({title: title.trim(), description: description.trim() || null});
-            await addToCollection({ collectionId, lessonIds: [lessonId] });
+            const collectionId = await addCollection({ title: title.trim(), description: description.trim() || null });
+
+            if (type === "lessonToCollection") {
+                await addToCollection({ collectionId, lessonIds: [contentId] });
+            }
+
+            if (type === "subscribeToCollection") {
+                await subscribeToCollection({ collectionId: contentId, parentCollectionId: collectionId });
+            }
+
+            if (type === "moveToCollection") {
+                await moveToCollection({ collectionId, collectionIds: [contentId] } as UpdateCollectionItemRequest);
+            }
+
+            if (type === "copyToCollection") {
+                const copyId = await copyCollection(contentId);
+                await moveToCollection({ collectionId, collectionIds: [copyId] } as UpdateCollectionItemRequest);
+                addSuccess(t("AddToCollection.CopiedSuccessfully"));
+                onClose();
+            }
 
             if (collectionId) {
                 const imageFile = await imageGeneratorRef.current?.exportToWebp();
-                if (imageFile) 
+                if (imageFile)
                     updateCollectionImage({ collectionId, imageFile } as UpdateCollectionImageRequest);
             }
 
@@ -92,17 +147,36 @@ export default function AddToCollection({ lessonId, onClose, className = "" }: P
         }
     };
 
-    const handleAddTo = async (collection: ShortCollectionResponse) => {
+    const handleAddTo = async (collection: SearchShortCollectionResponse) => {
         if (pendingId) return;
 
         setPendingId(collection.id);
         try {
             if (!collection.isAdded) {
-                await addToCollection({ collectionId: collection.id, lessonIds: [lessonId] });
+                if (type === "lessonToCollection") {
+                    await addToCollection({ collectionId: collection.id, lessonIds: [contentId] });
+                }
+                if (type === "subscribeToCollection") {
+                    await subscribeToCollection({ parentCollectionId: collection.id, collectionId: contentId });
+                }
+                if (type === "moveToCollection" && !isMoving) {
+                    await moveToCollection({ collectionId: collection.id, collectionIds: [contentId] } as UpdateCollectionItemRequest);
+                }
+                if (type === "copyToCollection" && !isCopying) {
+                    const copyId = await copyCollection(contentId);
+                    await moveToCollection({ collectionId: collection.id, collectionIds: [copyId] } as UpdateCollectionItemRequest);
+                    addSuccess(t("AddToCollection.CopiedSuccessfully"));
+                    onClose();
+                }
                 setLocalAddedIds(prev => new Set(prev).add(collection.id));
             }
             else {
-                await deleteFromCollection({ collectionId: collection.id, lessonIds: [lessonId] });
+                if (type === "lessonToCollection") {
+                    await deleteFromCollection({ collectionId: collection.id, lessonIds: [contentId] });
+                }
+                if (type === "subscribeToCollection") {
+                    await unsubscribeFromCollection({ parentCollectionId: collection.id, collectionId: contentId });
+                }
                 setLocalAddedIds(prev => new Set([...prev].filter(id => id !== collection.id)));
             }
         } catch {
@@ -134,7 +208,7 @@ export default function AddToCollection({ lessonId, onClose, className = "" }: P
                             {t("AddToCollection.NewCollection")}
                         </p>
                         <p className="text-lesson-small text-hint select-none">
-                            {t("AddToCollection.NewCollectionHint")}
+                            {t("AddToCollection.NewCollectionHint" + type)}
                         </p>
                     </div>
                     <ChevronIcon className={`w-[14px] h-[14px] text-hint transition-transform duration-200 ${isCreating ? "rotate-180" : ""}`} />
@@ -189,12 +263,38 @@ export default function AddToCollection({ lessonId, onClose, className = "" }: P
                 </div>
             </div>
 
+            {!isCreating && ((type === "moveToCollection" && parentContentId) || (type === "copyToCollection")) && (
+                <button
+                    type="button"
+                    onClick={handleToRoot}
+                    disabled={isMoving}
+                    className="flex items-center gap-lessonG-regular rounded-lesson-medium border border-hint/15 
+                    px-lessonSS-medium py-[9px] text-left transition-colors hover:bg-hint/5 disabled:opacity-50"
+                >
+                    <div className="flex items-center justify-center w-[30px] h-[30px] rounded-lesson-small bg-hint/10 text-text shrink-0">
+                        {isMovingToRoot ? (
+                            <Spinner className="w-[14px] h-[14px] text-accent" />
+                        ) : (
+                            <FolderIcon className="w-[15px] h-[15px]" />
+                        )}
+                    </div>
+                    <div className="flex flex-col gap-[1px] min-w-0 flex-1">
+                        <p className="text-lesson-default font-semibold text-text select-none">
+                            {t("AddToCollection.ToRoot" + type)}
+                        </p>
+                        <p className="text-lesson-small text-hint select-none">
+                            {t("AddToCollection.ToRootHint" + type)}
+                        </p>
+                    </div>
+                </button>
+            )}
+
             {!isCreating && (
                 <>
                     <div className="flex items-center gap-lessonG-regular">
                         <div className="flex-1 h-px bg-hint/10" />
                         <p className="text-[11px] font-semibold text-hint uppercase tracking-wide select-none">
-                            {t("AddToCollection.Or")}
+                            {t("AddToCollection.Or" + type)}
                         </p>
                         <div className="flex-1 h-px bg-hint/10" />
                     </div>

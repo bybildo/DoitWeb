@@ -28,13 +28,12 @@ export default function CollectionPage() {
     const [isToolbarOpen, setIsToolbarOpen] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
     const [isAccessOpen, setIsAccessOpen] = useState(false);
-    const {addError, addSuccess} = useGlobalBuild();
-    const {mutate: removeCollection, isPending: removePending} = useRemoveCollection(collection?.id!, addError);
+    const { addError, addSuccess } = useGlobalBuild();
+    const { mutate: removeCollection, isPending: removePending } = useRemoveCollection(collection?.id!, addError);
 
     if (isLoading) return <div>Завантаження</div>;
     if (isError) return <div>Помилка</div>;
     if (!collection) return <div></div>;
-
 
     const children = collection.child ?? [];
     const lessons = collection.lessons ?? [];
@@ -47,10 +46,6 @@ export default function CollectionPage() {
     function toAuthorProfilePage() {
         if (!collection?.authorId) return;
         navigate(`/profile/${collection.authorId}`);
-    }
-
-    function onConfirmEdit() {
-
     }
 
     async function onDeleteClick() {
@@ -74,26 +69,27 @@ export default function CollectionPage() {
                     )}
 
                     <div className="relative flex flex-col gap-lessonG-medium w-full bg-white rounded-large shadow-default p-lessonCS-large">
-                        {collection.isAuthor && (
-                            <div className="absolute top-[1.5cqw] right-[1.5cqw] z-10">
-                                <div onClick={() => setIsToolbarOpen(prev => !prev)}>
-                                    <DotsIcon className="w-[2cqw] h-[2cqw] cursor-pointer text-hint hover:text-text transition-colors" />
-                                </div>
-                                {isToolbarOpen && (
-                                    <div className="absolute top-0 right-0 mt-[2.5cqw]">
-                                        <CollectionToolbar
-                                            isAuthor={collection.isAuthor}
-                                            onClose={() => setIsToolbarOpen(false)}
-                                            onAddToCollection={() => { }}
-                                            onEdit={() => setIsEditing(isEditing => !isEditing)}
-                                            onPrivacy={() => { setIsAccessOpen(isAccessOpen => !isAccessOpen) }}
-                                            onDelete={onDeleteClick}
-                                            privacy={collection.privacyType}
-                                        />
-                                    </div>
-                                )}
+                        <div className="absolute top-[1.5cqw] right-[1.5cqw] z-10">
+                            <div onClick={() => setIsToolbarOpen(prev => !prev)}>
+                                <DotsIcon className="w-[2cqw] h-[2cqw] cursor-pointer text-hint hover:text-text transition-colors" />
                             </div>
-                        )}
+                            {isToolbarOpen && (
+                                <div className="absolute top-0 right-0 mt-[2.5cqw]">
+                                    <CollectionToolbar
+                                        collectionId={collection.id}
+                                        parentCollectionId={collection.parentCollectionId!}
+                                        isAuthor={collection.isAuthor}
+                                        privacy={collection.privacyType}
+                                        onClose={() => setIsToolbarOpen(false)}
+                                        onAddToCollection={() => { }}
+                                        onEdit={() => setIsEditing(isEditing => !isEditing)}
+                                        onPrivacy={() => { setIsAccessOpen(isAccessOpen => !isAccessOpen) }}
+                                        onDelete={onDeleteClick}
+                                        isHasChildren={children.length > 0}
+                                    />
+                                </div>
+                            )}
+                        </div>
 
                         <div className="flex flex-row w-full justify-between">
                             <div className="flex flex-col gap-lessonG-medium flex-1 min-w-0">

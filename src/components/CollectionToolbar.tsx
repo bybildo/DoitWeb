@@ -5,6 +5,11 @@ import EditIcon from "./icons/edit";
 import AccessIcon from "./icons/access";
 import FolderIcon from "./icons/folder";
 import { PrivacyType } from "@api/dtos";
+import LinkIcon from "./icons/link";
+import AddToCollection from "./AddToCollection";
+import CopyToCollectionIcon from "./icons/copyToCollectionIcon";
+import MoveToCollectionIcon from "./icons/moveToCollection";
+import moveToCollectionIcon from "./icons/moveToCollection";
 
 type ActionConfig = {
     id: string;
@@ -17,9 +22,11 @@ type ActionConfig = {
 };
 
 type Props = {
+    collectionId: string;
+    parentCollectionId?: string;
     isAuthor: boolean;
+    isHasChildren: boolean;
     privacy: PrivacyType;
-
     onClose: () => void;
     onAddToCollection: () => void;
     onEdit: () => void;
@@ -28,6 +35,9 @@ type Props = {
 };
 
 export default function CollectionToolbar({
+    collectionId,
+    parentCollectionId,
+    isHasChildren,
     isAuthor,
     privacy,
     onClose,
@@ -37,6 +47,8 @@ export default function CollectionToolbar({
     onDelete,
 }: Props) {
     const { t } = useTranslation();
+
+    const [activeWindow, setActiveWindow] = useState<"subscribe" | "move" | "copy" | null>(null);
 
     const [confirmingId, setConfirmingId] = useState<string | null>(null);
     const containerRef = useRef<HTMLDivElement>(null);
@@ -61,11 +73,32 @@ export default function CollectionToolbar({
 
     const ACTIONS: ActionConfig[] = [
         {
+            id: "subscribe",
+            labelKey: "Collection.Toolbar.Subscriptions",
+            Icon: LinkIcon,
+            action: () => setActiveWindow(pr => pr === "subscribe" ? null : "subscribe"),
+            visible: !isHasChildren
+        },
+        {
+            id: "move",
+            labelKey: "Collection.Toolbar.MoveToCollection",
+            Icon: moveToCollectionIcon,
+            action: () => setActiveWindow(pr => pr === "move" ? null : "move"),
+            visible: isAuthor && !isHasChildren
+        },
+        {
+            id: "copy",
+            labelKey: "Collection.Toolbar.Copy",
+            Icon: CopyToCollectionIcon,
+            action: () => setActiveWindow(pr => pr === "copy" ? null : "copy"),
+            visible: privacy === PrivacyType.Public || isAuthor
+        },
+        {
             id: "addToCollection",
             labelKey: "Collection.Toolbar.AddToCollection",
             Icon: FolderIcon,
             action: onAddToCollection,
-            visible: isAuthor
+            visible: false
         },
         {
             id: "edit",
@@ -100,13 +133,16 @@ export default function CollectionToolbar({
 
         action.action();
         setConfirmingId(null);
-        onClose();
+
+        if (action.id !== "subscribe" && action.id !== "move" && action.id !== "copy") {
+            onClose();
+        }
     };
 
     return (
         <div
             ref={containerRef}
-            className="relative z-50 w-[20cqw] bg-primary rounded-[1cqw] shadow-default border border-hint/10 p-[0.5cqw] flex flex-col gap-[0.2cqw]"
+            className="relative z-50 w-[23cqw] bg-primary rounded-[1cqw] shadow-default border border-hint/10 p-[0.5cqw] flex flex-col gap-[0.2cqw]"
         >
             {ACTIONS.map((action) => {
                 const isConfirming = confirmingId === action.id;
@@ -132,6 +168,18 @@ export default function CollectionToolbar({
                     </button>
                 );
             })}
+
+            {activeWindow && (
+                <AddToCollection
+                    contentId={collectionId}
+                    parentContentId={parentCollectionId}
+                    onClose={() => {
+                        setActiveWindow(null);
+                    }}
+                    className="right-full! left-auto! top-0! mr-[8px]"
+                    type={`${activeWindow}ToCollection`}
+                />
+            )}
         </div>
     );
 }

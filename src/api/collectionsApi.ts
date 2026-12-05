@@ -12,6 +12,11 @@ export const copyCollectionAsync = async (collectionId: string): Promise<string>
     return response.data;
 };
 
+export const moveToRootAsync = async (collectionId: string): Promise<string> => {
+    const response = await apiClient.post<string>(`/collections/toRoot/${collectionId}`);
+    return response.data;
+};
+
 export const removeCollectionAsync = async (collectionId: string): Promise<void> => {
     await apiClient.delete(`/collections/${collectionId}`);
 };
@@ -54,23 +59,22 @@ export const getUserCollectionsAsync = async (fromUserId: string, params: Search
     return response.data;
 };
 
-export const getCollectionsBySearchAsync = async (params: SearchRequest): Promise<ShortCollectionResponse[]> => {
-    const response = await apiClient.get<ShortCollectionResponse[]>('/collections/search', { params });
-    return response.data;
-};
-
-export const getMyCollectionsBySearchAsync = async (params: SearchRequest): Promise<ShortCollectionResponse[]> => {
-    const response = await apiClient.get<ShortCollectionResponse[]>('/collections/searchMy', { params });
-    return response.data;
-};
-
-export const getOpenCollectionsBySearchAsync = async (params: SearchRequest): Promise<ShortCollectionResponse[]> => {
-    const response = await apiClient.get<ShortCollectionResponse[]>('/collections/searchOpen', { params });
-    return response.data;
-};
-
 export const updateCollectionInformationAsync = async (params: UpdateCollectionInformationRequest) : Promise<void> => {
     const response = await apiClient.patch('/collections', params);
+    return response.data;
+};
+
+export const subscribeCollectionAsync = async ({parentCollectionId, collectionId}: 
+    {collectionId: string; parentCollectionId: string}): Promise<void> => {
+    const response = await apiClient.patch(`/collections/${parentCollectionId}/subscribe/${collectionId}`);
+
+    return response.data;
+};
+
+export const unsubscribeCollectionAsync = async ({parentCollectionId, collectionId}: 
+    {collectionId: string; parentCollectionId: string}): Promise<void> => {
+    const response = await apiClient.patch(`/collections/${parentCollectionId}/unsubscribe/${collectionId}`);
+
     return response.data;
 };
 

@@ -6,7 +6,7 @@ import { useLessonListLoader } from "@hooks/useLessonListLoader";
 export default function HomePage() {
     const { userLessonsList, favoriteLessonsList, latestLessonsList, userLessonsDraftList, allPopularLessonsList, weekPopularLessonsList, userCollectionList} = useLessonListLoader();
 
-    console.log(userLessonsList);
+    console.log(userCollectionList);
 
     return (
         <div className="@container flex flex-row w-full">

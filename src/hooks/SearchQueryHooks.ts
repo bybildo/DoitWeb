@@ -1,5 +1,5 @@
-import type { SearchRequest } from "@api/dtos";
-import { searchCollocationsAsync, searchLessonsAsync, searchTagsAsync, searchTopicsAsync, searchUsersAsync } from "@api/searchApi";
+import type { SearchRequest, SearchWithLessonOrCollectionRequest } from "@api/dtos";
+import { searchCollocationsAsync, searchLessonsAsync, searchMyCollectionsAsync, searchTagsAsync, searchTopicsAsync, searchUsersAsync } from "@api/searchApi";
 import { useQuery } from "@tanstack/react-query";
 
 export const useSearchLessons = (request: SearchRequest, enabled: boolean = true) => {
@@ -61,3 +61,15 @@ export const useSearchCollocations = (request: SearchRequest, enabled: boolean =
         refetchOnReconnect: false
     });
 };
+
+export function useSearchMyCollections(searchRequest: SearchWithLessonOrCollectionRequest, enabled: boolean) {
+    return useQuery({
+        queryKey: ["search", "collections", searchRequest],
+        queryFn: () => searchMyCollectionsAsync(searchRequest),
+        enabled,
+        staleTime: 0,
+        gcTime: 0,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false
+    });
+}
