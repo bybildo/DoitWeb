@@ -108,7 +108,8 @@ export function useCreateLesson(addError: (message: string) => void) {
     return useMutation({
         mutationFn: createLessonAsync,
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['lessons', 'shortList'] });
+            queryClient.invalidateQueries({ queryKey: ['lessons', 'shortList'] }); 
+            queryClient.invalidateQueries({queryKey: ["search", "lessons"],});
         },
 
         onError: (error) => {
@@ -125,6 +126,7 @@ export function useUpdateLesson(id: string, addError: (message: string) => void)
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['lessons', 'shortList'] });
             queryClient.invalidateQueries({ queryKey: ['lessons', id] });
+            queryClient.invalidateQueries({queryKey: ["search", "lessons"],});
         },
 
         onError: (error) => {
@@ -141,6 +143,7 @@ export function useDeleteLesson(id: string, addError: (message: string) => void)
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['lessons', 'shortList'] });
             queryClient.invalidateQueries({ queryKey: ['lessons', id] });
+            queryClient.invalidateQueries({queryKey: ["search", "lessons"],});
         },
 
         onError: (error) => {
@@ -163,6 +166,8 @@ export function useUpdateLessonImage(addError: (message: string) => void) {
             queryClient.invalidateQueries({
                 queryKey: ['lessons', variables.lessonId],
             });
+
+            queryClient.invalidateQueries({queryKey: ["search", "lessons"],});
         },
 
         onError: (error) => {
@@ -230,6 +235,8 @@ export function useCardStatisticsUpdate(lessonId: string) {
             queryClient.invalidateQueries({
                 queryKey: ['lessons', 'shortList'],
             });
+
+            queryClient.invalidateQueries({queryKey: ["search", "lessons"],});
         },
     });
 }
@@ -312,6 +319,8 @@ export function useCopyLesson(addError: (message: string) => void) {
             queryClient.invalidateQueries({
                 queryKey: ['lessons', 'shortList'],
             });
+
+            queryClient.invalidateQueries({queryKey: ["search", "lessons"],});
         },
 
         onError: (error) => {

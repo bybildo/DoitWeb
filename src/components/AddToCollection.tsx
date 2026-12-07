@@ -18,13 +18,14 @@ const SEARCH_DEBOUNCE_MS = 300;
 type Props = {
     type: "lessonToCollection" | "subscribeToCollection" | "moveToCollection" | "copyToCollection";
 
+    isHasChildren?: boolean;
     contentId: string;
     parentContentId?: string;
     onClose: () => void;
     className?: string;
 };
 
-export default function AddToCollection({ type = "lessonToCollection", contentId, parentContentId, onClose, className = "" }: Props) {
+export default function AddToCollection({ type = "lessonToCollection", isHasChildren, contentId, parentContentId, onClose, className = "" }: Props) {
     const { t } = useTranslation();
     const { addError, addSuccess } = useGlobalBuild();
 
@@ -185,6 +186,41 @@ export default function AddToCollection({ type = "lessonToCollection", contentId
             setPendingId(null);
         }
     };
+
+    if (isHasChildren && (type === "copyToCollection")) {
+        return (
+            <div
+                ref={containerRef}
+                className={`absolute right-0 top-[calc(100%+8px)] z-50 w-[340px] bg-primary rounded-large
+            shadow-default border border-hint/10 p-lessonCS-medium flex flex-col gap-lessonG-medium ${className}`}
+            >
+                {!isCreating && (parentContentId || (type === "copyToCollection")) && (
+                    <button
+                        type="button"
+                        onClick={handleToRoot}
+                        disabled={isMoving}
+                        className="flex items-center gap-lessonG-regular rounded-lesson-medium border border-hint/15 
+                    px-lessonSS-medium py-[9px] text-left transition-colors hover:bg-hint/5 disabled:opacity-50"
+                    >
+                        <div className="flex items-center justify-center w-[30px] h-[30px] rounded-lesson-small bg-hint/10 text-text shrink-0">
+                            {isMovingToRoot ? (
+                                <Spinner className="w-[14px] h-[14px] text-accent" />
+                            ) : (
+                                <FolderIcon className="w-[15px] h-[15px]" />
+                            )}
+                        </div>
+                        <div className="flex flex-col gap-[1px] min-w-0 flex-1">
+                            <p className="text-lesson-default font-semibold text-text select-none">
+                                {t("AddToCollection.ToRoot" + type)}
+                            </p>
+                            <p className="text-lesson-small text-hint select-none">
+                                {t("AddToCollection.ToRootHint" + type)}
+                            </p>
+                        </div>
+                    </button>
+                )}
+            </div>)
+    }
 
     return (
         <div

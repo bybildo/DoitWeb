@@ -3,13 +3,12 @@ import { useTranslation } from "react-i18next";
 import TrashIcon from "./icons/trash";
 import EditIcon from "./icons/edit";
 import AccessIcon from "./icons/access";
-import FolderIcon from "./icons/folder";
 import { PrivacyType } from "@api/dtos";
 import LinkIcon from "./icons/link";
 import AddToCollection from "./AddToCollection";
 import CopyToCollectionIcon from "./icons/copyToCollectionIcon";
-import MoveToCollectionIcon from "./icons/moveToCollection";
 import moveToCollectionIcon from "./icons/moveToCollection";
+import CopyIcon from "./icons/copy";
 
 type ActionConfig = {
     id: string;
@@ -28,10 +27,10 @@ type Props = {
     isHasChildren: boolean;
     privacy: PrivacyType;
     onClose: () => void;
-    onAddToCollection: () => void;
-    onEdit: () => void;
-    onPrivacy: () => void;
-    onDelete: () => void;
+    onAddToCollection?: () => void;
+    onEdit?: () => void;
+    onPrivacy?: () => void;
+    onDelete?: () => void;
 };
 
 export default function CollectionToolbar({
@@ -73,11 +72,25 @@ export default function CollectionToolbar({
 
     const ACTIONS: ActionConfig[] = [
         {
-            id: "subscribe",
-            labelKey: "Collection.Toolbar.Subscriptions",
-            Icon: LinkIcon,
-            action: () => setActiveWindow(pr => pr === "subscribe" ? null : "subscribe"),
-            visible: !isHasChildren
+            id: "edit",
+            labelKey: "Collection.Toolbar.Edit",
+            Icon: EditIcon,
+            action: onEdit!,
+            visible: !!onEdit && isAuthor
+        },
+        {
+            id: "privacy",
+            labelKey: "Collection.Toolbar.Privacy",
+            Icon: AccessIcon,
+            action: onPrivacy!,
+            visible: !!onPrivacy && isAuthor && (privacy === PrivacyType.ByPassword || privacy === PrivacyType.ByLink || privacy === PrivacyType.ByUsername)
+        },
+        {
+            id: "addToCollection",
+            labelKey: "Collection.Toolbar.AddToThisCollection",
+            Icon: CopyToCollectionIcon,
+            action: onAddToCollection!,
+            visible: !!onAddToCollection && isAuthor
         },
         {
             id: "move",
@@ -87,41 +100,27 @@ export default function CollectionToolbar({
             visible: isAuthor && !isHasChildren
         },
         {
+            id: "subscribe",
+            labelKey: "Collection.Toolbar.Subscriptions",
+            Icon: LinkIcon,
+            action: () => setActiveWindow(pr => pr === "subscribe" ? null : "subscribe"),
+            visible: !isHasChildren
+        },
+        {
             id: "copy",
             labelKey: "Collection.Toolbar.Copy",
-            Icon: CopyToCollectionIcon,
+            Icon: CopyIcon,
             action: () => setActiveWindow(pr => pr === "copy" ? null : "copy"),
             visible: privacy === PrivacyType.Public || isAuthor
-        },
-        {
-            id: "addToCollection",
-            labelKey: "Collection.Toolbar.AddToCollection",
-            Icon: FolderIcon,
-            action: onAddToCollection,
-            visible: false
-        },
-        {
-            id: "edit",
-            labelKey: "Collection.Toolbar.Edit",
-            Icon: EditIcon,
-            action: onEdit,
-            visible: isAuthor
-        },
-        {
-            id: "privacy",
-            labelKey: "Collection.Toolbar.Privacy",
-            Icon: AccessIcon,
-            action: onPrivacy,
-            visible: isAuthor && (privacy === PrivacyType.ByPassword || privacy === PrivacyType.ByLink || privacy === PrivacyType.ByUsername)
         },
         {
             id: "delete",
             labelKey: "Collection.Toolbar.Delete",
             Icon: TrashIcon,
-            action: onDelete,
+            action: onDelete!,
             destructive: true,
             needsConfirm: true,
-            visible: isAuthor
+            visible: !!onDelete && isAuthor
         },
     ];
 
@@ -173,6 +172,7 @@ export default function CollectionToolbar({
                 <AddToCollection
                     contentId={collectionId}
                     parentContentId={parentCollectionId}
+                    isHasChildren={isHasChildren}
                     onClose={() => {
                         setActiveWindow(null);
                     }}

@@ -56,6 +56,11 @@ export enum CardProgressStatusType {
   Relearning = "Relearning",
 }
 
+export enum AddableCollectionSourceType {
+  MyCollectionsToMove = "MyCollectionsToMove",
+  InteractedCollections = "InteractedCollections",
+}
+
 export interface AddCollectionRequest {
   /** @maxLength 200 */
   title?: string | null;
@@ -114,6 +119,17 @@ export interface AddLessonRequest {
 export interface AddTopicRequest {
   /** @minLength 1 */
   name: string;
+}
+
+export interface AddableLessonShortListResponse {
+  /** @format uuid */
+  id: string;
+  /** @minLength 1 */
+  title: string;
+  /** @format int32 */
+  cardsCount: number;
+  isAdded: boolean;
+  imageUrl?: string | null;
 }
 
 export interface AiLessonGeneratorRequest {
@@ -387,6 +403,31 @@ export interface QuizletExportRequest {
   quizletPath: string;
 }
 
+export interface SearchAddableCollectionsRequest {
+  /** @format int32 */
+  skip?: number;
+  /** @format int32 */
+  take?: number;
+  sortType?: LessonSortType;
+  text?: string | null;
+  interactedOnly?: boolean;
+  /** @format uuid */
+  targetCollectionId: string;
+  sourceType: AddableCollectionSourceType;
+}
+
+export interface SearchAddableLessonRequest {
+  /** @format int32 */
+  skip?: number;
+  /** @format int32 */
+  take?: number;
+  sortType?: LessonSortType;
+  text?: string | null;
+  interactedOnly?: boolean;
+  /** @format uuid */
+  targetCollectionId: string;
+}
+
 export interface SearchRequest {
   /** @format int32 */
   skip?: number;
@@ -407,6 +448,7 @@ export interface SearchShortCollectionResponse {
   /** @format int32 */
   collectionCount: number;
   isAdded: boolean;
+  imageUrl?: string | null;
 }
 
 export interface SearchTagsRequest {
@@ -470,6 +512,8 @@ export interface ShortCollectionResponse {
   /** @format int32 */
   fsrsNewCount: number;
   isSubscribe: boolean;
+  isAuthor?: boolean;
+  privacyType?: PrivacyType;
   masteryProgressPercent?: MasteryProgressPercentDto;
 }
 

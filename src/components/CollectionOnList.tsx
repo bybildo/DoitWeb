@@ -1,9 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { ShortCollectionResponse } from "@api/dtos";
-import ProcentBar from "./ui/ProcentBar";
-import FolderIcon from "./icons/folder";
 import { DotsIcon } from "./CardsToolbar";
 import { DateFormatter } from "@utils/DateFormatter";
 import LinkIcon from "./icons/link";
@@ -13,13 +11,15 @@ type Props = {
     collection: ShortCollectionResponse;
     orientation?: "vertical" | "horizontal";
     onMenuClick?: () => void;
+    renderMenu?: (onClose: () => void) => React.ReactNode;
 };
 
-export default function CollectionOnList({ className = "", collection, orientation = "vertical", onMenuClick }: Props) {
+export default function CollectionOnList({ className = "", renderMenu, collection, orientation = "vertical", onMenuClick }: Props) {
     const { t } = useTranslation();
     const navigate = useNavigate();
 
     const [isLightBg, setIsLightBg] = useState(!collection.imageUrl);
+    const [isToolbarOpen, setIsToolbarOpen] = useState(false);
 
     useEffect(() => {
         setIsLightBg(!collection.imageUrl);
@@ -91,9 +91,9 @@ export default function CollectionOnList({ className = "", collection, orientati
     if (orientation === "horizontal") {
         return (
             <div
-                className={`group relative select-none card-style w-full h-[150px] p-0 overflow-hidden cursor-pointer flex flex-row ${className}`}
+                className={`group relative select-none card-style w-full h-[136px] p-0 cursor-pointer flex flex-row ${className}`}
                 onClick={handleClick}>
-                <div className="relative w-[200px] shrink-0 bg-hint/15 overflow-hidden">
+                <div className="relative w-[200px] shrink-0 bg-hint/15 overflow-hidden rounded-l-[inherit]">
                     {collection.imageUrl && (
                         <img
                             className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
@@ -104,28 +104,68 @@ export default function CollectionOnList({ className = "", collection, orientati
                 </div>
 
                 <div className="flex flex-col justify-between flex-1 min-w-0 px-cardSpacing-medium py-cardSpacing-small">
-                    <div className="flex flex-row items-start justify-between gap-homeGap-medium">
-                        <div className="flex flex-col gap-[2px] min-w-0">
+                    <div className="flex flex-row items-center justify-between gap-homeGap-medium min-w-0">
+                        <div className="flex flex-row gap-[6px] items-center min-w-0">
                             <p className="text-home-title font-semibold truncate">{collection.title}</p>
-                            <p className="text-home-default text-text/60 truncate">{counts}</p>
+                            {collection.isSubscribe && <LinkIcon className="w-[15px] h-[15px] shrink-0 text-text/60" />}
                         </div>
-                        <FolderIcon className="w-auto h-[22px] shrink-0 text-text/45 transition-colors duration-200 group-hover:text-accent" />
+
+                        <div className="flex flex-row items-center gap-[8px] shrink-0">
+                            {(dueCount > 0 || newCount > 0) && (
+                                <div className="flex flex-row flex-wrap items-center gap-[6px]">
+                                    {newCount > 0 && (
+                                        <span className="flex items-center gap-[5px] rounded-full bg-accent/10 px-[8px] py-[2px] text-[12px] font-semibold text-accent">
+                                            <span className="w-[5px] h-[5px] rounded-full bg-accent" />
+                                            {t("Collection.NewCount", { count: newCount })}
+                                        </span>
+                                    )}
+                                    {dueCount > 0 && (
+                                        <span className="flex items-center gap-[5px] rounded-full bg-error/10 px-[8px] py-[2px] text-[12px] font-semibold text-error">
+                                            <span className="w-[5px] h-[5px] rounded-full bg-error" />
+                                            {t("Collection.DueCount", { count: dueCount })}
+                                        </span>
+                                    )}
+                                </div>
+                            )}
+
+                            {renderMenu && (
+                                <div className="relative" onClick={(e) => e.stopPropagation()}>
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsToolbarOpen((prev) => !prev)}
+                                        className="flex items-center justify-center w-[24px] h-[24px] rounded-small text-hint hover:text-text transition-colors"
+                                    >
+                                        <DotsIcon className="w-[18px] h-[18px]" />
+                                    </button>
+
+                                    {isToolbarOpen && (
+                                        <div className="absolute right-0 top-[calc(100%+4px)] z-50">
+                                            {renderMenu(() => setIsToolbarOpen(false))}
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
                     </div>
 
                     <div className="flex flex-col gap-homeGap-small">
                         <div className="flex flex-col gap-[4px]">
-                            <div className="flex flex-row justify-between">
-                                <p className="text-[11px] text-text/60">{t("Collection.Progress")}</p>
-                                <p className="text-[11px] font-medium text-accent">{headline}%</p>
+                            <p className="text-[12px] text-text/60">{t("Collection.Progress")}</p>
+                            <div className="flex flex-row w-full h-[6px] gap-[2px] rounded-full overflow-hidden bg-hint/20">
+                                {mastered > 0 && <div className="h-full bg-emerald-500" style={{ width: `${mastered}%` }} />}
+                                {inProgress > 0 && <div className="h-full bg-accent" style={{ width: `${inProgress}%` }} />}
+                                {fresh > 0 && <div className="h-full bg-hint/40" style={{ width: `${fresh}%` }} />}
                             </div>
-                            <ProcentBar className="w-full h-[6px]" percent={headline} />
                         </div>
 
-                        <p className="text-home-default text-text/60">
-                            {hasOpened ? t("Collection.LastOpened") : t("Collection.LastUpdated")}
-                            {": "}
-                            {DateFormatter.toNearest(dateValue)}
-                        </p>
+                        <div className="flex flex-row items-center justify-between gap-homeGap-small">
+                            <p className="text-[12px] text-text/60 truncate">{counts}</p>
+                            <p className="text-[12px] text-text/60 shrink-0">
+                                {hasOpened ? t("Collection.LastOpened") : t("Collection.LastUpdated")}
+                                {": "}
+                                {DateFormatter.toNearest(dateValue)}
+                            </p>
+                        </div>
                     </div>
                 </div>
             </div>

@@ -1,16 +1,20 @@
-import type { SearchRequest, SearchWithLessonOrCollectionRequest } from "@api/dtos";
-import { searchCollocationsAsync, searchLessonsAsync, searchMyCollectionsAsync, searchTagsAsync, searchTopicsAsync, searchUsersAsync } from "@api/searchApi";
+import type { SearchAddableCollectionsRequest, SearchAddableLessonRequest, SearchRequest, SearchWithLessonOrCollectionRequest } from "@api/dtos";
+import { searchAddableCollectionsAsync, searchAddableLessonsAsync, searchCollocationsAsync, searchLessonsAsync, searchMyCollectionsAsync, searchTagsAsync, searchTopicsAsync, searchUsersAsync } from "@api/searchApi";
 import { useQuery } from "@tanstack/react-query";
+
+const SEARCH_QUERY_OPTIONS = {
+    staleTime: 30 * 1000,
+    gcTime: 2 * 60 * 1000,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false
+};
 
 export const useSearchLessons = (request: SearchRequest, enabled: boolean = true) => {
     return useQuery({
         queryKey: ["search", "lessons", request],
         queryFn: () => searchLessonsAsync(request),
         enabled,
-        staleTime: 0,
-        gcTime: 0,
-        refetchOnWindowFocus: false,
-        refetchOnReconnect: false
+        ...SEARCH_QUERY_OPTIONS
     });
 };
 
@@ -19,10 +23,7 @@ export const useSearchTopics = (request: SearchRequest, enabled: boolean = true)
         queryKey: ["search", "topics", request],
         queryFn: () => searchTopicsAsync(request),
         enabled,
-        staleTime: 0,
-        gcTime: 0,
-        refetchOnWindowFocus: false,
-        refetchOnReconnect: false
+        ...SEARCH_QUERY_OPTIONS
     });
 };
 
@@ -31,10 +32,7 @@ export const useSearchTags = (request: SearchRequest, enabled: boolean = true) =
         queryKey: ["search", "tags", request],
         queryFn: () => searchTagsAsync(request),
         enabled,
-        staleTime: 0,
-        gcTime: 0,
-        refetchOnWindowFocus: false,
-        refetchOnReconnect: false
+        ...SEARCH_QUERY_OPTIONS
     });
 };
 
@@ -43,10 +41,7 @@ export const useSearchUsers = (request: SearchRequest, enabled: boolean = true) 
         queryKey: ["search", "users", request],
         queryFn: () => searchUsersAsync(request),
         enabled,
-        staleTime: 0,
-        gcTime: 0,
-        refetchOnWindowFocus: false,
-        refetchOnReconnect: false
+        ...SEARCH_QUERY_OPTIONS
     });
 };
 
@@ -55,10 +50,7 @@ export const useSearchCollocations = (request: SearchRequest, enabled: boolean =
         queryKey: ["search", "collocations", request],
         queryFn: () => searchCollocationsAsync(request),
         enabled,
-        staleTime: 0,
-        gcTime: 0,
-        refetchOnWindowFocus: false,
-        refetchOnReconnect: false
+        ...SEARCH_QUERY_OPTIONS
     });
 };
 
@@ -67,9 +59,24 @@ export function useSearchMyCollections(searchRequest: SearchWithLessonOrCollecti
         queryKey: ["search", "collections", searchRequest],
         queryFn: () => searchMyCollectionsAsync(searchRequest),
         enabled,
-        staleTime: 0,
-        gcTime: 0,
-        refetchOnWindowFocus: false,
-        refetchOnReconnect: false
+        ...SEARCH_QUERY_OPTIONS
+    });
+}
+
+export function useSearchAddableCollecions(searchRequest: SearchAddableCollectionsRequest, enabled: boolean) {
+    return useQuery({
+        queryKey: ["search", "collections", searchRequest],
+        queryFn: () => searchAddableCollectionsAsync(searchRequest),
+        enabled,
+        ...SEARCH_QUERY_OPTIONS
+    });
+}
+
+export function useSearchAddableLessons(searchRequest: SearchAddableLessonRequest, enabled: boolean) {
+    return useQuery({
+        queryKey: ["search", "lessons", searchRequest],
+        queryFn: () => searchAddableLessonsAsync(searchRequest),
+        enabled,
+        ...SEARCH_QUERY_OPTIONS
     });
 }

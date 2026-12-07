@@ -62,7 +62,6 @@
             "DraftSaved": "Draft saved",
             "DraftDeleted": "Draft deleted",
             "Deleted": "Lesson deleted"
-
         },
         "Title": "Create a lesson",
         "TitlePlaceholder": "Create a new study set to start leaning",
@@ -177,7 +176,8 @@
             "Export": "Export",
             "Access": "Access",
             "Delete": "Delete lesson",
-            "ConfirmDelete": "Click again to confirm"
+            "ConfirmDelete": "Click again to confirm",
+            "RemoveLessonFromCollection": "Remove lesson from collection"
         }
     },
     "AccessSettings": {
@@ -494,10 +494,10 @@
             "Lessons": "Lessons in collection",
             "LessonsDescription": "Practice lessons included in this collection",
             "NoLessons": "There are no lessons in this collection yet",
-            "Deleted" : "Collection deleted"
+            "Deleted": "Collection deleted"
         },
         "Toolbar": {
-            "AddToCollection": "Add to collection",
+            "AddToThisCollection": "Add to this collection",
             "MoveToCollection": "Move to collection",
             "Edit": "Edit collection",
             "Copy": "Copy collection",
@@ -505,7 +505,8 @@
             "Delete": "Delete collection",
             "ConfirmDelete": "Click again to confirm",
             "Subscriptions": "Add link to collection",
-            "SubscribeSuccess": "Subscribed successfully"
+            "SubscribeSuccess": "Subscribed successfully",
+            "RemoveSubscribeFromCollection": "Unsubscribe from collection"
         },
         "Edit": {
             "Title": "Title",
@@ -523,6 +524,52 @@
             "DescriptionTooLong": "Description is too long.",
             "EmptyPassword": "Password is required for password access.",
             "PasswordTooLong": "Password is too long."
+        }
+    },
+    "CollectionAddMenu": {
+        "Title": "Add to this collection",
+        "Tabs": {
+            "Move": "Move",
+            "Subscribe": "Subscribe",
+            "Copy": "Copy"
+        },
+        "Hints": {
+            "Create": "Create an empty collection inside this one.",
+            "Lessons": "Add lessons to this collection or remove them.",
+            "Move": "Move one of your collections inside this one.",
+            "Subscribe": "Subscribe to a collection you've interacted with.",
+            "Copy": "Create a copy of a collection inside this one."
+        },
+        "SearchPlaceholder": "Search",
+        "Searching": "Searching...",
+        "NoResults": "Nothing found",
+        "Cards": "cards",
+        "Lessons": "lessons",
+        "Collections": "collections",
+        "Actions": {
+            "Add": "Add",
+            "Remove": "Remove",
+            "Move": "Move",
+            "Inside": "Inside",
+            "Subscribe": "Subscribe",
+            "Unsubscribe": "Unsubscribe",
+            "Copy": "Copy",
+            "Copied": "Copied"
+        },
+        "Success": {
+            "Moved": "Collection moved",
+            "Copied": "Collection copied"
+        },
+        "Columns": {
+            "Lessons": "Lessons",
+            "Collections": "Collections",
+            "Create": "New collection"
+        },
+        "Create": {
+            "TitlePlaceholder": "Title (optional)",
+            "DescriptionPlaceholder": "Description (optional)",
+            "EmptyHint": "Leave empty for an automatic name",
+            "Button": "Create"
         }
     },
     "Privacy": {

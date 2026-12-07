@@ -4,17 +4,23 @@ import CardsIcon from "./icons/cards";
 import type { LessonsShortListResponse } from "@api/dtos";
 import ImageIcon from "./icons/image";
 import { DateFormatter } from "@utils/DateFormatter";
+import { useState } from "react";
+import CollectionItemToolbar from "./CollectionItemToolbar";
+import { DotsIcon } from "./CardsToolbar";
 
 type Props = {
     className?: string;
     lessonsList: LessonsShortListResponse;
     type?: "lesson" | "draft";
     orientation?: "vertical" | "horizontal";
+    onCollectionDelete?: () => void;
 };
 
-export default function LessonOnList({ className = "", lessonsList, type = "lesson", orientation = "vertical" }: Props) {
+export default function LessonOnList({ className = "", onCollectionDelete, lessonsList, type = "lesson", orientation = "vertical" }: Props) {
     const { t } = useTranslation();
     const navigate = useNavigate();
+
+    const [isToolbarOpen, setIsToolbarOpen] = useState(false);
 
     const mp = lessonsList.masteryProgressPercent;
     const headline = mp?.memorization ?? 0;
@@ -64,11 +70,15 @@ export default function LessonOnList({ className = "", lessonsList, type = "less
     if (orientation === "horizontal") {
         return (
             <div
-                className={`relative select-none card-style w-full h-[132px] p-0 overflow-hidden cursor-pointer flex flex-row ${className}`}
+                className={`group relative select-none card-style w-full h-[136px] p-0 cursor-pointer flex flex-row ${className}`}
                 onClick={onClick}>
-                <div className="relative w-[200px] shrink-0 bg-blue-950 overflow-hidden">
+                <div className="relative w-[200px] shrink-0 bg-blue-950 overflow-hidden rounded-l-[inherit]">
                     {lessonsList.imageUrl && (
-                        <img className="absolute inset-0 w-full h-full object-cover" src={lessonsList.imageUrl} alt="" />
+                        <img
+                            className="absolute inset-0 w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                            src={lessonsList.imageUrl}
+                            alt=""
+                        />
                     )}
                     <div className="absolute top-[8px] left-[8px] z-10 flex flex-row items-center gap-[5px] bg-primary/80 rounded-small px-[8px] py-[3px] max-w-[calc(100%-16px)]">
                         <p className="text-home-default truncate">{lessonsList.topic}</p>
@@ -78,26 +88,48 @@ export default function LessonOnList({ className = "", lessonsList, type = "less
 
                 <div className="flex flex-col justify-between flex-1 min-w-0 px-cardSpacing-medium py-cardSpacing-small">
                     <div className="flex flex-row items-center justify-between gap-homeGap-medium min-w-0">
-                        <p className="text-home-title truncate">{lessonsList.title}</p>
-                        <div className="shrink-0">{fsrsBadges}</div>
+                        <p className="text-home-title font-semibold truncate">{lessonsList.title}</p>
+
+                        <div className="flex flex-row items-center gap-[8px] shrink-0">
+                            {fsrsBadges}
+
+                            {onCollectionDelete && (
+                                <div className="relative" onClick={(e) => e.stopPropagation()}>
+                                    <button
+                                        type="button"
+                                        onClick={() => setIsToolbarOpen(prev => !prev)}
+                                        className="flex items-center justify-center w-[24px] h-[24px] rounded-small text-hint hover:text-text transition-colors"
+                                    >
+                                        <DotsIcon className="w-[18px] h-[18px]" />
+                                    </button>
+
+                                    {isToolbarOpen && (
+                                        <div className="absolute right-0 top-[calc(100%+4px)] z-50">
+                                            <CollectionItemToolbar
+                                                type="lesson"
+                                                onClose={() => setIsToolbarOpen(false)}
+                                                onDelete={onCollectionDelete}
+                                            />
+                                        </div>
+                                    )}
+                                </div>
+                            )}
+                        </div>
                     </div>
 
                     <div className="flex flex-col gap-homeGap-small">
                         <div className="flex flex-col gap-[4px]">
-                            <div className="flex flex-row justify-between">
-                                <p className="text-[12px] text-text/60">{t("Collection.Progress")}</p>
-                                <p className="text-[12px] font-medium text-accent">{headline}%</p>
-                            </div>
+                            <p className="text-[12px] text-text/60">{t("Collection.Progress")}</p>
                             {progressBar}
                         </div>
 
-                        <div className="flex flex-row items-center justify-between">
-                            <div className="flex flex-row items-center gap-[5px]">
-                                <CardsIcon className="w-auto h-[14px] text-text/55" />
-                                <p className="text-[12px] text-text/60">{lessonsList.cardsCount} cards</p>
+                        <div className="flex flex-row items-center justify-between gap-homeGap-small">
+                            <div className="flex flex-row items-center gap-[5px] min-w-0">
+                                <CardsIcon className="w-auto h-[14px] shrink-0 text-text/55" />
+                                <p className="text-[12px] text-text/60 truncate">{lessonsList.cardsCount} cards</p>
                             </div>
                             {dateValue && (
-                                <p className="text-[12px] text-text/60">{DateFormatter.toNearest(dateValue)}</p>
+                                <p className="text-[12px] text-text/60 shrink-0">{DateFormatter.toNearest(dateValue)}</p>
                             )}
                         </div>
                     </div>

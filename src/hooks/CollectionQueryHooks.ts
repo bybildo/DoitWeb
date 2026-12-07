@@ -1,3 +1,4 @@
+import { validateLesson } from '@domain/validators/AddLessonValidator';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import type { PaginationRequest, SearchRequest, SetPrivacyCollectionRequest, UpdateCollectionItemRequest } from "@api/dtos";
@@ -80,8 +81,11 @@ export function useAddCollection(addError?: (message: string) => void, addSucces
 
     return useMutation({
         mutationFn: addCollectionAsync,
-        onSuccess: () => {
+        onSuccess: (_, obj) => {
             queryClient.invalidateQueries({ queryKey: ['collections', 'list'] });
+            queryClient.invalidateQueries({ queryKey: ["search", "collections"] });
+            queryClient.invalidateQueries({ queryKey: ["collections", obj.parentId] });
+
             if (addSuccess) addSuccess(t("AddToCollection.CreatedSuccessfully"));
         },
         onError: (error) => {
@@ -97,6 +101,7 @@ export function useCopyCollection(addError?: (message: string) => void, addSucce
         mutationFn: copyCollectionAsync,
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['collections', 'list'] });
+            queryClient.invalidateQueries({ queryKey: ["search", "collections"] });
             if (addSuccess) addSuccess();
         },
         onError: (error) => {
@@ -105,14 +110,15 @@ export function useCopyCollection(addError?: (message: string) => void, addSucce
     });
 }
 
-export function useRemoveCollection(collectionId: string, addError?: (message: string) => void) {
+export function useRemoveCollection(addError?: (message: string) => void, parentCollectionId?: string) {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: () => removeCollectionAsync(collectionId),
-        onSuccess: () => {
+        mutationFn: removeCollectionAsync,
+        onSuccess: (collectionId) => {
             queryClient.invalidateQueries({ queryKey: ['collections', 'list'] });
             queryClient.invalidateQueries({ queryKey: ['collections', collectionId] });
+            if (parentCollectionId) queryClient.invalidateQueries({ queryKey: ["collections", parentCollectionId] });
         },
         onError: (error) => {
             if (addError) addError(error.message);
@@ -129,6 +135,7 @@ export function useMoveToRoot(parentCollectionId?: string, addError?: (message: 
             queryClient.invalidateQueries({ queryKey: ['collections', 'list'] });
             queryClient.invalidateQueries({ queryKey: ['collections', parentCollectionId] });
             queryClient.invalidateQueries({ queryKey: ['collections', collectionId] });
+            queryClient.invalidateQueries({ queryKey: ["search", "collections"], });
 
             if (useSuccess) useSuccess();
         },
@@ -159,6 +166,8 @@ export function useAddToCollection(addError?: (message: string) => void, onSucce
             for (const lessonId of variables.lessonIds || []) {
                 queryClient.invalidateQueries({ queryKey: ['lessons', lessonId] });
             }
+            queryClient.invalidateQueries({ queryKey: ["search", "collections"], });
+            queryClient.invalidateQueries({ queryKey: ["search", "lessons"], });
 
             if (onSuccess) onSuccess();
         },
@@ -168,7 +177,7 @@ export function useAddToCollection(addError?: (message: string) => void, onSucce
     });
 }
 
-export function useRemoveFromCollection(addError?: (message: string) => void) {
+export function useRemoveFromCollection(addError?: (message: string) => void, parentCollectionId?: string) {
     const queryClient = useQueryClient();
 
     return useMutation({
@@ -179,6 +188,12 @@ export function useRemoveFromCollection(addError?: (message: string) => void) {
             if (targetId) {
                 queryClient.invalidateQueries({ queryKey: ['collections', targetId] });
             }
+            if (parentCollectionId) {
+                queryClient.invalidateQueries({ queryKey: ['collections', parentCollectionId] });
+            }
+            queryClient.invalidateQueries({queryKey: ["search", "collections"]});
+            queryClient.invalidateQueries({ queryKey: ["search", "lessons"], });
+
         },
         onError: (error) => {
             if (addError) addError(error.message);
@@ -218,6 +233,10 @@ export function useUpdateCollectionInformation(addError: (message: string) => vo
 
             queryClient.invalidateQueries({
                 queryKey: ['collections', variables.collectionId],
+            });
+
+            queryClient.invalidateQueries({
+                queryKey: ["search", "collections"],
             });
         },
 
@@ -269,7 +288,7 @@ export function useSubscribeCollection(addError: (message: string) => void, addS
             });
 
             if (addSuccess) addSuccess(t("Collection.Toolbar.UnsubscribeSuccess"));
-        },      
+        },
 
         onError: (error) => {
             addError(error.message);
@@ -284,7 +303,7 @@ export function useUnsubscribeCollection(addError: (message: string) => void, ad
         mutationFn: unsubscribeCollectionAsync,
 
         onSuccess: (_, variables) => {
-             queryClient.invalidateQueries({
+            queryClient.invalidateQueries({
                 queryKey: ['collections', variables.parentCollectionId],
             });
 
@@ -297,8 +316,8 @@ export function useUnsubscribeCollection(addError: (message: string) => void, ad
             });
 
             if (addSuccess) addSuccess(t("Collection.Toolbar.UnsubscribeSuccess"));
-        },        
-        
+        },
+
         onError: (error) => {
             addError(error.message);
         }

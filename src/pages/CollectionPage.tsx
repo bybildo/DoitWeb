@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { PrivacyType } from "@api/dtos";
+import { PrivacyType, type UpdateCollectionItemRequest } from "@api/dtos";
 import { DotsIcon } from "@components/CardsToolbar";
 import CollectionToolbar from "@components/CollectionToolbar";
 import CircularProgressBar from "@components/ui/CircularProgressBar";
@@ -12,14 +12,18 @@ import CardsSetIcon from "@components/icons/cardsSet";
 import ClockIcon from "@components/icons/clock";
 import FolderIcon from "@components/icons/folder";
 import PersonIcon from "@components/icons/person";
-import { useCollectionLoader, useRemoveCollection } from "@hooks/CollectionQueryHooks";
+import { useCollectionLoader, useRemoveCollection, useRemoveFromCollection, useUnsubscribeCollection } from "@hooks/CollectionQueryHooks";
 import { DateFormatter } from "@utils/DateFormatter";
 import { privacyIcon } from "@utils/UiHelper";
 import EditCollection from "@components/EditCollection";
 import { CollectionAccessSettings } from "@components/AccessSettings";
 import { useGlobalBuild } from "@contexts/GlobalContext";
+import CollectionAddMenu from "@components/CollectionAddMenu";
+import CollectionItemToolbar from "@components/CollectionItemToolbar";
+import { useQueryClient } from "@tanstack/react-query";
 
 export default function CollectionPage() {
+    const queryClient = useQueryClient();
     const { id } = useParams();
     const navigate = useNavigate();
     const { t } = useTranslation();
@@ -28,8 +32,21 @@ export default function CollectionPage() {
     const [isToolbarOpen, setIsToolbarOpen] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
     const [isAccessOpen, setIsAccessOpen] = useState(false);
+    const [isAddToCollectionOpen, setIsAddToCollectionOpen] = useState(false);
+
+    console.log("CollectionPage render", { collection, isLoading, isError });
+
+    useEffect(() => {
+        setIsToolbarOpen(false);
+        setIsEditing(false);
+        setIsAccessOpen(false);
+        setIsAddToCollectionOpen(false);
+    }, [id]);
+
     const { addError, addSuccess } = useGlobalBuild();
-    const { mutate: removeCollection, isPending: removePending } = useRemoveCollection(collection?.id!, addError);
+    const { mutate: removeCollection, isPending: removePending } = useRemoveCollection(addError, collection?.parentCollectionId!);
+    const { mutate: removeFromCollection } = useRemoveFromCollection(addError, collection?.id!);
+    const { mutate: unsubscribeCollection } = useUnsubscribeCollection(addError);
 
     if (isLoading) return <div>Завантаження</div>;
     if (isError) return <div>Помилка</div>;
@@ -51,7 +68,7 @@ export default function CollectionPage() {
     async function onDeleteClick() {
         if (removePending) return;
 
-        await removeCollection();
+        await removeCollection(collection?.id!);
         addSuccess(t("Collection.Page.Deleted"));
         navigate("/");
     }
@@ -81,7 +98,7 @@ export default function CollectionPage() {
                                         isAuthor={collection.isAuthor}
                                         privacy={collection.privacyType}
                                         onClose={() => setIsToolbarOpen(false)}
-                                        onAddToCollection={() => { }}
+                                        onAddToCollection={() => { setIsAddToCollectionOpen(pr => !pr) }}
                                         onEdit={() => setIsEditing(isEditing => !isEditing)}
                                         onPrivacy={() => { setIsAccessOpen(isAccessOpen => !isAccessOpen) }}
                                         onDelete={onDeleteClick}
@@ -193,6 +210,13 @@ export default function CollectionPage() {
 
                     )}
 
+                    {isAddToCollectionOpen && (
+                        <CollectionAddMenu
+                            targetCollectionId={collection.id}
+                            onClose={() => setIsAddToCollectionOpen(false)}
+                        />
+                    )}
+
                     {children.length > 0 && (
                         <div className="flex flex-col gap-lessonG-regular">
                             <div className="flex flex-col">
@@ -201,7 +225,33 @@ export default function CollectionPage() {
                             </div>
                             <div className="flex flex-col gap-lessonG-regular">
                                 {children.map((child) => (
-                                    <CollectionOnList key={child.id} collection={child} orientation="horizontal" />
+                                    <CollectionOnList
+                                        key={child.id}
+                                        collection={child}
+                                        orientation="horizontal"
+                                        renderMenu={(onClose) =>
+                                            child.isSubscribe ? (
+                                                <CollectionItemToolbar
+                                                    type="subscription"
+                                                    onClose={onClose}
+                                                    onDelete={() => unsubscribeCollection({ collectionId: child.id, parentCollectionId: collection.id })}
+                                                />
+                                            ) : (
+                                                <CollectionToolbar
+                                                    collectionId={child.id}
+                                                    parentCollectionId={collection.id}
+                                                    isAuthor={child.isAuthor ?? false}
+                                                    isHasChildren={false}
+                                                    privacy={child.privacyType ?? PrivacyType.Private}
+                                                    onClose={onClose}
+                                                    onDelete={() => {
+                                                        removeCollection(child.id)
+                                                        queryClient.invalidateQueries({ queryKey: ["collections", collection?.id] });
+                                                    }}
+                                                />
+                                            )
+                                        }
+                                    />
                                 ))}
                             </div>
                         </div>
@@ -220,7 +270,11 @@ export default function CollectionPage() {
                         ) : (
                             <div className="flex flex-col gap-lessonG-regular">
                                 {lessons.map((lesson) => (
-                                    <LessonOnList key={lesson.id} lessonsList={lesson} orientation="horizontal" />
+                                    <LessonOnList key={lesson.id} lessonsList={lesson} orientation="horizontal"
+                                        onCollectionDelete={() => removeFromCollection({
+                                            collectionId: collection.id,
+                                            lessonIds: [lesson.id]
+                                        } as UpdateCollectionItemRequest)} />
                                 ))}
                             </div>
                         )}
