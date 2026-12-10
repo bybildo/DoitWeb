@@ -1,5 +1,5 @@
 import { apiClient } from "./client";
-import type { AddableLessonShortListResponse, CardForSearchResponse, LessonsShortListResponse, SearchAddableCollectionsRequest, SearchAddableLessonRequest, SearchRequest, SearchShortCollectionResponse, SearchWithLessonOrCollectionRequest, ShortUserInfoResponse, TagSearchResponse, TopicSearchResponse } from "./dtos";
+import type { AddableLessonShortListResponse, CardForSearchResponse, LessonsShortListResponse, SearchAddableCollectionsRequest, SearchAddableLessonRequest, SearchRequest, SearchShortCollectionResponse, SearchWithLessonOrCollectionRequest, ShortCollectionResponse, ShortUserInfoResponse, TagSearchResponse, TopicSearchResponse } from "./dtos";
 
 export const searchLessonsAsync = async (request: SearchRequest): Promise<LessonsShortListResponse[]> => {
     const response = await apiClient.get<LessonsShortListResponse[]>(`/search/lesson`, { params: request });
@@ -23,6 +23,11 @@ export const searchUsersAsync = async (request: SearchRequest): Promise<ShortUse
 
 export const searchCollocationsAsync = async (request: SearchRequest): Promise<CardForSearchResponse[]> => {
     const response = await apiClient.get<CardForSearchResponse[]>(`/search/collocation`, { params: request });
+    return response.data;
+};
+
+export const searchCollectionsAsync = async (request: SearchRequest): Promise<ShortCollectionResponse[]> => {
+    const response = await apiClient.get<ShortCollectionResponse[]>(`/search/collection`, { params: request });
     return response.data;
 };
 

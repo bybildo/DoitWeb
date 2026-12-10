@@ -82,7 +82,7 @@ export const getCardsListAsync = async (id: string): Promise<CardResponse[]> => 
 }
 
 export const getFsrsCardsListAsync = async (request: GetFsrsCardsRequest): Promise<FsrsSessionResponse> => {
-     const response = (await apiClient.post(`/lessons/cardsFSRS`, request));
+     const response = (await apiClient.get(`/lessons/cardsFSRS`, { params: request }));
     return response.data;
 }
 

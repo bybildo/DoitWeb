@@ -24,9 +24,10 @@ export default function LessonOnList({ className = "", onCollectionDelete, lesso
 
     const mp = lessonsList.masteryProgressPercent;
     const headline = mp?.memorization ?? 0;
-    const mastered = Math.min(100, mp?.fsrsReview ?? 0);
-    const inProgress = Math.min(100 - mastered, (mp?.fsrsLearning ?? 0) + (mp?.fsrsRelearning ?? 0));
-    const fresh = Math.max(0, 100 - mastered - inProgress);
+    const total = lessonsList.cardsCount ?? 0;
+    const fresh = total > 0 ? Math.min(100, Math.round((lessonsList.fsrsNewCount ?? 0) / total * 100)) : 0;
+    const inProgress = total > 0 ? Math.min(100 - fresh, Math.round((lessonsList.fsrsDueCount ?? 0) / total * 100)) : 0;
+    const mastered = total > 0 ? Math.max(0, 100 - fresh - inProgress) : 0;
 
     const dueCount = type === "lesson" ? (lessonsList.fsrsDueCount ?? 0) : 0;
     const newCount = type === "lesson" ? (lessonsList.fsrsNewCount ?? 0) : 0;

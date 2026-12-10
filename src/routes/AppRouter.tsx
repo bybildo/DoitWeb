@@ -43,6 +43,8 @@ export default function AppRouter() {
                     </Route>
                     <Route path="collections">
                         <Route path=":id" element={<CollectionPage />} />
+                        <Route path=":id/FSRS" element={<FSRSTeachingMethodsProvider contentType="collection"><FSRS /></FSRSTeachingMethodsProvider>} />
+                        <Route path=":id/*" element={<TeachingMethodsProvider contentType="collection"><TeachingMethodsRouter /></TeachingMethodsProvider>} />
                     </Route>
                 </Route>
             </Route>

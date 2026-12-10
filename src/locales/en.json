@@ -435,7 +435,8 @@
             "Topics": "Topics",
             "Tags": "Tags",
             "Users": "Users",
-            "Collocations": "Collocations"
+            "Collocations": "Collocations",
+            "Collections": "Collections"
         },
         "Collocation": {
             "Lesson": "Lesson",
@@ -494,7 +495,9 @@
             "Lessons": "Lessons in collection",
             "LessonsDescription": "Practice lessons included in this collection",
             "NoLessons": "There are no lessons in this collection yet",
-            "Deleted": "Collection deleted"
+            "Deleted": "Collection deleted",
+            "TeachingMethodsTitle": "Ways of passing the collection",
+            "TeachingMethodsDescription": "Choose the mode - FSRS will select the cards that have time to repeat"
         },
         "Toolbar": {
             "AddToThisCollection": "Add to this collection",

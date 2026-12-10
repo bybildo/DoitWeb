@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import type { ShortCollectionResponse } from "@api/dtos";
@@ -14,6 +14,77 @@ type Props = {
     renderMenu?: (onClose: () => void) => React.ReactNode;
 };
 
+type FolderCoverProps = {
+    imageUrl?: string | null;
+    height: number;
+    onLoad?: (e: React.SyntheticEvent<HTMLImageElement>) => void;
+    children?: React.ReactNode;
+};
+
+function folderPath(w: number, h: number) {
+    const bottom = h + 10;
+    return `M0,${bottom} L0,28.8 Q0,0 21,0 L84,0 C105,0 105,24 126,24 L${w - 21},24 Q${w},24 ${w},43.2 L${w},${bottom}`;
+}
+
+function FolderCover({ imageUrl, height, onLoad, children }: FolderCoverProps) {
+    const rawId = useId();
+    const clipId = "folder-clip-" + rawId.replace(/:/g, "");
+    const ref = useRef<HTMLDivElement>(null);
+    const [width, setWidth] = useState(0);
+
+    useLayoutEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+
+        const update = () => setWidth(el.getBoundingClientRect().width);
+        update();
+
+        const observer = new ResizeObserver(update);
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+
+    const d = folderPath(width, height);
+
+    return (
+        <div ref={ref} className="relative w-full" style={{ height }}>
+            {width > 0 && (
+                <svg
+                    width={width}
+                    height={height}
+                    viewBox={`0 0 ${width} ${height}`}
+                    className="absolute inset-0 block"
+                    aria-hidden="true">
+                    <defs>
+                        <clipPath id={clipId}>
+                            <path d={d} />
+                        </clipPath>
+                    </defs>
+
+                    <g clipPath={`url(#${clipId})`}>
+                        <rect width={width} height={height} className="fill-hint/20" />
+                        {imageUrl && (
+                            <image
+                                href={imageUrl}
+                                width={width}
+                                height={height}
+                                preserveAspectRatio="xMidYMid slice"
+                            />
+                        )}
+                        <path d={d} fill="none" stroke="white" strokeWidth="10" />
+                    </g>
+                </svg>
+            )}
+
+            {imageUrl && onLoad && (
+                <img src={imageUrl} crossOrigin="anonymous" onLoad={onLoad} alt="" className="hidden" />
+            )}
+
+            {children}
+        </div>
+    );
+}
+
 export default function CollectionOnList({ className = "", renderMenu, collection, orientation = "vertical", onMenuClick }: Props) {
     const { t } = useTranslation();
     const navigate = useNavigate();
@@ -25,16 +96,15 @@ export default function CollectionOnList({ className = "", renderMenu, collectio
         setIsLightBg(!collection.imageUrl);
     }, [collection.imageUrl]);
 
-    const mp = collection.masteryProgressPercent;
-    const headline = mp?.memorization ?? 0;
-    const mastered = Math.min(100, mp?.fsrsReview ?? 0);
-    const inProgress = Math.min(100 - mastered, (mp?.fsrsLearning ?? 0) + (mp?.fsrsRelearning ?? 0));
-    const fresh = Math.max(0, 100 - mastered - inProgress);
-
     const hasOpened = !!collection.openedAt;
     const dateValue = collection.openedAt ?? collection.updatedAt;
     const dueCount = collection.fsrsDueCount ?? 0;
     const newCount = collection.fsrsNewCount ?? 0;
+
+    const total = collection.cardCount ?? 0;
+    const fresh = total > 0 ? Math.min(100, Math.round((newCount / total) * 100)) : 0;
+    const inProgress = total > 0 ? Math.min(100 - fresh, Math.round((dueCount / total) * 100)) : 0;
+    const mastered = total > 0 ? Math.max(0, 100 - fresh - inProgress) : 0;
 
     function handleClick() {
         navigate(`/collections/${collection.id}`);
@@ -173,50 +243,19 @@ export default function CollectionOnList({ className = "", renderMenu, collectio
     }
 
     return (
-        <div className={`group relative select-none w-[300px] cursor-pointer ${className}`} onClick={handleClick}>
+        <div className={`group relative select-none w-[300px] shrink-0 cursor-pointer ${className}`} onClick={handleClick}>
             <div className="relative flex flex-col drop-shadow-[0_2px_6px_rgba(0,0,0,0.15)]">
-                <div className="absolute inset-x-0 top-[35px] bottom-0 bg-white rounded-b-large pointer-events-none" />
-
-                <svg width="0" height="0" className="absolute" aria-hidden="true">
-                    <defs>
-                        <clipPath id="collection-folder-clip" clipPathUnits="objectBoundingBox">
-                            <path d="M0,0.24 Q0,0 0.07,0 L0.28,0 C0.35,0 0.35,0.20 0.42,0.20 L0.93,0.20 Q1,0.20 1,0.36 L1,1 L0,1 Z" />
-                        </clipPath>
-                    </defs>
-                </svg>
-
-                <div
-                    className="relative h-[120px] w-full bg-hint/20 overflow-hidden"
-                    style={{ clipPath: "url(#collection-folder-clip)" }}>
-                    {collection.imageUrl && (
-                        <img
-                            crossOrigin="anonymous"
-                            onLoad={handleImageLoad}
-                            className="absolute inset-0 w-full h-full object-cover transition-transform duration-300"
-                            src={collection.imageUrl}
-                            alt=""
-                        />
-                    )}
-
-                    <svg
-                        viewBox="0 0 300 120"
-                        className="absolute inset-0 w-full h-full pointer-events-none"
-                        aria-hidden="true">
-                        <path
-                            d="M0,122 L0,28.8 Q0,0 21,0 L84,0 C105,0 105,24 126,24 L279,24 Q300,24 300,43.2 L300,122"
-                            fill="none"
-                            stroke="white"
-                            strokeWidth="10"
-                        />
-                    </svg>
-
+                <FolderCover
+                    height={120}
+                    imageUrl={collection.imageUrl}
+                    onLoad={handleImageLoad}>
                     <div className="absolute inset-x-1 bottom-0 flex flex-row items-center gap-homeGap-regular px-cardSpacing-small pb-cardSpacing-small">
-                        <div className={`flex flex-row items-center gap-[6px] ${isLightBg ? "text-text" : "text-white"}`}>
-                            <p className="text-home-title font-semibold truncate flex-1 transition-colors duration-200">
+                        <div className={`flex flex-row items-center gap-[6px] flex-1 min-w-0 ${isLightBg ? "text-text" : "text-white"}`}>
+                            <p className="text-home-title font-semibold truncate transition-colors duration-200">
                                 {collection.title}
                             </p>
                             {collection.isSubscribe && (
-                                <LinkIcon className={`w-[14px] h-[14px] shrink-0 transition-colors duration-200`} />
+                                <LinkIcon className="w-[14px] h-[14px] shrink-0 transition-colors duration-200" />
                             )}
                         </div>
                         {onMenuClick && (
@@ -231,7 +270,7 @@ export default function CollectionOnList({ className = "", renderMenu, collectio
                             </button>
                         )}
                     </div>
-                </div>
+                </FolderCover>
 
                 <div className="relative flex flex-col gap-homeGap-small bg-primary border-x-[5px] border-b-[5px] border-white rounded-b-large px-cardSpacing-small pt-homeGap-small pb-cardSpacing-small">
                     <p className="text-[12px] text-text/65 truncate">{counts}</p>

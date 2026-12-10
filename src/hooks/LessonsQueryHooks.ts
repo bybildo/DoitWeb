@@ -206,10 +206,10 @@ export function useCardsListLoader(lessonId: string) {
 
 export function useFsrsCardsListLoader(request: GetFsrsCardsRequest) {
     return useQuery({
-        queryKey: ["fsrs-cards", request.lessonId, request.isQuotaIgnored], 
+        queryKey: ["fsrs-cards", request.contentId, request.isQuotaIgnored], 
         queryFn: () => getFsrsCardsListAsync(request),
 
-        enabled: !!request.lessonId,
+        enabled: !!request.contentId,
         retry: false,
         staleTime: 0,
         gcTime: 0,
@@ -218,25 +218,19 @@ export function useFsrsCardsListLoader(request: GetFsrsCardsRequest) {
     });
 }
 
-export function useCardStatisticsUpdate(lessonId: string) {
+export function useCardStatisticsUpdate(contentId: string) {
     const queryClient = useQueryClient();
 
     return useMutation({
         mutationFn: updateCardStatisticsAsync,
         onSuccess: () => {
-            queryClient.invalidateQueries({
-                queryKey: ['cards', lessonId],
-            });
-
-            queryClient.invalidateQueries({
-                queryKey: ['lessons', lessonId],
-            });
-
-            queryClient.invalidateQueries({
-                queryKey: ['lessons', 'shortList'],
-            });
-
-            queryClient.invalidateQueries({queryKey: ["search", "lessons"],});
+            queryClient.invalidateQueries({ queryKey: ['cards', contentId] });
+            queryClient.invalidateQueries({ queryKey: ['lessons', contentId] });
+            queryClient.invalidateQueries({ queryKey: ['lessons', 'shortList'] });
+            queryClient.invalidateQueries({ queryKey: ['fsrs-cards'] });
+            queryClient.invalidateQueries({ queryKey: ['collections'] });
+            queryClient.invalidateQueries({ queryKey: ['search', 'lessons'] });
+            queryClient.invalidateQueries({ queryKey: ['search', 'collections'] });
         },
     });
 }

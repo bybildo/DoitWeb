@@ -1,8 +1,7 @@
-import { validateLesson } from '@domain/validators/AddLessonValidator';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import type { PaginationRequest, SearchRequest, SetPrivacyCollectionRequest, UpdateCollectionItemRequest } from "@api/dtos";
-import { addCollectionAsync, addToCollectionAsync, copyCollectionAsync, getCollectionAccessAsync, getCollectionAsync, getLastOpenCollectionsAsync, getMyCollectionsAsync, getUserCollectionsAsync, moveToRootAsync, removeCollectionAsync, removeFromCollectionAsync, setCollectionAccessAsync, subscribeCollectionAsync, unsubscribeCollectionAsync, updateCollectionImageAsync, updateCollectionInformationAsync } from "@api/collectionsApi";
+import type { GetFsrsCardsRequest, PaginationRequest, SearchRequest, SetPrivacyCollectionRequest, UpdateCollectionItemRequest } from "@api/dtos";
+import { addCollectionAsync, addToCollectionAsync, copyCollectionAsync, getCardsListAsync, getCollectionAccessAsync, getCollectionAsync, getFsrsCardsListAsync, getLastOpenCollectionsAsync, getMyCollectionsAsync, getUserCollectionsAsync, moveToRootAsync, removeCollectionAsync, removeFromCollectionAsync, setCollectionAccessAsync, subscribeCollectionAsync, unsubscribeCollectionAsync, updateCollectionImageAsync, updateCollectionInformationAsync } from "@api/collectionsApi";
 import { t } from "i18next";
 
 // #region Queries / Loaders
@@ -321,5 +320,33 @@ export function useUnsubscribeCollection(addError: (message: string) => void, ad
         onError: (error) => {
             addError(error.message);
         }
+    });
+}
+
+export function useCardsListLoader(collectionId: string) {
+    return useQuery({
+        queryKey: ['cards', collectionId],
+        queryFn: () => getCardsListAsync(collectionId),
+
+        enabled: !!collectionId,
+        retry: false,
+        staleTime: Infinity,
+        gcTime: 1000 * 60 * 30,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
+    });
+}
+
+export function useFsrsCardsListLoader(request: GetFsrsCardsRequest) {
+    return useQuery({
+        queryKey: ["fsrs-cards", request], 
+        queryFn: () => getFsrsCardsListAsync(request),
+
+        enabled: !!request.contentId,
+        retry: false,
+        staleTime: 0,
+        gcTime: 0,
+        refetchOnWindowFocus: false,
+        refetchOnReconnect: false,
     });
 }

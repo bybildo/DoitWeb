@@ -25,6 +25,7 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { LessonAccessSettings } from "@components/AccessSettings";
+import TeachingMethodsSection from "@components/TeachingMethodsSection";
 
 const STATUS_STYLE: Record<CardProgressStatusType, string> = {
     New: "bg-blue-500/10 text-blue-600",
@@ -60,11 +61,8 @@ export default function LessonPage() {
     const [isExportOpen, setIsExportOpen] = useState(false);
     const [isLessonToolbarOpen, setIsLessonToolbarOpen] = useState(false);
     const [isFavorite, setIsFavorite] = useState(false);
-    const [currentMethodPage, setCurrentMethodPage] = useState(0);
 
     const methods = lesson?.teachingMethods || [];
-    const ITEMS_PER_PAGE = 6;
-    const totalMethodPages = Math.ceil(methods.length / ITEMS_PER_PAGE);
 
     const tagStyle = `text-lesson-small text-accent py-lessonSS-small px-lessonSS-medium gap-lessonG-regular
     rounded-lesson-small bg-accent/8 font-semibold select-none cursor-pointer`;
@@ -197,7 +195,7 @@ export default function LessonPage() {
                                 <p className="textlesson-default font-normal text-hint">{t("Lesson.AccessDescription")}</p>
                             </div>
 
-                            <LessonAccessSettings isEnabled={isAccessOpen} lessonId={lesson?.id} privacy={lesson?.privacy} onClose={() => setIsAccessOpen(false)} 
+                            <LessonAccessSettings isEnabled={isAccessOpen} lessonId={lesson?.id} privacy={lesson?.privacy} onClose={() => setIsAccessOpen(false)}
                                 className="relative flex flex-row w-full justify-between bg-white rounded-large shadow-default p-lessonCS-large" />
                         </>
                     }
@@ -207,47 +205,10 @@ export default function LessonPage() {
                         <p className="textlesson-default font-normal text-hint">{t("Lesson.TeachingMethodDescription")}</p>
                     </div>
 
-                    <div className="flex w-full flex-col gap-[2vh]">
-                        <div className="w-full overflow-hidden -m-[1.5vh] p-[1.5vh]">
-                            <div className="flex w-full transition-transform duration-500 ease-in-out gap-[3vh]"
-                                style={{ transform: `translateX(calc(-${currentMethodPage * 100}% - ${currentMethodPage * 3}vh))` }}>
-
-                                {Array.from({ length: totalMethodPages }).map((_, pageIndex) => {
-                                    const pageMethods = methods.slice(
-                                        pageIndex * ITEMS_PER_PAGE,
-                                        (pageIndex + 1) * ITEMS_PER_PAGE
-                                    );
-
-                                    return (
-                                        <div key={pageIndex} className="grid grid-cols-3 content-start w-full shrink-0 gap-lessonCS-small">
-                                            {pageMethods.map((method, index) => (
-                                                <TeachingMethodElement
-                                                    key={`${pageIndex}-${index}`}
-                                                    title={t(`TeachingMethod.${method}.title`)}
-                                                    description={t(`TeachingMethod.${method}.description`)}
-                                                    onClick={() => onTeachingMethodClick(method)}
-                                                />
-                                            ))}
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                        </div>
-
-                        {totalMethodPages > 1 && (
-                            <div className="flex w-full items-center justify-center gap-2">
-                                {Array.from({ length: totalMethodPages }).map((_, index) => (
-                                    <button key={index} onClick={() => setCurrentMethodPage(index)}
-                                        className={`h-[1vh] rounded-full transition-all duration-300 
-                                             ${currentMethodPage === index
-                                                ? "w-[3vh] bg-accent"
-                                                : "w-[1vh] bg-hint/30 hover:bg-hint/50"
-                                            }`}
-                                    />
-                                ))}
-                            </div>
-                        )}
-                    </div>
+                    <TeachingMethodsSection
+                        methods={lesson.teachingMethods ?? []}
+                        onMethodClick={onTeachingMethodClick}
+                    />
 
                     <div className="flex flex-col">
                         <p className="text-lesson-title font-semibold">{t("Lesson.ListOfCardsTitle")}</p>
@@ -289,30 +250,6 @@ function LessonInformationElement({ title, info, SvgElement, img }: LIEProps) {
             <div className="flex flex-col">
                 <p className="text-lesson-default text-hint">{title}</p>
                 <p className="text-lesson-default">{info}</p>
-            </div>
-        </div>
-    )
-}
-
-type TMEProps = {
-    className?: string
-    title: string
-    description: string
-    onClick?: () => void
-}
-
-function TeachingMethodElement({ className, title, description, onClick }: TMEProps) {
-    return (
-        <div className={`bg-primary w-full shadow-default rounded-lesson-large cursor-pointer
-        flex flex-col p-lessonCS-medium gap-lessonCS-small ${className}`} onClick={onClick}>
-            <div className="flex flex-row gap-lessonG-regular">
-                <div className="w-[4cqw] h-[4cqw] p-[1cqw] rounded-lesson-small bg-accent/10">
-                    <PlanetIcon className="w-full h-full text-accent" />
-                </div>
-            </div>
-            <div className="flex flex-col gap-lessonG-regular">
-                <p className="text-lesson-default font-semibold">{title}</p>
-                <p className="text-lesson-small text-hint">{description}</p>
             </div>
         </div>
     )

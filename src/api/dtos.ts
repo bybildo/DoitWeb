@@ -239,6 +239,7 @@ export interface CollectionResponse {
   updatedAt: string;
   /** @format date-time */
   lastOpenedAt: string | null;
+  teachingMethods: TeachingMethodsType[];
   titleGuidResponse: TitleGuidResponse;
   imageUrl: string | null;
   /** @format uuid */
@@ -266,7 +267,7 @@ export interface FsrsSessionResponse {
 
 export interface GetFsrsCardsRequest {
   /** @format uuid */
-  lessonId: string;
+  contentId: string;
   isQuotaIgnored?: boolean;
 }
 

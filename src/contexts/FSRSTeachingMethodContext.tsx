@@ -1,21 +1,33 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { CardSideType, type CardFsrsTeachingResponse, type CardResponse, type UpdateCardStatisticsRequest } from "@api/dtos";
-import { useFsrsCardsListLoader, useFsrsCardStatisticsUpdate } from "@hooks/LessonsQueryHooks";
-import { shuffle } from "@utils/shuffle";
+import { useFsrsCardsListLoader as useLessonFsrsCardsListLoader, useFsrsCardStatisticsUpdate } from "@hooks/LessonsQueryHooks";
+import { useFsrsCardsListLoader as useCollectionFsrsCardsListLoader } from "@hooks/CollectionQueryHooks";
+import { shuffle } from "@utils/Shuffle";
 
 export const FSRSTeachingMethodContext = createContext<FSRSTeachingMethodContextType | null>(null);
 
-export function FSRSTeachingMethodsProvider({ children }: { children: React.ReactNode }) {
+type FSRSProviderProps = {
+    children: React.ReactNode;
+    contentType?: "lesson" | "collection";
+};
+
+export function FSRSTeachingMethodsProvider({ children, contentType = "lesson" }: FSRSProviderProps) {
     const navigate = useNavigate();
     const { id } = useParams();
     const [isQuotaIgnored, setIsQuotaIgnored] = useState(false);
 
-    if (!id) { 
-        throw new Error("FSRSTeachingMethodsProvider must be used within a route with id"); 
+    if (!id) {
+        throw new Error("FSRSTeachingMethodsProvider must be used within a route with id");
     }
 
-    const { data: sessionData } = useFsrsCardsListLoader({ lessonId: id, isQuotaIgnored: isQuotaIgnored });
+    const isCollection = contentType === "collection";
+
+    const { data: lessonSessionData } = useLessonFsrsCardsListLoader({ contentId: isCollection ? "" : id, isQuotaIgnored, });
+    const { data: collectionSessionData } = useCollectionFsrsCardsListLoader({ contentId: isCollection ? id : "", isQuotaIgnored, });
+
+    const sessionData = isCollection ? collectionSessionData : lessonSessionData;
+    
     const { mutateAsync: updateCard } = useFsrsCardStatisticsUpdate(id);
 
     const fsrsCardsResponse = sessionData?.queue;
@@ -28,7 +40,7 @@ export function FSRSTeachingMethodsProvider({ children }: { children: React.Reac
         if (cards && cards.length > 0 && currentIndex >= cards.length) {
             navigate(-1);
         }
-    }, [currentIndex, cards, navigate]);    
+    }, [currentIndex, cards, navigate]);
 
     function getOptionCardsSet(length: number): { card: CardResponse, isCorrect: boolean }[] {
         if (!cards || !cards[currentIndex] || !allCardsPool) return [];
@@ -54,7 +66,7 @@ export function FSRSTeachingMethodsProvider({ children }: { children: React.Reac
 
     return (
         <FSRSTeachingMethodContext.Provider value={{
-           fsrsCardsResponse, cards, currentIndex, setCurrentCardIndex, save, getOptionCardsSet, setIsQuotaIgnored
+            fsrsCardsResponse, cards, currentIndex, setCurrentCardIndex, save, getOptionCardsSet, setIsQuotaIgnored
         }}>
             <div className="absolute ml-[1vw] mt-[0.5vw] flex items-baseline text-[26px] select-none">
                 <>

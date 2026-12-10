@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
     useSearchLessons, useSearchTopics, useSearchTags, useSearchUsers, useSearchCollocations,
+    useSearchCollections,
 } from "@hooks/SearchQueryHooks";
 import type {
     SearchRequest, TopicSearchResponse, TagSearchResponse,
@@ -15,8 +16,10 @@ import Spinner from "@components/ui/Spinner";
 import LessonOnList from "@components/LessonOnList";
 import AudioButton from "@components/AudioButton";
 import { DateFormatter } from "@utils/DateFormatter";
+import FolderIcon from "./icons/folder";
+import CollectionOnList from "./CollectionOnList";
 
-type CategoryKey = "lessons" | "topics" | "tags" | "users" | "collocations";
+type CategoryKey = "lessons" | "collections" | "topics" | "tags" | "users" | "collocations";
 
 type CategoryConfig = {
     key: CategoryKey;
@@ -26,6 +29,7 @@ type CategoryConfig = {
 
 const CATEGORIES: CategoryConfig[] = [
     { key: "lessons", labelKey: "Search.Categories.Lessons", Icon: BookIcon },
+    { key: "collections", labelKey: "Search.Categories.Collections", Icon: FolderIcon },
     { key: "topics", labelKey: "Search.Categories.Topics", Icon: HashIcon },
     { key: "tags", labelKey: "Search.Categories.Tags", Icon: TagIcon },
     { key: "users", labelKey: "Search.Categories.Users", Icon: UserIcon },
@@ -102,6 +106,7 @@ export default function SearchBox({ className = "" }: Props) {
     const tagsRequest = useMemo(() => buildRequest(10), [submitted]);
     const usersRequest = useMemo(() => buildRequest(6), [submitted]);
     const collocationsRequest = useMemo(() => buildRequest(6), [submitted]);
+    const collectionsRequest = useMemo(() => buildRequest(6), [submitted]);
 
     const isSubmitted = submitted !== null;
     const has = (key: CategoryKey) => isSubmitted && submitted!.categories.has(key);
@@ -111,9 +116,10 @@ export default function SearchBox({ className = "" }: Props) {
     const tagsQuery = useSearchTags(tagsRequest, has("tags"));
     const usersQuery = useSearchUsers(usersRequest, has("users"));
     const collocationsQuery = useSearchCollocations(collocationsRequest, has("collocations"));
+    const collectionsQuery = useSearchCollections(collectionsRequest, has("collections"));
 
     const activeSectionsCount = [
-        has("lessons"), has("topics"), has("tags"), has("users"), has("collocations"),
+        has("lessons"), has("collections"), has("topics"), has("tags"), has("users"), has("collocations"),
     ].filter(Boolean).length;
 
     return (
@@ -193,9 +199,9 @@ export default function SearchBox({ className = "" }: Props) {
                     </div>
 
                     {isSubmitted && (
-                        <div className="flex flex-col gap-homeGap-large overflow-y-auto pr-[6px] border-t border-hint/10
-                        [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                        <div className="flex flex-col gap-homeGap-large overflow-y-auto pr-[6px] border-t border-hint/10 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                             {has("lessons") && <LessonsSection query={lessonsQuery} />}
+                            {has("collections") && <CollectionsSection query={collectionsQuery} />}
                             {has("topics") && <TopicsSection query={topicsQuery} />}
                             {has("tags") && <TagsSection query={tagsQuery} />}
                             {has("users") && <UsersSection query={usersQuery} />}
@@ -284,6 +290,30 @@ function LessonsSection({ query }: { query: ReturnType<typeof useSearchLessons> 
                 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
                     {lessons.map((lesson) => (
                         <LessonOnList key={lesson.id} lessonsList={lesson} className="min-w-[260px]! h-[220px]! shrink-0" />
+                    ))}
+                </div>
+            )}
+        </div>
+    );
+}
+
+function CollectionsSection({ query }: { query: ReturnType<typeof useSearchCollections> }) {
+    const collections = query.data ?? [];
+
+    return (
+        <div className="flex flex-col gap-homeGap-medium">
+            <SectionHeader titleKey="Search.Categories.Collections" Icon={FolderIcon} isPending={query.isPending} />
+            {!query.isPending && collections.length === 0 ? (
+                <EmptyState />
+            ) : (
+                <div className="flex gap-homeGap-medium overflow-x-auto pb-[4px]
+                [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                    {collections.map((collection) => (
+                        <CollectionOnList
+                            key={collection.id}
+                            collection={collection}
+                            className="min-w-[260px]! w-[260px]! shrink-0"
+                        />
                     ))}
                 </div>
             )}
@@ -415,7 +445,7 @@ function CollocationsSection({ query }: { query: ReturnType<typeof useSearchColl
                                     </p>
                                     {audioUrl && <div className="shrink-0"><AudioButton src={audioUrl} /></div>}
                                 </div>
-                                
+
                                 <p className="text-[11px] text-hint break-words flex-1">
                                     {item.card.definition}
                                 </p>

@@ -5,8 +5,9 @@ import { FlipMixedIcon } from "@components/icons/flipMixed";
 import { FlipTermIcon } from "@components/icons/flipTerm";
 import CircularProgressBar from "@components/ui/CircularProgressBar";
 import { useCardStatisticsUpdate } from "@hooks/LessonsQueryHooks";
-import { useCardsListLoader } from "@hooks/LessonsQueryHooks";
-import { shuffle } from "@utils/shuffle";
+import { useCardsListLoader as useLessonCardsListLoader } from "@hooks/LessonsQueryHooks";
+import { useCardsListLoader as useCollectionCardsListLoader } from "@hooks/CollectionQueryHooks";
+import { shuffle } from "@utils/Shuffle";
 import { createContext, useContext, useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 
@@ -17,8 +18,13 @@ export const TypeOptions = {
 } as const;
 export type TypeOptions = typeof TypeOptions[keyof typeof TypeOptions];
 
-export function TeachingMethodsProvider({ children }: any) {
-    const navigate = useNavigate();
+type ProviderProps = {
+    children: React.ReactNode;
+    contentType?: "lesson" | "collection";
+};
+
+export function TeachingMethodsProvider({ children, contentType = "lesson" }: ProviderProps) {
+   const navigate = useNavigate();
     const { id } = useParams();
 
     const [searchParams, setSearchParams] = useSearchParams();
@@ -26,7 +32,12 @@ export function TeachingMethodsProvider({ children }: any) {
 
     if (!id) { throw new Error("TeachingMethodsProvider must be used within a route with id"); }
 
-    const { data: cards } = useCardsListLoader(id!);
+    const isCollection = contentType === "collection";
+
+    const { data: lessonCards } = useLessonCardsListLoader(isCollection ? "" : id);
+    const { data: collectionCards } = useCollectionCardsListLoader(isCollection ? id : "");
+    const cards = isCollection ? collectionCards : lessonCards;
+
     const { mutateAsync: updateCard } = useCardStatisticsUpdate(id);
 
     const [isChangeSideAllowed, setIsChangeSideAllowed] = useState(true);

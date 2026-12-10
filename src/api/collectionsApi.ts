@@ -1,6 +1,6 @@
 import type { UpdateCollectionImageRequest } from '@app-types/types';
 import { apiClient } from './client';
-import type { AddCollectionRequest, CollectionResponse, PaginationRequest, PrivacySettingsResponse, SearchRequest, SetPrivacyCollectionRequest, ShortCollectionResponse, UpdateCollectionInformationRequest, UpdateCollectionItemRequest } from './dtos';
+import type { AddCollectionRequest, CardResponse, CollectionResponse, FsrsSessionResponse, GetFsrsCardsRequest, PaginationRequest, PrivacySettingsResponse, SearchRequest, SetPrivacyCollectionRequest, ShortCollectionResponse, UpdateCollectionInformationRequest, UpdateCollectionItemRequest } from './dtos';
 
 export const addCollectionAsync = async (data: AddCollectionRequest): Promise<string> => {
     const response = await apiClient.post<string>('/collections', data);
@@ -91,3 +91,13 @@ export const updateCollectionImageAsync = async (data: UpdateCollectionImageRequ
 
     return response.body;
 };
+
+export const getCardsListAsync = async (id: string): Promise<CardResponse[]> => {
+    const response = (await apiClient.get(`/collections/${id}/cards`));
+    return response.data;
+}
+
+export const getFsrsCardsListAsync = async (request: GetFsrsCardsRequest): Promise<FsrsSessionResponse> => {
+     const response = (await apiClient.get(`/collections/cardsFSRS`, { params: request }));
+    return response.data;
+}

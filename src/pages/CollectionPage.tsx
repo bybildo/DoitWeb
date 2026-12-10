@@ -21,6 +21,7 @@ import { useGlobalBuild } from "@contexts/GlobalContext";
 import CollectionAddMenu from "@components/CollectionAddMenu";
 import CollectionItemToolbar from "@components/CollectionItemToolbar";
 import { useQueryClient } from "@tanstack/react-query";
+import TeachingMethodsSection from "@components/TeachingMethodsSection";
 
 export default function CollectionPage() {
     const queryClient = useQueryClient();
@@ -29,12 +30,11 @@ export default function CollectionPage() {
     const { t } = useTranslation();
 
     const { data: collection, isLoading, isError } = useCollectionLoader(id!);
+
     const [isToolbarOpen, setIsToolbarOpen] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
     const [isAccessOpen, setIsAccessOpen] = useState(false);
     const [isAddToCollectionOpen, setIsAddToCollectionOpen] = useState(false);
-
-    console.log("CollectionPage render", { collection, isLoading, isError });
 
     useEffect(() => {
         setIsToolbarOpen(false);
@@ -217,6 +217,13 @@ export default function CollectionPage() {
                         />
                     )}
 
+                    <TeachingMethodsSection
+                        title={t("Collection.Page.TeachingMethodsTitle")}
+                        description={t("Collection.Page.TeachingMethodsDescription")}
+                        methods={collection.teachingMethods ?? []}
+                        onMethodClick={(method) => navigate(method)}
+                    />
+                    
                     {children.length > 0 && (
                         <div className="flex flex-col gap-lessonG-regular">
                             <div className="flex flex-col">
