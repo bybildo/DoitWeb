@@ -6,6 +6,7 @@ import {
     DndContext, PointerSensor, TouchSensor, useSensor, useSensors,
     useDraggable, useDroppable, DragOverlay, type DragEndEvent, type DragStartEvent,
 } from "@dnd-kit/core";
+import CardContentRenderer from "@components/CardContentRenderer";
 
 const MIN_WORD_COUNT = 4;
 const CORRECT_ANIM_MS = 900;
@@ -20,6 +21,10 @@ type PoolWord = { id: string; text: string };
 type Blank = { index: number; correctCore: string; filled: PoolWord | null };
 
 function splitWordParts(word: string): WordPart {
+    if (/^(\$\$[\s\S]+\$\$|\$[^$\n]+\$|`[^`]+`)$/.test(word)) {
+        return { leading: "", core: word, trailing: "" };
+    }
+
     const leadingMatch = word.match(/^[^\p{L}\p{N}]*/u);
     const trailingMatch = word.match(/[^\p{L}\p{N}]*$/u);
     const leading = leadingMatch ? leadingMatch[0] : "";
@@ -29,7 +34,8 @@ function splitWordParts(word: string): WordPart {
 }
 
 function splitIntoWords(sentence: string): string[] {
-    return sentence.trim().split(/\s+/).filter(Boolean);
+    const matches = sentence.trim().match(/\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|`[^`]+?`|\S+/g);
+    return matches ?? [];
 }
 
 function normalize(word: string): string {
@@ -241,9 +247,12 @@ export default function CompleteSentence() {
                     />
                 )}
                 {card.term && (
-                    <p className="block text-center text-[5vh] font-medium break-words text-text select-none">
-                        {card.term}
-                    </p>
+                    <div className="w-full min-w-0">
+                        <CardContentRenderer
+                            text={card.term}
+                            className="text-center text-[5vh]! font-medium text-text leading-normal! select-none"
+                        />
+                    </div>
                 )}
             </div>
 
@@ -259,9 +268,12 @@ export default function CompleteSentence() {
                         {tokens.map((token, i) => {
                             if (token.kind === "text") {
                                 return (
-                                    <span key={i} className="text-[2.4vh] text-text select-none">
-                                        {token.text}
-                                    </span>
+                                    <div key={i} className="select-none">
+                                        <CardContentRenderer
+                                            text={token.text}
+                                            className="text-[2.4vh]! text-text leading-normal!"
+                                        />
+                                    </div>
                                 );
                             }
 
@@ -301,8 +313,10 @@ export default function CompleteSentence() {
                 <DragOverlay>
                     {activeDrag && (
                         <div className={CHIP_STYLE}>
-                            {activeDrag.text}
-                        </div>
+                            <CardContentRenderer
+                                text={activeDrag.text}
+                                className="text-[2.2vh]! font-medium leading-normal!"
+                            />                        </div>
                     )}
                 </DragOverlay>
             </DndContext>
@@ -343,7 +357,10 @@ function BlankSlot({ index, filled, disabled }: BlankSlotProps) {
                     className={`${CHIP_STYLE} border-accent/30 text-accent
                     ${disabled ? "cursor-default" : "cursor-grab active:cursor-grabbing"}`}
                 >
-                    {filled.text}
+                    <CardContentRenderer
+                        text={filled.text}
+                        className="text-[2.2vh]! font-medium leading-normal!"
+                    />
                 </div>
             </span>
         );
@@ -400,7 +417,10 @@ function PoolWordChip({ item, disabled }: PoolWordChipProps) {
             style={{ opacity: isDragging ? 0.3 : 1 }}
             className={`${CHIP_STYLE} ${disabled ? "cursor-default" : "cursor-grab active:cursor-grabbing"}`}
         >
-            {item.text}
+            <CardContentRenderer
+                text={item.text}
+                className="text-[2.2vh]! font-medium leading-normal!"
+            />
         </div>
     );
 }

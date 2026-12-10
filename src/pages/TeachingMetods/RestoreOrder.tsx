@@ -8,6 +8,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, useSortable, arrayMove, rectSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import CardContentRenderer from "@components/CardContentRenderer";
 
 const MIN_WORD_COUNT = 4;
 const CORRECT_ANIM_MS = 900;
@@ -16,7 +17,8 @@ const WRONG_ANIM_MS = 500;
 type WordItem = { id: string; text: string };
 
 function splitIntoWords(sentence: string): string[] {
-    return sentence.trim().split(/\s+/).filter(Boolean);
+    const matches = sentence.trim().match(/\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|`[^`]+?`|\S+/g);
+    return matches ?? [];
 }
 
 function shuffle<T>(arr: T[]): T[] {
@@ -201,7 +203,10 @@ function SortableWord({ item, disabled }: SortableWordProps) {
             ${disabled ? "cursor-default" : "cursor-grab active:cursor-grabbing hover:border-accent/40"}
             ${isDragging ? "shadow-lg" : ""}`}
         >
-            {item.text}
+            <CardContentRenderer
+                text={item.text}
+                className="text-[2.2vh]! font-medium leading-normal!"
+            />
         </div>
     );
 }

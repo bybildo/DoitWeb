@@ -8,6 +8,7 @@ import { t } from "i18next";
 import { MAX_LETTER_IN_CARD_LENGTH } from "@constants/length";
 import { getImageSrc } from "@utils/imageUtils";
 import ImageIcon from "./icons/image";
+import CardContentRenderer from "./CardContentRenderer";
 
 type Props = {
     hasError?: boolean;
@@ -113,6 +114,31 @@ const AddCard = memo(({ index, hasError = false, cardsLength, card, onTermBlur, 
                 return;
             }
 
+            if (e.ctrlKey || e.metaKey) {
+                const textarea = e.currentTarget;
+                const currentValue = card[field] ?? "";
+                const setValue = (val: string) => updateCard(card.id, field, val);
+
+                switch (e.code) {
+                    case "KeyB":
+                        e.preventDefault();
+                        applyMarkdownFormat(textarea, currentValue, "**", "**", "bold", setValue);
+                        return;
+                    case "KeyI":
+                        e.preventDefault();
+                        applyMarkdownFormat(textarea, currentValue, "*", "*", "italic", setValue);
+                        return;
+                    case "KeyE":
+                        e.preventDefault();
+                        applyMarkdownFormat(textarea, currentValue, "`", "`", "code", setValue);
+                        return;
+                    case "KeyM":
+                        e.preventDefault();
+                        applyMarkdownFormat(textarea, currentValue, "$$\n", "\n$$", "x^2", setValue);
+                        return;
+                }
+            }
+
             if (e.altKey || e.ctrlKey || e.metaKey) {
                 if (e.key === "ArrowUp") focusNext(index, "up");
                 if (e.key === "ArrowDown") focusNext(index, "down");
@@ -128,7 +154,7 @@ const AddCard = memo(({ index, hasError = false, cardsLength, card, onTermBlur, 
                 focusNext(index, "next");
             }
         },
-        [focusNext, index, handleTranslate]
+        [focusNext, index, handleTranslate, card, updateCard]
     );
 
     const handleDelete = useCallback(() => {
@@ -270,6 +296,8 @@ type TextAreaFieldWithImageProps = {
     hasImage: boolean;
 };
 
+const HAS_MARKDOWN_REGEX = /(\*\*.*?\*\*|\*[^*]+?\*|`[^`]+?`|\$\$[\s\S]+?\$\$|\$[^$\n]+?\$)/;
+
 function TextAreaFieldWithImage({
     fieldRefSetter,
     value,
@@ -284,6 +312,19 @@ function TextAreaFieldWithImage({
     const [isDragOver, setIsDragOver] = useState(false);
     const dragCounterRef = useRef(0);
     const fileInputRef = useRef<HTMLInputElement>(null);
+    const localTextareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+    const setCombinedRef = useCallback(
+        (el: HTMLTextAreaElement | null) => {
+            localTextareaRef.current = el;
+            fieldRefSetter(el);
+        },
+        [fieldRefSetter]
+    );
+
+    const handleFormat = (prefix: string, suffix: string, fallbackText: string) => {
+        applyMarkdownFormat(localTextareaRef.current, value, prefix, suffix, fallbackText, onChange);
+    };
 
     const handleDragEnter = (e: React.DragEvent) => {
         e.preventDefault();
@@ -325,6 +366,9 @@ function TextAreaFieldWithImage({
         onFilePicked(file);
     };
 
+    const toolbarBtnClass =
+        "px-[0.5cqw] py-[0.2cqw] rounded-[0.4cqw] text-[0.9cqw] font-semibold text-hint hover:text-accent hover:bg-accent/10 transition-colors cursor-pointer select-none";
+
     return (
         <div
             className="relative group"
@@ -341,8 +385,38 @@ function TextAreaFieldWithImage({
                 className="hidden"
             />
 
+            <div className="absolute bottom-full left-0 right-0 z-20 mb-[0.3cqw] flex flex-row items-center
+             gap-[0.2cqw] opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto 
+            transition-opacity duration-150">
+                <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => handleFormat("**", "**", "bold")} className={toolbarBtnClass} title="Bold Ctrl+B">
+                    B
+                </button>
+                <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => handleFormat("*", "*", "italic")} className={`${toolbarBtnClass} italic`} title="Italic Ctrl+I">
+                    I
+                </button>
+                <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => handleFormat("`", "`", "code")} className={`${toolbarBtnClass} font-mono`} title="Inline code Ctrl+E">
+                    {"</>"}
+                </button>
+                <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => handleFormat("$$\n", "\n$$", "x^2")} className={toolbarBtnClass} title="Formula Ctrl+M">
+                    ∑
+                </button>
+
+                <div className="ml-auto flex items-center gap-[0.3cqw]">
+                    {!hasImage && (
+                        <button
+                            type="button"
+                            onClick={handleGalleryClick}
+                            className="flex items-center justify-center w-[2cqw] h-[2cqw] rounded-[0.5cqw] text-hint hover:text-accent hover:bg-accent/10 transition-colors"
+                            title="Add image"
+                        >
+                            <ImageIcon className="w-auto h-[1.4cqw]" />
+                        </button>
+                    )}
+                </div>
+            </div>
+
             <TextAreaDefault
-                ref={fieldRefSetter}
+                ref={setCombinedRef}
                 className={textAreaStyle}
                 leading="2.4cqw"
                 paddingV="0.2cqw"
@@ -354,16 +428,11 @@ function TextAreaFieldWithImage({
                 onBlur={onBlur}
             />
 
-            <button
-                type="button"
-                onClick={handleGalleryClick}
-                className={`absolute top-[0.2cqw] right-0 flex items-center justify-center
-                w-[2cqw] h-[2cqw] rounded-[0.5cqw] text-hint hover:text-accent hover:bg-accent/10
-                transition-all duration-150
-                ${hasImage ? "opacity-0 pointer-events-none" : "opacity-0 group-hover:opacity-100"}`}
-            >
-                <ImageIcon className="w-auto h-[1.5cqw]" />
-            </button>
+            {HAS_MARKDOWN_REGEX.test(value) && (
+                <div className="mt-[0.5cqw] px-[0.8cqw] py-[0.5cqw] rounded-[0.6cqw] bg-secondary/20 border border-hint/15">
+                    <CardContentRenderer text={value} />
+                </div>
+            )}
 
             {isDragOver && (
                 <div className="absolute -inset-[0.5cqw] z-10 flex items-center justify-center
@@ -444,6 +513,39 @@ function ImagePreview({ image, onRemove }: { image?: File | string | null; onRem
             </button>
         </div>
     );
+}
+
+function applyMarkdownFormat(
+    textarea: HTMLTextAreaElement | null,
+    value: string,
+    prefix: string,
+    suffix: string,
+    placeholder: string,
+    onChange: (val: string) => void
+) {
+    if (!textarea) return;
+
+    const start = textarea.selectionStart ?? value.length;
+    const end = textarea.selectionEnd ?? value.length;
+    const selected = value.slice(start, end);
+    const content = selected || placeholder;
+    const inserted = prefix + content + suffix;
+
+    textarea.focus();
+    textarea.setSelectionRange(start, end);
+
+    const success = document.execCommand("insertText", false, inserted);
+
+    if (!success) {
+        const nextValue = value.slice(0, start) + inserted + value.slice(end);
+        onChange(nextValue);
+    }
+
+    requestAnimationFrame(() => {
+        const cursorStart = start + prefix.length;
+        const cursorEnd = cursorStart + content.length;
+        textarea.setSelectionRange(cursorStart, cursorEnd);
+    });
 }
 
 export default AddCard;

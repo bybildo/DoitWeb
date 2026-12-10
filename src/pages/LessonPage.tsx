@@ -26,6 +26,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { LessonAccessSettings } from "@components/AccessSettings";
 import TeachingMethodsSection from "@components/TeachingMethodsSection";
+import CardContentRenderer from "@components/CardContentRenderer";
 
 const STATUS_STYLE: Record<CardProgressStatusType, string> = {
     New: "bg-blue-500/10 text-blue-600",
@@ -199,11 +200,6 @@ export default function LessonPage() {
                                 className="relative flex flex-row w-full justify-between bg-white rounded-large shadow-default p-lessonCS-large" />
                         </>
                     }
-
-                    <div className="flex flex-col">
-                        <p className="text-lesson-title font-semibold">{t("Lesson.TeachingMethodTitle")}</p>
-                        <p className="textlesson-default font-normal text-hint">{t("Lesson.TeachingMethodDescription")}</p>
-                    </div>
 
                     <TeachingMethodsSection
                         methods={lesson.teachingMethods ?? []}
@@ -433,10 +429,15 @@ function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) 
                             <div className="flex flex-col gap-[0.5cqw] py-[0.2cqw]">
                                 {cardWithProgress.card?.term && (
                                     <div className="flex items-center gap-[0.6cqw]">
-                                        <p className={`text-lesson-default transition-colors duration-200 rounded-lesson-small ${termVisible ? "" : hiddenTextClassName}`}
-                                            onClick={termVisible ? undefined : () => toggleTermForCard(cardId)}>
-                                            {cardWithProgress.card.term}
-                                        </p>
+                                        <div
+                                            className={`text-lesson-default transition-colors duration-200 rounded-lesson-small ${termVisible ? "" : hiddenTextClassName}`}
+                                            onClick={termVisible ? undefined : () => toggleTermForCard(cardId)}
+                                        >
+                                            <CardContentRenderer
+                                                text={cardWithProgress.card.term}
+                                                className={`text-lesson-default! leading-normal! ${termVisible ? "" : "opacity-0 pointer-events-none"}`}
+                                            />
+                                        </div>
                                         {cardWithProgress.card?.termAudioUrl && (
                                             <AudioButton src={cardWithProgress.card.termAudioUrl} />
                                         )}
@@ -464,10 +465,15 @@ function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) 
                             <div className="flex flex-col gap-[0.5cqw] py-[0.2cqw]">
                                 {cardWithProgress.card?.definition && (
                                     <div className="flex items-center gap-[0.6cqw]">
-                                        <p className={`text-lesson-default transition-colors duration-200 rounded-lesson-small ${definitionVisible ? "text-hint" : hiddenTextClassName}`}
-                                            onClick={definitionVisible ? undefined : () => toggleDefinitionForCard(cardId)}>
-                                            {cardWithProgress.card.definition}
-                                        </p>
+                                        <div
+                                            className={`text-lesson-default transition-colors duration-200 rounded-lesson-small ${definitionVisible ? "text-hint" : hiddenTextClassName}`}
+                                            onClick={definitionVisible ? undefined : () => toggleDefinitionForCard(cardId)}
+                                        >
+                                            <CardContentRenderer
+                                                text={cardWithProgress.card.definition}
+                                                className={`text-lesson-default! leading-normal! text-inherit! ${definitionVisible ? "" : "opacity-0 pointer-events-none"}`}
+                                            />
+                                        </div>
 
                                         {cardWithProgress.card?.definitionAudioUrl && (
                                             <AudioButton src={cardWithProgress.card.definitionAudioUrl} />

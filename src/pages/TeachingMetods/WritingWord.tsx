@@ -3,12 +3,21 @@ import { useLearningManager } from '@hooks/useLearningManager';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { IoIosBackspace } from 'react-icons/io';
 import SpeakerIcon from '@components/icons/speaker';
+import CardContentRenderer from '@components/CardContentRenderer';
 import { t } from 'i18next';
 
 const CORRECT_ANIM_MS = 1500;
 const WRONG_ANIM_MS = 1500;
 const BACKSPACE_REPEAT_MS = 150;
 const PLACEHOLDER = 'ㅤ';
+
+const stripMarkdown = (text: string) =>
+    text
+        .replace(/```[\s\S]*?```/g, (m) => m.replace(/```\w*\n?/g, '').trim())
+        .replace(/`([^`]+)`/g, '$1')
+        .replace(/\$\$?([^$]+)\$\$?/g, '$1')
+        .replace(/(\*\*|__|\*|_|~~)/g, '')
+        .trim();
 
 const normalize = (str = '') =>
     str
@@ -24,7 +33,7 @@ type Props = {
 }
 
 export default function WritingWord({ type = "default" }: Props) {
-    const { card, sumbitResult, nextCard } = useLearningManager({ methodType: type === "default" ? TeachingMethodsType.Writing : TeachingMethodsType.AuditionWriting});
+    const { card, sumbitResult, nextCard } = useLearningManager({ methodType: type === "default" ? TeachingMethodsType.Writing : TeachingMethodsType.AuditionWriting });
 
     const containerRef = useRef<HTMLDivElement>(null);
     const backspaceIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -67,15 +76,22 @@ export default function WritingWord({ type = "default" }: Props) {
             return;
         }
 
+        const cleanDefinition = stripMarkdown(card.definition ?? '');
+
+        if (cleanDefinition === '') {
+            nextCard();
+            return;
+        }
+
         containerRef.current?.focus();
         setIsCorrect(false);
         setIsWrong(false);
         setIsLocked(false);
         startTimeRef.current = Date.now();
 
-        const uniqueSymbols = [...new Set(card.definition.toUpperCase().replace(/\s+/g, ''))].sort();
+        const uniqueSymbols = [...new Set(cleanDefinition.toUpperCase().replace(/\s+/g, ''))].sort();
         setSymbols(uniqueSymbols);
-        setUserText(card.definition.split(' ').map((word) => PLACEHOLDER.repeat(word.length)).join('  '));
+        setUserText(cleanDefinition.split(' ').map((word) => PLACEHOLDER.repeat(word.length)).join('  '));
 
         if (isAudition && card.termAudioUrl) {
             playTermAudio(card.termAudioUrl);
@@ -98,7 +114,7 @@ export default function WritingWord({ type = "default" }: Props) {
         setIsLocked(true);
         const durationMs = Date.now() - startTimeRef.current;
         // локальна здогадка — лише для статистики, фінальний вердикт приходить від сервера
-        const clientGuess = normalize(userText) === normalize(card.definition!);
+        const clientGuess = normalize(userText) === normalize(stripMarkdown(card.definition!));
 
         const isServerCorrect = await sumbitResult(clientGuess, durationMs, 0, userText);
         finishAnswer(isServerCorrect);
@@ -118,13 +134,13 @@ export default function WritingWord({ type = "default" }: Props) {
         if (!card) return;
 
         if (correct) {
-            setUserText(correctUserText(userText, card.definition!));
+            setUserText(correctUserText(userText, stripMarkdown(card.definition!)));
             setIsCorrect(true);
             setTimeout(nextCard, CORRECT_ANIM_MS);
         }
         else {
             setIsWrong(true);
-            setTimeout(() => setUserText(card.definition!), 20);
+            setTimeout(() => setUserText(stripMarkdown(card.definition!)), 20);
             setTimeout(nextCard, WRONG_ANIM_MS);
         }
     }
@@ -248,9 +264,12 @@ export default function WritingWord({ type = "default" }: Props) {
                             />
                         )}
                         {card.term && (
-                            <p className="block text-center text-[6vh] font-medium break-words overflow-hidden select-text">
-                                {card.term}
-                            </p>
+                            <div className="w-full min-w-0">
+                                <CardContentRenderer
+                                    text={card.term}
+                                    className="text-center text-[6vh]! font-medium leading-normal! text-text select-text"
+                                />
+                            </div>
                         )}
                     </>
                 )}

@@ -3,6 +3,7 @@ import { useLearningManager } from '@hooks/useLearningManager';
 import { useEffect, useRef, useState } from 'react';
 import AudioButton from '@components/AudioButton';
 import { useTranslation } from 'react-i18next';
+import CardContentRenderer from '@components/CardContentRenderer';
 
 const ANIMATION_MS = 800;
 
@@ -14,10 +15,10 @@ type RoundData = {
 
 export default function TrueOrFalse() {
     const { t } = useTranslation();
-    const { card, optionCards, sumbitAndNext } = useLearningManager({methodType: TeachingMethodsType.TrueOrFalse,optionsLength: 2});
+    const { card, optionCards, sumbitAndNext } = useLearningManager({ methodType: TeachingMethodsType.TrueOrFalse, optionsLength: 2 });
 
     const startTimeRef = useRef(Date.now());
-    
+
     const [roundData, setRoundData] = useState<RoundData | null>(null);
     const [status, setStatus] = useState<'idle' | 'wrong' | 'correct'>('idle');
 
@@ -30,7 +31,7 @@ export default function TrueOrFalse() {
         const shouldBeTrue = Math.random() > 0.5;
         let selectedDef;
         let isActuallyTrue;
-        
+
         if (shouldBeTrue) {
             selectedDef = card;
             isActuallyTrue = true;
@@ -51,7 +52,7 @@ export default function TrueOrFalse() {
     }, [card, optionCards]);
 
     const handleAnswer = (userGuess: boolean) => {
-        if (status !== 'idle' || !roundData) return; 
+        if (status !== 'idle' || !roundData) return;
 
         const isCorrect = userGuess === roundData.isTrue;
         const durationMs = Date.now() - startTimeRef.current;
@@ -69,7 +70,7 @@ export default function TrueOrFalse() {
 
     return (
         <div className="flex min-h-screen w-full flex-col items-center justify-center gap-[4vh]">
-            <div 
+            <div
                 className={`relative flex w-[60%] max-w-[600px] flex-col items-center justify-center gap-[2vh] 
                 rounded-[2vh] border-[0.4vh] bg-primary px-[4vw] py-[4vh] text-center transition-all duration-300 ease-out
                 ${status === 'wrong' ? 'scale-[0.98] border-red-500 shadow-[0_0_40px_rgba(239,68,68,0.25)] opacity-60' : ''}
@@ -78,17 +79,24 @@ export default function TrueOrFalse() {
 
                 <div className={`absolute inset-0 rounded-[1.6vh] pointer-events-none transition-colors duration-300
                     ${status === 'wrong' ? 'bg-red-500/10' : 'bg-transparent'}
-                    ${status === 'correct' ? 'bg-green-500/10' : 'bg-transparent'}`}                 />
-                
-                <div className="z-10 flex flex-col items-center gap-[1vh]">
+                    ${status === 'correct' ? 'bg-green-500/10' : 'bg-transparent'}`} />
+
+                <div className="z-10 flex w-full min-w-0 flex-col items-center gap-[1vh]">
                     <span className="text-[1.8vh] uppercase tracking-wider text-hint">
                         {t("TeachingMethod.TrueOrFalse.term")}
                     </span>
                     {displayCard.termImageUrl && (
                         <img src={displayCard.termImageUrl} alt="" className="max-h-[12vh] rounded-[1vh] object-contain" />
                     )}
-                    <h2 className="text-[3.5vh] font-bold text-text">{displayCard.term}</h2>
-                    
+                    {displayCard.term && (
+                        <div className="w-full min-w-0">
+                            <CardContentRenderer
+                                text={displayCard.term}
+                                className="text-[3.5vh]! font-bold text-text leading-normal! text-center"
+                            />
+                        </div>
+                    )}
+
                     {displayCard.termAudioUrl && (
                         <AudioButton key={`term-audio-${displayCard.id}`} src={displayCard.termAudioUrl} />
                     )}
@@ -96,20 +104,26 @@ export default function TrueOrFalse() {
 
                 <div className="z-10 my-[1vh] h-[2px] w-3/4 rounded-full bg-hint/20"></div>
 
-                <div className="z-10 flex flex-col items-center gap-[1vh]">
+                <div className="z-10 flex w-full min-w-0 flex-col items-center gap-[1vh]">
                     <span className="text-[1.8vh] uppercase tracking-wider text-hint">
                         {t("TeachingMethod.TrueOrFalse.definition")}
                     </span>
                     {displayDef.definitionImageUrl && (
                         <img src={displayDef.definitionImageUrl} alt="" className="max-h-[12vh] rounded-[1vh] object-contain" />
                     )}
-                    <p className="text-[2.5vh] font-medium text-text">{displayDef.definition}</p>
-                    
+                    {displayDef.definition && (
+                        <div className="w-full min-w-0">
+                            <CardContentRenderer
+                                text={displayDef.definition}
+                                className="text-[2.5vh]! font-medium text-text leading-normal! text-center"
+                            />
+                        </div>
+                    )}
+
                     {displayDef.definitionAudioUrl && (
                         <AudioButton key={`def-audio-${displayDef.id}`} src={displayDef.definitionAudioUrl} />
                     )}
                 </div>
-
             </div>
 
             <div className="flex w-[30%] max-w-[600px] gap-[2vw]">
@@ -128,7 +142,7 @@ export default function TrueOrFalse() {
                     {t("TeachingMethod.TrueOrFalse.false")}
                 </button>
             </div>
-            
+
         </div>
     );
 }

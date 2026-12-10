@@ -1,6 +1,6 @@
 import { TeachingMethodsType, type CardResponse } from "@api/dtos";
 import AudioButton from "@components/AudioButton";
-import { useTeachingMethodsBuild } from "@contexts/TeachingMethodsContext";
+import CardContentRenderer from "@components/CardContentRenderer";
 import { useLearningManager } from "@hooks/useLearningManager";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -338,7 +338,14 @@ function CardFace({ card, rotation }: CardFaceProps) {
                         className="max-h-[60%] max-w-full rounded-2xl object-contain shadow-sm pointer-events-none select-none"
                     />
                 )}
-                {card.term && <span>{card.term}</span>}
+                {card.term && (
+                    <div className="w-full min-w-0 overflow-y-auto max-h-full">
+                        <CardContentRenderer
+                            text={card.term}
+                            className="text-3xl! leading-normal! text-center text-text"
+                        />
+                    </div>
+                )}
             </div>
 
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 rounded-3xl bg-primary p-8 text-center text-3xl text-text shadow-default [transform:rotateY(180deg)] [backface-visibility:hidden]">
@@ -355,7 +362,14 @@ function CardFace({ card, rotation }: CardFaceProps) {
                         className="max-h-[60%] max-w-full rounded-2xl object-contain shadow-sm pointer-events-none select-none"
                     />
                 )}
-                {card.definition && <span>{card.definition}</span>}
+                {card.definition && (
+                    <div className="w-full min-w-0 overflow-y-auto max-h-full">
+                        <CardContentRenderer
+                            text={card.definition}
+                            className="text-3xl! leading-normal! text-center text-text"
+                        />
+                    </div>
+                )}
             </div>
 
         </div>

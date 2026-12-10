@@ -2,6 +2,7 @@ import { TeachingMethodsType } from '@api/dtos';
 import { useLearningManager } from '@hooks/useLearningManager';
 import { useEffect, useRef, useState, useCallback } from 'react';
 import SpeakerIcon from '@components/icons/speaker';
+import CardContentRenderer from '@components/CardContentRenderer';
 
 const OPTIONS_LENGTH = 6;
 const WRONG_ANIM_MS = 200;
@@ -12,7 +13,7 @@ type Props = {
 }
 
 export default function ChooseWord({ type = "default" }: Props) {
-    const { card, optionCards, sumbitAndNext, nextCard } = useLearningManager({ methodType: type === "default" ? TeachingMethodsType.Choosing : TeachingMethodsType.AuditionChoosing, optionsLength: OPTIONS_LENGTH});
+    const { card, optionCards, sumbitAndNext, nextCard } = useLearningManager({ methodType: type === "default" ? TeachingMethodsType.Choosing : TeachingMethodsType.AuditionChoosing, optionsLength: OPTIONS_LENGTH });
 
     const startTimeRef = useRef(Date.now());
     const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -121,9 +122,12 @@ export default function ChooseWord({ type = "default" }: Props) {
                             />
                         )}
                         {card.term && (
-                            <p className="text-text text-center text-[6vh] font-medium break-words">
-                                {card.term}
-                            </p>
+                            <div className="w-full min-w-0">
+                                <CardContentRenderer
+                                    text={card.term}
+                                    className="text-text! text-center text-[6vh]! font-medium leading-normal!"
+                                />
+                            </div>
                         )}
                     </>
                 )}
@@ -155,9 +159,12 @@ export default function ChooseWord({ type = "default" }: Props) {
                                 />
                             )}
                             {option.card.definition && (
-                                <span className="line-clamp-2">
-                                    {option.card.definition}
-                                </span>
+                                <div className="line-clamp-2 w-full min-w-0">
+                                    <CardContentRenderer
+                                        text={option.card.definition}
+                                        className="text-[2.7vh]! font-normal leading-normal! text-center"
+                                    />
+                                </div>
                             )}
                         </div>
                     );

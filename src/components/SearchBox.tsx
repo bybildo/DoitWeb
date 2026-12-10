@@ -18,6 +18,7 @@ import AudioButton from "@components/AudioButton";
 import { DateFormatter } from "@utils/DateFormatter";
 import FolderIcon from "./icons/folder";
 import CollectionOnList from "./CollectionOnList";
+import CardContentRenderer from "./CardContentRenderer";
 
 type CategoryKey = "lessons" | "collections" | "topics" | "tags" | "users" | "collocations";
 
@@ -440,16 +441,21 @@ function CollocationsSection({ query }: { query: ReturnType<typeof useSearchColl
                                 transition-colors ${clickable ? "cursor-pointer hover:border-accent/30 hover:bg-accent/[0.03]" : ""}`}
                             >
                                 <div className="flex items-start justify-between gap-[6px]">
-                                    <p className="text-home-default font-semibold text-text break-words">
-                                        {item.card.term}
-                                    </p>
+                                    <div className="min-w-0 flex-1">
+                                        <CardContentRenderer
+                                            text={item.card.term ?? ""}
+                                            className="text-home-default font-semibold text-text break-words"
+                                        />
+                                    </div>
                                     {audioUrl && <div className="shrink-0"><AudioButton src={audioUrl} /></div>}
                                 </div>
 
-                                <p className="text-[11px] text-hint break-words flex-1">
-                                    {item.card.definition}
-                                </p>
-
+                                <div className="flex-1 min-w-0">
+                                    <CardContentRenderer
+                                        text={item.card.definition ?? ""}
+                                        className="text-[12px]! text-hint leading-normal!"
+                                    />
+                                </div>
                                 {item.hasStatistic && (
                                     <div className="mt-auto flex flex-col gap-[3px] pt-[4px] border-t border-hint/10">
                                         {item.due && item.progress! > 0 && (

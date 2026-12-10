@@ -1,8 +1,8 @@
 import { CardSideType, TeachingMethodsType } from '@api/dtos';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AudioButton from '@components/AudioButton';
-import { useTeachingMethodsBuild } from '@contexts/TeachingMethodsContext';
 import { useMatchingManager } from '@hooks/useLearningManager';
+import CardContentRenderer from '@components/CardContentRenderer';
 
 const MATCH_LENGTH = 5;
 const WRONG_ANIM_MS = 500;
@@ -25,7 +25,7 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 export default function MatchPairs() {
-    const { batchCards, advanceIndex, submitResult } = useMatchingManager({ methodType: TeachingMethodsType.Matching, batchSize: MATCH_LENGTH});
+    const { batchCards, advanceIndex, submitResult } = useMatchingManager({ methodType: TeachingMethodsType.Matching, batchSize: MATCH_LENGTH });
 
     const startTimeRef = useRef(Date.now());
     const mistakesRef = useRef<Record<number, number>>({});
@@ -211,7 +211,14 @@ function MatchCard({ item, isSelected, isMatched, isWrong, onClick }: MatchCardP
                         className="max-h-[6vh] max-w-[8vw] rounded-[0.8vh] object-contain pointer-events-none select-none"
                     />
                 )}
-                {item.text && <span className="line-clamp-2 select-none">{item.text}</span>}
+                {item.text && (
+                    <div className="line-clamp-2 w-full min-w-0 select-none">
+                        <CardContentRenderer
+                            text={item.text}
+                            className="text-[2.2vh]! font-medium leading-normal! text-center"
+                        />
+                    </div>
+                )}
             </div>
 
             {item.audioUrl && (
