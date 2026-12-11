@@ -9,8 +9,11 @@ import { MAX_LETTER_IN_CARD_LENGTH } from "@constants/length";
 import { getImageSrc } from "@utils/imageUtils";
 import ImageIcon from "./icons/image";
 import CardContentRenderer from "./CardContentRenderer";
+import { AudioControl } from "./AudioControl";
+import { AudioPreview } from "./AudioPreview";
 
 type Props = {
+    canHaveAudio?: boolean;
     hasError?: boolean;
     index: number;
     cardsLength: number;
@@ -18,6 +21,7 @@ type Props = {
     updateCard: (id: string, key: keyof CardInBuilder, value: string) => void;
     deleteCard: (idToDelete: string) => void;
     setCardImage: (id: string, field: "term" | "definition", file: File | null) => void;
+    setCardAudio: (id: string, field: "term" | "definition", file: File | null) => void;
     moveCard: (id: string, newIndex: number) => void;
 
     setTermRef: (id: string, el: HTMLTextAreaElement | null) => void;
@@ -38,7 +42,7 @@ const textAreaStyle = `shadow-none! border-0! border-hint border-b-[0.13cqw]! ro
 
 const ALLOWED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"];
 
-const AddCard = memo(({ index, hasError = false, cardsLength, card, onTermBlur, updateCard, deleteCard, setCardImage, moveCard, setTermRef, setDefRef, syncHeights, focusNext, dragHandleProps, setNodeRef, dragStyle }: Props) => {
+const AddCard = memo(({ setCardAudio, canHaveAudio, index, hasError = false, cardsLength, card, onTermBlur, updateCard, deleteCard, setCardImage, moveCard, setTermRef, setDefRef, syncHeights, focusNext, dragHandleProps, setNodeRef, dragStyle }: Props) => {
     useLayoutEffect(() => {
         syncHeights(card.id);
     }, [card.term, card.definition, syncHeights, card.id]);
@@ -83,6 +87,19 @@ const AddCard = memo(({ index, hasError = false, cardsLength, card, onTermBlur, 
         updateCard(card.id, "definition", card.hint);
         updateCard(card.id, "hint", "");
     }, [card.id, card.hint, updateCard]);
+
+    const handleTermAudioChange = useCallback(
+        (file: File | null) => setCardAudio(card.id, "term", file),
+        [card.id, setCardAudio]
+    );
+
+    const handleDefAudioChange = useCallback(
+        (file: File | null) => setCardAudio(card.id, "definition", file),
+        [card.id, setCardAudio]
+    );
+
+    const handleRemoveTermAudio = useCallback(() => setCardAudio(card.id, "term", null), [card.id, setCardAudio]);
+    const handleRemoveDefAudio = useCallback(() => setCardAudio(card.id, "definition", null), [card.id, setCardAudio]);
 
     const handlePaste = useCallback(
         (e: React.ClipboardEvent<HTMLTextAreaElement>, field: "term" | "definition") => {
@@ -229,6 +246,9 @@ const AddCard = memo(({ index, hasError = false, cardsLength, card, onTermBlur, 
                 <div className="flex flex-row justify-evenly">
                     <div className="relative w-[40%]!">
                         <TextAreaFieldWithImage
+                            canHaveAudio={canHaveAudio}
+                            audio={card.termAudio}
+                            onAudioChange={handleTermAudioChange}
                             fieldRefSetter={(el) => setTermRef(card.id, el)}
                             value={card.term!}
                             placeholder={t("AddLesson.Card.TermPlaceholder")}
@@ -244,10 +264,14 @@ const AddCard = memo(({ index, hasError = false, cardsLength, card, onTermBlur, 
                         ${(card.term?.length ?? 0) > MAX_LETTER_IN_CARD_LENGTH ? "text-error font-medium animate-shake" : "text-hint"}`}>
                             {card.term?.length}/{MAX_LETTER_IN_CARD_LENGTH}</p>
 
+                        <AudioPreview audio={card.termAudio} onRemove={handleRemoveTermAudio} />
                         <ImagePreview image={card.termImage} onRemove={() => handleRemoveImage("term")} />
                     </div>
                     <div className="relative w-[40%]!">
                         <TextAreaFieldWithImage
+                            canHaveAudio={canHaveAudio}
+                            audio={card.definitionAudio}
+                            onAudioChange={handleDefAudioChange}
                             fieldRefSetter={(el) => setDefRef(card.id, el)}
                             value={card.definition!}
                             placeholder={t("AddLesson.Card.DefinitionPlaceholder")}
@@ -276,6 +300,7 @@ const AddCard = memo(({ index, hasError = false, cardsLength, card, onTermBlur, 
                             </div>
                         </div>
 
+                        <AudioPreview audio={card.definitionAudio} onRemove={handleRemoveDefAudio} />
                         <ImagePreview image={card.definitionImage} onRemove={() => handleRemoveImage("definition")} />
                     </div>
                 </div>
@@ -285,6 +310,9 @@ const AddCard = memo(({ index, hasError = false, cardsLength, card, onTermBlur, 
 });
 
 type TextAreaFieldWithImageProps = {
+    canHaveAudio?: boolean;
+    audio?: File | string | null;
+    onAudioChange: (file: File | null) => void;
     fieldRefSetter: (el: HTMLTextAreaElement | null) => void;
     value: string;
     placeholder: string;
@@ -299,6 +327,9 @@ type TextAreaFieldWithImageProps = {
 const HAS_MARKDOWN_REGEX = /(\*\*.*?\*\*|\*[^*]+?\*|`[^`]+?`|\$\$[\s\S]+?\$\$|\$[^$\n]+?\$)/;
 
 function TextAreaFieldWithImage({
+    canHaveAudio,
+    audio,
+    onAudioChange,
     fieldRefSetter,
     value,
     placeholder,
@@ -309,6 +340,7 @@ function TextAreaFieldWithImage({
     onFilePicked,
     hasImage,
 }: TextAreaFieldWithImageProps) {
+    const [isAudioActive, setIsAudioActive] = useState(false);
     const [isDragOver, setIsDragOver] = useState(false);
     const dragCounterRef = useRef(0);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -385,9 +417,12 @@ function TextAreaFieldWithImage({
                 className="hidden"
             />
 
-            <div className="absolute bottom-full left-0 right-0 z-20 mb-[0.3cqw] flex flex-row items-center
-             gap-[0.2cqw] opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto 
-            transition-opacity duration-150">
+            <div
+                className={`absolute bottom-full left-0 right-0 z-20 mb-[0.3cqw] flex flex-row items-center gap-[0.2cqw] transition-opacity duration-150 ${isAudioActive || audio
+                    ? "opacity-100 pointer-events-auto"
+                    : "opacity-100 pointer-events-auto md:opacity-0 md:pointer-events-none md:group-hover:opacity-100 md:group-hover:pointer-events-auto"
+                    }`}
+            >
                 <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => handleFormat("**", "**", "bold")} className={toolbarBtnClass} title="Bold Ctrl+B">
                     B
                 </button>
@@ -402,6 +437,13 @@ function TextAreaFieldWithImage({
                 </button>
 
                 <div className="ml-auto flex items-center gap-[0.3cqw]">
+                    {canHaveAudio && (
+                        <AudioControl
+                            audio={audio}
+                            onAudioChange={onAudioChange}
+                            onActiveStateChange={setIsAudioActive}
+                        />
+                    )}
                     {!hasImage && (
                         <button
                             type="button"

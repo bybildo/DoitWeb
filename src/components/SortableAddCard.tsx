@@ -5,6 +5,7 @@ import AddCard from "./AddCard";
 import type { CardInBuilder } from "@app-types/types";
 
 type Props = {
+    canHaveAudio?: boolean;
     hasError?: boolean;
     index: number;
     cardsLength: number;
@@ -12,6 +13,7 @@ type Props = {
     updateCard: (id: string, key: keyof CardInBuilder, value: string) => void;
     deleteCard: (idToDelete: string) => void;
     setCardImage: (id: string, field: "term" | "definition", file: File | null) => void;
+    setCardAudio: (id: string, field: "term" | "definition", file: File | null) => void;
     moveCard: (id: string, newIndex: number) => void;
     setTermRef: (id: string, el: HTMLTextAreaElement | null) => void;
     setDefRef: (id: string, el: HTMLTextAreaElement | null) => void;

@@ -9,7 +9,11 @@ export type CardInBuilder = {
     position?: "Begin" | "Middle" | "End";
     termImage?: CardImage;
     definitionImage?: CardImage;
-}
+    termAudio?: CardAudio;
+    definitionAudio?: CardAudio;
+    isCustomTermAudio?: boolean;
+    isCustomDefinitionAudio?: boolean;
+};
 
 export type InformationOutput = {
     id: string;
@@ -42,6 +46,13 @@ export interface AiLessonGeneratorWithFileRequest {
 export interface UpdateLessonImageRequest {
     lessonId: string;
     imageFile: File;
+}
+
+export interface UploadCardsAudioUpdate {
+    lessonId: string;
+    indexes: number[];
+    sides: CardSideType[];
+    files: File[];
 }
 
 export interface UpdateCollectionImageRequest {

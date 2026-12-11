@@ -2,13 +2,14 @@ import type { CardInBuilder } from "@app-types/types";
 import SortableAddCard from "./SortableAddCard"
 import { useCallback, useMemo, useRef, useLayoutEffect } from "react";
 import { useAddLessonBuild } from "@contexts/AddLessonContext";
-import {DndContext, closestCenter, PointerSensor, useSensor, useSensors,type DragEndEvent,} from "@dnd-kit/core";
+import { DndContext, closestCenter, PointerSensor, useSensor, useSensors, type DragEndEvent, } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 
 const POINTER_ACTIVATION_CONSTRAINT = { activationConstraint: { distance: 5 } };
 
 export default function AddCardsList() {
-    const {cards, updateCard, deleteCard, addCard, errors, setErrors, translatePhrase, setCardImage, moveCard } = useAddLessonBuild();
+    const { cards, updateCard, deleteCard, addCard, errors, setErrors, translatePhrase, setCardImage, 
+        moveCard, setCardAudio, topic} = useAddLessonBuild();
 
     const termRefs = useRef<Map<string, HTMLTextAreaElement>>(new Map());
     const defRefs = useRef<Map<string, HTMLTextAreaElement>>(new Map());
@@ -21,17 +22,17 @@ export default function AddCardsList() {
     const errorSet = useMemo(() => {
         return new Set(errors?.problemCards?.cardIds ?? []);
     }, [errors?.problemCards?.cardIds]);
-    
+
     const setTermRef = useCallback((id: string, el: HTMLTextAreaElement | null) => {
         if (el) termRefs.current.set(id, el);
         else termRefs.current.delete(id);
     }, []);
-    
+
     const setDefRef = useCallback((id: string, el: HTMLTextAreaElement | null) => {
         if (el) defRefs.current.set(id, el);
         else defRefs.current.delete(id);
     }, []);
-    
+
     const translatePhraseRef = useRef(translatePhrase);
     useLayoutEffect(() => {
         translatePhraseRef.current = translatePhrase;
@@ -146,6 +147,7 @@ export default function AddCardsList() {
                 <div className="flex flex-col gap-[2.5cqw]">
                     {cards.map((card, index) => (
                         <SortableAddCard
+                            canHaveAudio={topic == "Language"}
                             key={card.id}
                             hasError={errorSet.has(card.id)}
                             index={index}
@@ -159,6 +161,7 @@ export default function AddCardsList() {
                             focusNext={focusNext}
                             onTermBlur={onTermBlur}
                             setCardImage={setCardImage}
+                            setCardAudio={setCardAudio}
                             moveCard={moveCard}
                         />
                     ))}

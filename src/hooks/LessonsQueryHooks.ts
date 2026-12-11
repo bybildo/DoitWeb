@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { copyLessonAsync, createLessonAsync, createLessonDraftAsync, deleteLessonAsync, deleteLessonDraftAsync, getAllPopularShortListAsync, getCardsListAsync, getFavoriteLessonsShortListAsync, getFsrsCardsListAsync, getLatestLessonsShortListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsDraftShortListAsync, getMyLessonsShortListAsync, getPrivacySettings, getUserLessonShortListAsync, getWeekPopularShortListAsync, updateFavorite, updateFsrsCardStatisticsAsync, updateLearningMemorizationType, updateLessonAsync, updateLessonImageAsync, updateLessonPassword, updateUserAccess } from "@api/lessonsApi";
+import { copyLessonAsync, createLessonAsync, createLessonDraftAsync, deleteLessonAsync, deleteLessonDraftAsync, getAllPopularShortListAsync, getCardsListAsync, getFavoriteLessonsShortListAsync, getFsrsCardsListAsync, getLatestLessonsShortListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsDraftShortListAsync, getMyLessonsShortListAsync, getPrivacySettings, getUserLessonShortListAsync, getWeekPopularShortListAsync, updateCardsAudioAsync, updateFavorite, updateFsrsCardStatisticsAsync, updateLearningMemorizationType, updateLessonAsync, updateLessonImageAsync, updateLessonPassword, updateUserAccess } from "@api/lessonsApi";
 import { updateCardStatisticsAsync } from "@api/lessonsApi";
 import { t } from "i18next";
 import { UploadCardsImages } from "@api/imageApi";
@@ -168,6 +168,22 @@ export function useUpdateLessonImage(addError: (message: string) => void) {
             });
 
             queryClient.invalidateQueries({queryKey: ["search", "lessons"],});
+        },
+
+        onError: (error) => {
+            addError(error.message);
+        }
+    });
+}
+
+export function useUpdateCardsAudio(addError: (message: string) => void) {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: updateCardsAudioAsync,
+
+        onSuccess: (_, variables) => {
+            queryClient.invalidateQueries({queryKey: ['lessons', variables.lessonId]});
         },
 
         onError: (error) => {

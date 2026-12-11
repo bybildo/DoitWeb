@@ -1,4 +1,4 @@
-import type { UpdateLessonImageRequest } from '@app-types/types';
+import type { UpdateLessonImageRequest, UploadCardsAudioUpdate } from '@app-types/types';
 import { apiClient } from './client';
 import type { AddLessonDraftRequest, AddLessonRequest, CardResponse, CopyLessonRequest, FsrsSessionResponse, GetFsrsCardsRequest, GetUserShortListRequest, LessonDraftResponse, LessonResponse, LessonsShortListResponse, PrivacySettingsResponse, UpdateCardStatisticsRequest, UpdateFavoriteRequest, UpdateLearningMemorizationRequest, UpdateLessonPasswordRequest, UpdateLessonRequest, UpdateUserAccessRequest } from './dtos';
 
@@ -8,7 +8,7 @@ export const getMyLessonsShortListAsync = async (limit: number | null): Promise<
 };
 
 export const getUserLessonShortListAsync = async (request: GetUserShortListRequest): Promise<LessonsShortListResponse[]> => {
-    const response = await apiClient.post<LessonsShortListResponse[]>(`/lessons/list/userShortList`,  request);
+    const response = await apiClient.post<LessonsShortListResponse[]>(`/lessons/list/userShortList`, request);
     return response.data;
 }
 
@@ -63,7 +63,32 @@ export const updateLessonImageAsync = async (data: UpdateLessonImageRequest) => 
     formData.append('lessonId', data.lessonId.toString());
     formData.append('imageFile', data.imageFile);
 
-    const response = await fetch('/api/lessons/imageUpdate ', {
+    const response = await fetch('/api/lessons/imageUpdate', {
+        method: 'POST',
+        body: formData,
+    });
+
+    return response.body;
+};
+
+export const updateCardsAudioAsync = async (data: UploadCardsAudioUpdate) => {
+    const formData = new FormData();
+
+    formData.append('lessonId', data.lessonId);
+
+    data.indexes.forEach((index) => {
+        formData.append('indexes', index.toString());
+    });
+
+    data.sides.forEach((side) => {
+        formData.append('sides', side.toString());
+    });
+
+    data.files.forEach((file) => {
+        formData.append('files', file);
+    });
+
+    const response = await fetch('/api/lessons/cardsAudioUpdate', {
         method: 'POST',
         body: formData,
     });
@@ -82,7 +107,7 @@ export const getCardsListAsync = async (id: string): Promise<CardResponse[]> => 
 }
 
 export const getFsrsCardsListAsync = async (request: GetFsrsCardsRequest): Promise<FsrsSessionResponse> => {
-     const response = (await apiClient.get(`/lessons/cardsFSRS`, { params: request }));
+    const response = (await apiClient.get(`/lessons/cardsFSRS`, { params: request }));
     return response.data;
 }
 
@@ -120,7 +145,7 @@ export const updateFavorite = async (data: UpdateFavoriteRequest) => {
     await apiClient.post(`/lessons/settings/updateFavorite`, data);
 }
 
-export const getPrivacySettings = async (lessonId: string) : Promise<PrivacySettingsResponse> => {
+export const getPrivacySettings = async (lessonId: string): Promise<PrivacySettingsResponse> => {
     const response = await apiClient.get(`/lessons/${lessonId}/privacySettings`);
     return response.data;
 }

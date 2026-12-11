@@ -187,6 +187,8 @@ export interface CardRequest {
   termImageUrl?: string | null;
   /** @format uri */
   definitionImageUrl?: string | null;
+  skipTermAudio?: boolean;
+  skipDefinitionAudio?: boolean;
 }
 
 export interface CardResponse {
@@ -198,6 +200,8 @@ export interface CardResponse {
   termAudioUrl?: string | null;
   definitionImageUrl?: string | null;
   definitionAudioUrl?: string | null;
+  isCustomTermAudio: boolean;
+  isCustomDefinitionAudio: boolean;
   /** @format int32 */
   termWordCount: number;
   /** @format int32 */

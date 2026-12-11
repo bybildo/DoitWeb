@@ -1,11 +1,11 @@
 import type { AddLessonCreationType, CardInBuilder, ParsedLessonImport, UpdateLessonImageRequest } from "@app-types/types";
 import type { LessonValidationErrors } from "@domain/validators/AddLessonValidation.type";
-import { PrivacyType, type AddLessonDraftRequest, type AddLessonRequest, type CardRequest, type CardResponse, type ShortUserInfoResponse, type TranslatePhraseRequest, type TranslatePhrasesListRequest, type UpdateLessonRequest, type UploadImageRequest, type UploadImageResponse, type UsersAcessesResponse } from "@api/dtos";
+import { CardSideType, PrivacyType, type AddLessonDraftRequest, type AddLessonRequest, type CardRequest, type CardResponse, type ShortUserInfoResponse, type TranslatePhraseRequest, type TranslatePhrasesListRequest, type UpdateLessonRequest, type UploadImageRequest, type UploadImageResponse, type UsersAcessesResponse } from "@api/dtos";
 import { validateLesson } from "@domain/validators/AddLessonValidator";
 import { useAddCardsBuilder } from "@hooks/useAddCardsBuilder";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useGlobalBuild } from "./GlobalContext";
-import { useCreateLesson, useCreateLessonDraft, useDeleteLesson, useDeleteLessonsDraft, useLessonsDraftLoader, useLessonsLoader, usePrivacySettingsLoader, useUpdateLesson, useUpdateLessonImage, useUploadCardsImages } from "@hooks/LessonsQueryHooks";
+import { useCreateLesson, useCreateLessonDraft, useDeleteLesson, useDeleteLessonsDraft, useLessonsDraftLoader, useLessonsLoader, usePrivacySettingsLoader, useUpdateCardsAudio, useUpdateLesson, useUpdateLessonImage, useUploadCardsImages } from "@hooks/LessonsQueryHooks";
 import { MAX_TAG_TEXT_LENGTH, MAX_TAGS_LENGTH, MIN_TAG_TEXT_LENGTH } from "@constants/length";
 import { useNavigate, useParams } from "react-router-dom";
 import { t } from "i18next";
@@ -32,7 +32,7 @@ export function AddLessonProvider({ children }: any) {
 
     const {
         cards, updateCard, deleteCard, addCard, addCards, swapCards, clearAllTerms, clearAllDefinitions,
-        removeEmptyCards, removeAllCards, removeDuplicates, sortAlphabetically, setCardImage, moveCard
+        removeEmptyCards, removeAllCards, removeDuplicates, sortAlphabetically, setCardImage, moveCard, setCardAudio
     } = useAddCardsBuilder();
 
     const [tags, setTags] = useState<string[]>([]);
@@ -51,6 +51,7 @@ export function AddLessonProvider({ children }: any) {
     const { mutateAsync: createLessonDraft, isPending: createLessonDraftIsPending } = useCreateLessonDraft(id!, addError);
     const { mutateAsync: deleteLessonDraft, isPending: deleteLessonDraftIsPending } = useDeleteLessonsDraft(id!, addError);
     const { mutateAsync: uploadCardsImages, isPending: uploadCardsImagesIsPending } = useUploadCardsImages(addError);
+    const { mutateAsync: updateCardsAudio } = useUpdateCardsAudio(addError);
 
     const prepareLessonData = async () => {
         let normalizedCards = cardNormlize(cards);
@@ -97,7 +98,7 @@ export function AddLessonProvider({ children }: any) {
         }
     };
 
-    const saveLesson = async (): Promise<{success: boolean; id: string}> => {
+    const saveLesson = async (): Promise<{ success: boolean; id: string }> => {
         if (createLessonIsPending || createLessonDraftIsPending || uploadCardsImagesIsPending || isOprationEnd)
             return { success: false, id: "" };
 
@@ -114,13 +115,16 @@ export function AddLessonProvider({ children }: any) {
         setOperationIsEnd(true);
 
         if (lessonId) {
-            await handleLessonCoverImage(lessonId);
+            await Promise.all([
+                handleLessonCoverImage(lessonId),
+                handleCardsAudioUpload(lessonId, preparedData.normalizedCards),
+            ]);
         }
 
         return { success: !!lessonId, id: lessonId || "" };
     };
 
-    const updateLessonFunc = async (): Promise<{success: boolean; id: string}> => {
+    const updateLessonFunc = async (): Promise<{ success: boolean; id: string }> => {
         if (updateLessonIsPending || uploadCardsImagesIsPending || isOprationEnd)
             return { success: false, id: "" };
 
@@ -136,7 +140,10 @@ export function AddLessonProvider({ children }: any) {
 
         setOperationIsEnd(true);
 
-        await handleLessonCoverImage(id!);
+        await Promise.all([
+            handleLessonCoverImage(id!),
+            handleCardsAudioUpload(id!, preparedData.normalizedCards),
+        ]);
 
         return { success: true, id: id! };
     };
@@ -267,7 +274,9 @@ export function AddLessonProvider({ children }: any) {
             term: card.term,
             definition: card.definition,
             termImageUrl: typeof card.termImage === "string" ? card.termImage : null,
-            definitionImageUrl: typeof card.definitionImage === "string" ? card.definitionImage : null
+            definitionImageUrl: typeof card.definitionImage === "string" ? card.definitionImage : null,
+            skipTermAudio: !!card.isCustomTermAudio || card.termAudio instanceof File,
+            skipDefinitionAudio: !!card.isCustomDefinitionAudio || card.definitionAudio instanceof File,
         }) as CardRequest);
     }
 
@@ -308,6 +317,8 @@ export function AddLessonProvider({ children }: any) {
             definitionImageUrl: card.definitionImageUrl ?? null,
             definitionWordCount: 0,
             termWordCount: 0,
+            isCustomTermAudio: false,
+            isCustomDefinitionAudio: false
         })));
     }
 
@@ -339,9 +350,12 @@ export function AddLessonProvider({ children }: any) {
             definition: card.card.definition ?? "",
             termImageUrl: card.card.termImageUrl ?? null,
             definitionImageUrl: card.card.definitionImageUrl ?? null,
+            termAudioUrl: card.card.termAudioUrl ?? null,
+            definitionAudioUrl: card.card.definitionAudioUrl ?? null,
             definitionWordCount: 0,
             termWordCount: 0,
-
+            isCustomTermAudio: card.card.isCustomTermAudio,
+            isCustomDefinitionAudio: card.card.isCustomDefinitionAudio
         })), true);
         setUploadedImage(editedLesson.lessonImageUrl ?? null);
         setImageState(editedLesson.lessonImageUrl ? "uploaded" : "generating");
@@ -362,6 +376,34 @@ export function AddLessonProvider({ children }: any) {
         e.preventDefault();
         if (imageState === "uploaded") setImageState("generating");
         else setImageState("uploaded");
+    };
+
+    const handleCardsAudioUpload = async (lessonId: string, normalizedCards: CardInBuilder[]) => {
+        const indexes: number[] = [];
+        const sides: CardSideType[] = [];
+        const files: File[] = [];
+
+        normalizedCards.forEach((card, index) => {
+            if (card.termAudio instanceof File) {
+                indexes.push(index);
+                sides.push(CardSideType.Term);
+                files.push(card.termAudio);
+            }
+            if (card.definitionAudio instanceof File) {
+                indexes.push(index);
+                sides.push(CardSideType.Definition);
+                files.push(card.definitionAudio);
+            }
+        });
+
+        if (files.length === 0) return;
+
+        await updateCardsAudio({
+            lessonId,
+            indexes: indexes,
+            sides: sides,
+            files: files,
+        });
     };
 
     async function getImageAsync(): Promise<File | string | null> {
@@ -547,7 +589,7 @@ export function AddLessonProvider({ children }: any) {
             removeEmptyCards, removeAllCards, removeDuplicates, sortAlphabetically, privacy, setPrivacy, errors, setErrors, swapCards: onSwapCards, tags, addTag, removeTag,
             topic, setTopic, termLanguageCode, setTermLanguageCode, definitionLanguageCode, setDefinitionLanguageCode, saveDraft, deleteDraft, imageState, handleSetImageState,
             imageGeneratorRef, setUploadedImage, uploadedImage, translatePhrase: translate, translateAll, setCardImage, uploadCardsImagesIsPending,
-            updateLesson: updateLessonFunc, deleteLesson: deleteLessonFunc, moveCard, expandedImport, password, setPassword, userNames, setUserNames
+            updateLesson: updateLessonFunc, deleteLesson: deleteLessonFunc, moveCard, expandedImport, password, setPassword, userNames, setUserNames, setCardAudio
         }}>
             {children}
         </AddLessonContext.Provider>
@@ -565,6 +607,7 @@ type AddLessonContextType = {
     setUploadedImage: (v: File | string | null) => void;
     imageGeneratorRef: any;
     uploadCardsImagesIsPending: boolean;
+    setCardAudio: (id: string, field: 'term' | 'definition', file: File | null) => void;
 
     title: string;
     setTitle: (v: string) => void;
@@ -617,8 +660,8 @@ type AddLessonContextType = {
 
     expandedImport: (json: ParsedLessonImport) => void;
 
-    saveLesson: () => Promise<{success: boolean; id: string}>;
-    updateLesson: () => Promise<{success: boolean; id: string}>;
+    saveLesson: () => Promise<{ success: boolean; id: string }>;
+    updateLesson: () => Promise<{ success: boolean; id: string }>;
     deleteLesson: () => Promise<boolean>;
     saveDraft: () => Promise<boolean>;
     deleteDraft: () => Promise<void>;

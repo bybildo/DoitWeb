@@ -87,7 +87,18 @@ export function useAddCardsBuilder() {
 
     const swapCards = useCallback(() => {
         setCards(prevCards =>
-            prevCards.map(card => ({ ...card, term: card.definition, definition: card.term, termImage: card.definitionImage, definitionImage: card.termImage, hint: null }))
+            prevCards.map(card => ({
+                ...card,
+                term: card.definition,
+                definition: card.term,
+                termImage: card.definitionImage,
+                definitionImage: card.termImage,
+                termAudio: card.definitionAudio,
+                definitionAudio: card.termAudio,
+                isCustomTermAudio: card.isCustomDefinitionAudio,
+                isCustomDefinitionAudio: card.isCustomTermAudio,
+                hint: null
+            }))
         );
     }, []);
 
@@ -122,6 +133,10 @@ export function useAddCardsBuilder() {
                 definition: card.definition ?? '',
                 termImage: card.termImageUrl ?? null,
                 definitionImage: card.definitionImageUrl ?? null,
+                termAudio: card.isCustomTermAudio ? (card.termAudioUrl ?? null) : null,
+                definitionAudio: card.isCustomDefinitionAudio ? (card.definitionAudioUrl ?? null) : null,
+                isCustomTermAudio: card.isCustomTermAudio ?? false,
+                isCustomDefinitionAudio: card.isCustomDefinitionAudio ?? false,
                 position: 'Middle'
             }));
 
@@ -251,7 +266,43 @@ export function useAddCardsBuilder() {
         []
     );
 
-const moveCard = useCallback((id: string, newIndex: number) => {
+    const setCardAudio = useCallback(
+        (id: string, field: 'term' | 'definition', file: File | null) => {
+            setCards(prevCards => {
+                const index = prevCards.findIndex(card => card.id === id);
+                if (index === -1) return prevCards;
+
+                const audioKey = field === 'term' ? 'termAudio' : 'definitionAudio';
+                const customFlagKey = field === 'term' ? 'isCustomTermAudio' : 'isCustomDefinitionAudio';
+
+                const updatedCards = [...prevCards];
+                updatedCards[index] = {
+                    ...updatedCards[index],
+                    [audioKey]: file,
+                    [customFlagKey]: file !== null, // true при додаванні, false при видаленні (поверне TTS)
+                };
+
+                const isLastCard = index === prevCards.length - 1;
+                const hasAudio = file instanceof File;
+                const canAddMore = prevCards.length < MAX_CARD_LENGTH;
+
+                if (isLastCard && hasAudio && canAddMore) {
+                    updatedCards.push({
+                        id: guid(),
+                        term: '',
+                        definition: '',
+                        hint: null,
+                        position: 'End',
+                    });
+                }
+
+                return recalculateCards(updatedCards);
+            });
+        },
+        []
+    );
+
+    const moveCard = useCallback((id: string, newIndex: number) => {
         setCards(prev => {
             const currentIndex = prev.findIndex(c => c.id === id);
             if (currentIndex === -1) return prev;
@@ -275,6 +326,6 @@ const moveCard = useCallback((id: string, newIndex: number) => {
 
     return {
         cards, updateCard, swapCards, deleteCard, addCard, addCards, clearAllTerms, clearAllDefinitions,
-        removeEmptyCards, removeAllCards, removeDuplicates, sortAlphabetically, setCardImage, moveCard
+        removeEmptyCards, removeAllCards, removeDuplicates, sortAlphabetically, setCardImage, moveCard, setCardAudio
     };
 };
