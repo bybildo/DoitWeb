@@ -1,6 +1,6 @@
 import type { AddLessonCreationType, CardInBuilder, ParsedLessonImport, UpdateLessonImageRequest } from "@app-types/types";
 import type { LessonValidationErrors } from "@domain/validators/AddLessonValidation.type";
-import { CardSideType, PrivacyType, type AddLessonDraftRequest, type AddLessonRequest, type CardRequest, type CardResponse, type ShortUserInfoResponse, type TranslatePhraseRequest, type TranslatePhrasesListRequest, type UpdateLessonRequest, type UploadImageRequest, type UploadImageResponse, type UsersAcessesResponse } from "@api/dtos";
+import { CardSideType, PrivacyType, type AddLessonDraftRequest, type AddLessonRequest, type CardRequest, type CardResponse, type TranslatePhraseRequest, type TranslatePhrasesListRequest, type UpdateLessonRequest, type UploadImageRequest, type UploadImageResponse, type UsersAcessesResponse } from "@api/dtos";
 import { validateLesson } from "@domain/validators/AddLessonValidator";
 import { useAddCardsBuilder } from "@hooks/useAddCardsBuilder";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
@@ -624,7 +624,7 @@ type AddLessonContextType = {
     swapCards: any;
     addCard: any;
     addCards: (cards: CardResponse[]) => void;
-    setCardImage: (id: string, field: 'term' | 'definition', file: File | null) => void;
+    setCardImage: (id: string, field: 'term' | 'definition', file: File | string | null) => void;
 
     tags: string[];
     addTag: (tag: string) => void;

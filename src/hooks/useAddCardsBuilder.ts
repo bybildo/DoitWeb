@@ -233,7 +233,7 @@ export function useAddCardsBuilder() {
     }, []);
 
     const setCardImage = useCallback(
-        (id: string, field: 'term' | 'definition', file: File | null) => {
+        (id: string, field: 'term' | 'definition', file: File | string | null) => {
             setCards(prevCards => {
                 const index = prevCards.findIndex(card => card.id === id);
                 if (index === -1) return prevCards;
@@ -247,7 +247,7 @@ export function useAddCardsBuilder() {
                 };
 
                 const isLastCard = index === prevCards.length - 1;
-                const hasImage = file instanceof File;
+                const hasImage = Boolean(file);
                 const canAddMore = prevCards.length < MAX_CARD_LENGTH;
 
                 if (isLastCard && hasImage && canAddMore) {

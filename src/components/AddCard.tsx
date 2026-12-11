@@ -6,7 +6,7 @@ import TrashIcon from "./icons/trash";
 import CloseIcon from "./icons/close";
 import { t } from "i18next";
 import { MAX_LETTER_IN_CARD_LENGTH } from "@constants/length";
-import { getImageSrc } from "@utils/imageUtils";
+import { getImageSrc, isValidImageUrl } from "@utils/imageUtils";
 import ImageIcon from "./icons/image";
 import CardContentRenderer from "./CardContentRenderer";
 import { AudioControl } from "./AudioControl";
@@ -20,7 +20,7 @@ type Props = {
     card: CardInBuilder;
     updateCard: (id: string, key: keyof CardInBuilder, value: string) => void;
     deleteCard: (idToDelete: string) => void;
-    setCardImage: (id: string, field: "term" | "definition", file: File | null) => void;
+    setCardImage: (id: string, field: "term" | "definition", file: File | string | null) => void;
     setCardAudio: (id: string, field: "term" | "definition", file: File | null) => void;
     moveCard: (id: string, newIndex: number) => void;
 
@@ -102,7 +102,7 @@ const AddCard = memo(({ setCardAudio, canHaveAudio, index, hasError = false, car
     const handleRemoveDefAudio = useCallback(() => setCardAudio(card.id, "definition", null), [card.id, setCardAudio]);
 
     const handlePaste = useCallback(
-        (e: React.ClipboardEvent<HTMLTextAreaElement>, field: "term" | "definition") => {
+        async (e: React.ClipboardEvent<HTMLTextAreaElement>, field: "term" | "definition") => {
             const items = e.clipboardData?.items;
             if (!items) return;
 
@@ -116,8 +116,21 @@ const AddCard = memo(({ setCardAudio, canHaveAudio, index, hasError = false, car
                     }
                 }
             }
+
+            const pastedText = e.clipboardData.getData("text").trim();
+            if (!pastedText.startsWith("http://") && !pastedText.startsWith("https://")) return;
+
+            const textarea = e.currentTarget;
+            const isImage = await isValidImageUrl(pastedText);
+
+            if (isImage) {
+                if (textarea.value.trim() === pastedText) {
+                    updateCard(card.id, field, "");
+                }
+                setCardImage(card.id, field, pastedText);
+            }
         },
-        [card.id, setCardImage]
+        [card.id, setCardImage, updateCard]
     );
 
     const onKeyDown = useCallback(

@@ -12,7 +12,7 @@ type Props = {
     card: CardInBuilder;
     updateCard: (id: string, key: keyof CardInBuilder, value: string) => void;
     deleteCard: (idToDelete: string) => void;
-    setCardImage: (id: string, field: "term" | "definition", file: File | null) => void;
+    setCardImage: (id: string, field: "term" | "definition", file: File | string | null) => void;
     setCardAudio: (id: string, field: "term" | "definition", file: File | null) => void;
     moveCard: (id: string, newIndex: number) => void;
     setTermRef: (id: string, el: HTMLTextAreaElement | null) => void;
