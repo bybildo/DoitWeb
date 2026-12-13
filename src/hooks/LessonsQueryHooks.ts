@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { copyLessonAsync, createLessonAsync, createLessonDraftAsync, deleteLessonAsync, deleteLessonDraftAsync, getAllPopularShortListAsync, getCardsListAsync, getFavoriteLessonsShortListAsync, getFsrsCardsListAsync, getLatestLessonsShortListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsDraftShortListAsync, getMyLessonsShortListAsync, getPrivacySettings, getUserLessonShortListAsync, getWeekPopularShortListAsync, updateCardsAudioAsync, updateFavorite, updateFsrsCardStatisticsAsync, updateLearningMemorizationType, updateLessonAsync, updateLessonImageAsync, updateLessonPassword, updateUserAccess } from "@api/lessonsApi";
+import { copyLessonAsync, createLessonAsync, createLessonDraftAsync, deleteLessonAsync, deleteLessonDraftAsync, getAllPopularShortListAsync, getCardsListAsync, getFavoriteLessonsShortListAsync, getFsrsCardsListAsync, getLatestLessonsShortListAsync, getLessonAsync, getLessonDraftAsync, getMyLessonsDraftShortListAsync, getMyLessonsShortListAsync, getPrivacySettings, getUserLessonShortListAsync, getWeekPopularShortListAsync, updateCardsAudioAsync, updateFavorite, updateFsrsCardStatisticsAsync, updateUserLessonSettings, updateLessonAsync, updateLessonImageAsync, updateLessonPassword, updateUserAccess } from "@api/lessonsApi";
 import { updateCardStatisticsAsync } from "@api/lessonsApi";
 import { t } from "i18next";
 import { UploadCardsImages } from "@api/imageApi";
@@ -222,7 +222,7 @@ export function useCardsListLoader(lessonId: string) {
 
 export function useFsrsCardsListLoader(request: GetFsrsCardsRequest) {
     return useQuery({
-        queryKey: ["fsrs-cards", request.contentId, request.isQuotaIgnored], 
+        queryKey: ["fsrs-cards", request.contentId], 
         queryFn: () => getFsrsCardsListAsync(request),
 
         enabled: !!request.contentId,
@@ -349,11 +349,11 @@ export function useUploadCardsImages(addError: (message: string) => void) {
     });
 }
 
-export function useMemorizationTypeUpdate(lessonId: string) {
+export function useDeadlineUpdate(lessonId: string) {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: updateLearningMemorizationType,
+        mutationFn: updateUserLessonSettings,
         onSuccess: () => {
             queryClient.invalidateQueries({
                 queryKey: ['lessons', lessonId],

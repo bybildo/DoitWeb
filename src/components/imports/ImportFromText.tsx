@@ -215,7 +215,9 @@ export default function ImportFromText({ onCancel, onImport, onExpandedImport }:
                 termImageUrl: card.termImageUrl as string | null | undefined,
                 definitionImageUrl: card.definitionImageUrl as string | null | undefined,
                 definitionWordCount: 0,
-                termWordCount: 0
+                termWordCount: 0,
+                isCustomDefinitionAudio: false,
+                isCustomTermAudio: false,
             };
         });
     }

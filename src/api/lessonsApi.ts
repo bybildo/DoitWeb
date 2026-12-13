@@ -1,6 +1,6 @@
 import type { UpdateLessonImageRequest, UploadCardsAudioUpdate } from '@app-types/types';
 import { apiClient } from './client';
-import type { AddLessonDraftRequest, AddLessonRequest, CardResponse, CopyLessonRequest, FsrsSessionResponse, GetFsrsCardsRequest, GetUserShortListRequest, LessonDraftResponse, LessonResponse, LessonsShortListResponse, PrivacySettingsResponse, UpdateCardStatisticsRequest, UpdateFavoriteRequest, UpdateLearningMemorizationRequest, UpdateLessonPasswordRequest, UpdateLessonRequest, UpdateUserAccessRequest } from './dtos';
+import type { AddLessonDraftRequest, AddLessonRequest, CardResponse, CopyLessonRequest, FsrsSessionResponse, GetFsrsCardsRequest, GetUserShortListRequest, LessonDraftResponse, LessonResponse, LessonsShortListResponse, PrivacySettingsResponse, UpdateCardStatisticsRequest, UpdateFavoriteRequest, UpdateLessonDeadlineRequest, UpdateLessonPasswordRequest, UpdateLessonRequest, UpdateUserAccessRequest } from './dtos';
 
 export const getMyLessonsShortListAsync = async (limit: number | null): Promise<LessonsShortListResponse[]> => {
     const response = await apiClient.get<LessonsShortListResponse[]>(`/lessons/list/myShortList`, { params: { limit } });
@@ -137,8 +137,8 @@ export const deleteLessonDraftAsync = async (id: string) => {
     return response.data;
 };
 
-export const updateLearningMemorizationType = async (data: UpdateLearningMemorizationRequest) => {
-    await apiClient.post(`/lessons/settings/updateMemorization`, data);
+export const updateUserLessonSettings = async (data: UpdateLessonDeadlineRequest) => {
+    await apiClient.post(`/lessons/settings/updateUserLessonSettings`, data);
 }
 
 export const updateFavorite = async (data: UpdateFavoriteRequest) => {

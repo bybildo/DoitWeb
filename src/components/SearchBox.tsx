@@ -432,10 +432,12 @@ function CollocationsSection({ query }: { query: ReturnType<typeof useSearchColl
                     {items.map((item: CardForSearchResponse, i: number) => {
                         const clickable = item.hasStatistic && !!item.lessonId;
                         const audioUrl = (item.card as any).termAudioUrl as string | null | undefined;
+                        const hasDeadlineProgress = item.deadlineProgressPercent != null;
+                        const hasFooter = item.hasStatistic && (!!item.due || hasDeadlineProgress);
 
                         return (
                             <div
-                                key={i}
+                                key={item.card.id ?? i}
                                 onClick={() => clickable && navigate(`/lessons/${item.lessonId}`)}
                                 className={`h-full flex flex-col gap-[6px] rounded-large border border-hint/12 p-cardSpacing-small
                                 transition-colors ${clickable ? "cursor-pointer hover:border-accent/30 hover:bg-accent/[0.03]" : ""}`}
@@ -456,19 +458,25 @@ function CollocationsSection({ query }: { query: ReturnType<typeof useSearchColl
                                         className="text-[12px]! text-hint leading-normal!"
                                     />
                                 </div>
-                                {item.hasStatistic && (
+
+                                {hasFooter && (
                                     <div className="mt-auto flex flex-col gap-[3px] pt-[4px] border-t border-hint/10">
-                                        {item.due && item.progress! > 0 && (
+                                        {item.due && (
                                             <p className="text-[11px] text-hint">
                                                 {t("Search.Collocation.Next")}: {DateFormatter.toNearest(item.due)}
                                             </p>
                                         )}
-                                        {item.progress !== undefined && (
+                                        {hasDeadlineProgress && (
                                             <div className="flex items-center gap-[6px] mt-[2px]">
                                                 <div className="flex-1 h-[4px] rounded-full bg-hint/15 overflow-hidden">
-                                                    <div className="h-full rounded-full bg-accent" style={{ width: `${item.progress}%` }} />
+                                                    <div
+                                                        className="h-full rounded-full bg-accent"
+                                                        style={{ width: `${item.deadlineProgressPercent}%` }}
+                                                    />
                                                 </div>
-                                                <span className="text-[10px] font-semibold text-accent">{item.progress}%</span>
+                                                <span className="text-[10px] font-semibold text-accent">
+                                                    {item.deadlineProgressPercent}%
+                                                </span>
                                             </div>
                                         )}
                                     </div>

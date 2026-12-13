@@ -22,8 +22,6 @@ export default function LessonOnList({ className = "", onCollectionDelete, lesso
 
     const [isToolbarOpen, setIsToolbarOpen] = useState(false);
 
-    const mp = lessonsList.masteryProgressPercent;
-    const headline = mp?.memorization ?? 0;
     const total = lessonsList.cardsCount ?? 0;
     const fresh = total > 0 ? Math.min(100, Math.round((lessonsList.fsrsNewCount ?? 0) / total * 100)) : 0;
     const inProgress = total > 0 ? Math.min(100 - fresh, Math.round((lessonsList.fsrsDueCount ?? 0) / total * 100)) : 0;

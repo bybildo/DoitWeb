@@ -1,4 +1,4 @@
-import { CardProgressStatusType, LearningMemorizationType, PrivacyType, type CardWithProgressResponse, type CopyLessonRequest } from "@api/dtos";
+import { CardProgressStatusType, PrivacyType, type CardWithProgressResponse, type CopyLessonRequest } from "@api/dtos";
 import type { TextWithRoute } from "@app-types/types";
 import AudioButton from "@components/AudioButton";
 import { DotsIcon } from "@components/CardsToolbar";
@@ -8,17 +8,14 @@ import CardsSetIcon from "@components/icons/cardsSet";
 import ClockIcon from "@components/icons/clock";
 import InvisibleIcon from "@components/icons/invisible";
 import PersonIcon from "@components/icons/person";
-import PlanetIcon from "@components/icons/planet";
 import SearchIcon from "@components/icons/search";
 import SettingIcon from "@components/icons/setting";
 import VisibleIcon from "@components/icons/visible";
 import ExportLesson from "@components/ExportLesson";
 import LessonToolbar from "@components/LessonToolbar";
-import MemorizationTypeSettings from "@components/MemorizationTypeSettings";
 import CircularProgressBar from "@components/ui/CircularProgressBar";
 import { useGlobalBuild } from "@contexts/GlobalContext";
 import { useCopyLesson, useDeleteLesson, useLessonsLoader } from "@hooks/LessonsQueryHooks";
-import { formateProgressStatus } from "@utils/CardLearningFormatter";
 import { DateFormatter } from "@utils/DateFormatter";
 import { privacyIcon } from "@utils/UiHelper";
 import { Fragment, useEffect, useMemo, useState } from "react";
@@ -27,6 +24,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { LessonAccessSettings } from "@components/AccessSettings";
 import TeachingMethodsSection from "@components/TeachingMethodsSection";
 import CardContentRenderer from "@components/CardContentRenderer";
+import LessonStudySettings from "@components/LessonStudySettings";
 
 const STATUS_STYLE: Record<CardProgressStatusType, string> = {
     New: "bg-blue-500/10 text-blue-600",
@@ -62,8 +60,6 @@ export default function LessonPage() {
     const [isExportOpen, setIsExportOpen] = useState(false);
     const [isLessonToolbarOpen, setIsLessonToolbarOpen] = useState(false);
     const [isFavorite, setIsFavorite] = useState(false);
-
-    const methods = lesson?.teachingMethods || [];
 
     const tagStyle = `text-lesson-small text-accent py-lessonSS-small px-lessonSS-medium gap-lessonG-regular
     rounded-lesson-small bg-accent/8 font-semibold select-none cursor-pointer`;
@@ -182,8 +178,8 @@ export default function LessonPage() {
                             </div>
                             <div className="flex flex-col gap-lessonG-medium w-[20%] items-center">
                                 <div className="flex flex-row w-full justify-end">
-                                    <CircularProgressBar className="w-[10cqw] p-[0.6cqw]" progress={lesson?.progress}
-                                        bgColor="#e5e7eb" fgColor="var(--color-accent)" />
+                                    <CircularProgressBar className="w-[10cqw] p-[0.6cqw]" deadlineProgress={lesson?.deadlineProgressPercent}
+                                        fsrsProgress={lesson?.fsrsProgressPercent} bgColor="#e5e7eb" fgColor="var(--color-accent)" />
                                 </div>
                             </div>
                         </div>
@@ -211,7 +207,7 @@ export default function LessonPage() {
                         <p className="textlesson-default font-normal text-hint">{t("Lesson.ListOfCardsDescription")}</p>
                     </div>
 
-                    <CardsTable cardsWithProgress={lesson?.cards} lessonId={lesson.id} memorizationType={lesson.memorizationType} />
+                    <CardsTable cardsWithProgress={lesson?.cards} lessonId={lesson.id} сurrentDeadline={lesson?.deadlineDate} isEnergyIgnore={lesson?.isEnergyIgnore}/>
                 </div>
             </div>
         </div >
@@ -254,10 +250,11 @@ function LessonInformationElement({ title, info, SvgElement, img }: LIEProps) {
 type CTProps = {
     cardsWithProgress: CardWithProgressResponse[];
     lessonId: string;
-    memorizationType: LearningMemorizationType;
+    сurrentDeadline?: string | null;
+    isEnergyIgnore?: boolean | null;
 }
 
-function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) {
+function CardsTable({ cardsWithProgress, lessonId, сurrentDeadline, isEnergyIgnore }: CTProps) {
     const [query, setQuery] = useState("");
     const [isMemorizationOpen, setIsMemorizationOpen] = useState(false);
 
@@ -269,12 +266,17 @@ function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) 
     const [activeTab, setActiveTab] = useState<"all" | CardProgressStatusType>("all");
     const { t } = useTranslation();
 
+    const hasDeadline = useMemo(
+        () => cardsWithProgress.some(c => c.progress.deadlineProgressPercent != null),
+        [cardsWithProgress]
+    );
+
     const counts = useMemo(() => ({
         all: cardsWithProgress.length,
-        new: cardsWithProgress.filter(c => c.progress.status == CardProgressStatusType.New).length,
-        learning: cardsWithProgress.filter(c => c.progress.status == CardProgressStatusType.Learning).length,
-        relearning: cardsWithProgress.filter(c => c.progress.status == CardProgressStatusType.Relearning).length,
-        review: cardsWithProgress.filter(c => c.progress.status == CardProgressStatusType.Review).length,
+        new: cardsWithProgress.filter(c => c.progress.status === CardProgressStatusType.New).length,
+        learning: cardsWithProgress.filter(c => c.progress.status === CardProgressStatusType.Learning).length,
+        relearning: cardsWithProgress.filter(c => c.progress.status === CardProgressStatusType.Relearning).length,
+        review: cardsWithProgress.filter(c => c.progress.status === CardProgressStatusType.Review).length,
     }), [cardsWithProgress]);
 
     const filtered = useMemo(() => cardsWithProgress
@@ -311,8 +313,8 @@ function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) 
             if (prev === "large") return "medium";
             if (prev === "medium") return "small";
             return "full";
-        })
-    }
+        });
+    };
 
     const toggleTermForCard = (cardId: number) => {
         setVisibleTerms(prev => ({
@@ -354,6 +356,11 @@ function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) 
     const visibleIconClassName = "w-[1.5cqw] aspect-square text-text/30 hover:text-text/50 transition-colors cursor-pointer select-none";
     const hiddenTextClassName = "text-transparent bg-hint/65 cursor-pointer select-none";
 
+    // 6 колонок, якщо є дедлайн, або 5 — якщо немає
+    const gridTemplateClass = hasDeadline
+        ? "grid-cols-[3cqw_1fr_1.6fr_12cqw_14cqw_14cqw]"
+        : "grid-cols-[3cqw_1fr_1.6fr_12cqw_14cqw]";
+
     return (
         <div className="flex flex-col gap-lessonG-medium">
             <div className="flex flex-row justify-between items-center flex-wrap gap-lessonG-regular h-[4.5cqw]">
@@ -377,22 +384,26 @@ function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) 
                         <SearchIcon className="absolute top-1/2 left-[1.4cqw] -translate-y-1/2 w-[1.7cqw] aspect-square text-text/40" />
                         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Lesson.CardSearch")}
                             className="w-full bg-primary text-lesson-default pl-[3.8cqw] h-full px-lessonSS-medium rounded-lesson-medium
-                            border-[0.2cqw] border-hint/15 outline-none placeholder:text-text/40"/>
+                            border-[0.2cqw] border-hint/15 outline-none placeholder:text-text/40" />
                     </div>
                     <div className="relative h-full flex items-center">
                         <SettingIcon className="w-[2.5cqw] aspect-square text-text/30 hover:text-text/50 transition-colors cursor-pointer"
                             onClick={() => setIsMemorizationOpen(prev => !prev)} />
                         {isMemorizationOpen && (
-                            <MemorizationTypeSettings lessonId={lessonId} currentType={memorizationType}
-                                onClose={() => setIsMemorizationOpen(false)} />
+                            <LessonStudySettings
+                                lessonId={lessonId}
+                                currentDeadline={сurrentDeadline}
+                                isEnergyIgnore={isEnergyIgnore}
+                                onClose={() => setIsMemorizationOpen(false)}
+                            />
                         )}
                     </div>
                 </div>
             </div>
 
             <div className="flex flex-col bg-white rounded-large shadow-default overflow-hidden">
-                <div className="grid bg-hint/9 grid-cols-[3cqw_1fr_1.6fr_12cqw_14cqw_14cqw] px-lessonCS-medium py-lessonCS-small 
-                text-lesson-small text-hint font-semibold border-b border-text/5">
+                <div className={`grid bg-hint/9 ${gridTemplateClass} px-lessonCS-medium py-lessonCS-small 
+                text-lesson-small text-hint font-semibold border-b border-text/5`}>
                     <p>#</p>
                     <div className="flex flex-row items-center gap-[0.8cqw]">
                         <p>{t("Lesson.Term")}</p>
@@ -407,7 +418,7 @@ function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) 
                             <VisibleIcon className={visibleIconClassName} onClick={handleToggleDefinitionVisibility} />}
                     </div>
                     <p>{t("Lesson.Status")}</p>
-                    <p>{t("Lesson.Coefficient")}</p>
+                    {hasDeadline && <p>{t("Lesson.Coefficient")}</p>}
                     <p>{t("Lesson.NextRepeat")}</p>
                 </div>
 
@@ -416,14 +427,15 @@ function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) 
                     const termVisible = visibleTerms[cardId] ?? isTermVisible;
                     const definitionVisible = visibleDefinitions[cardId] ?? isDefinitionVisible;
 
-                    const status = formateProgressStatus(cardWithProgress.progress.status, cardWithProgress.progress.percent);
+                    const status = cardWithProgress.progress.status;
+                    const deadlinePercent = cardWithProgress.progress.deadlineProgressPercent ?? 0;
 
                     const nextRepetitionAt = cardWithProgress.progress.nextRepetitionAt;
                     const isFutureRepetition = nextRepetitionAt ? new Date(nextRepetitionAt) > new Date() : false;
 
                     return (
-                        <div key={index} className="grid grid-cols-[3cqw_1fr_1.6fr_12cqw_14cqw_14cqw] items-center px-lessonCS-medium
-                     py-lessonCS-small border-b border-text/5 last:border-b-0">
+                        <div key={cardId ?? index} className={`grid ${gridTemplateClass} items-center px-lessonCS-medium
+                        py-lessonCS-small border-b border-text/5 last:border-b-0`}>
                             <p className="text-lesson-small text-hint">{index + 1}</p>
 
                             <div className="flex flex-col gap-[0.5cqw] py-[0.2cqw]">
@@ -498,6 +510,7 @@ function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) 
                                     </div>
                                 )}
                             </div>
+
                             <div>
                                 <span className={`text-lesson-small font-semibold py-lessonSS-small px-lessonSS-medium rounded-lesson-small
                                  ${STATUS_STYLE[status]}`}>
@@ -505,15 +518,19 @@ function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) 
                                 </span>
                             </div>
 
-                            <div className="flex flex-row items-center gap-lessonG-regular">
-                                <div className="w-[8cqw] h-[0.7cqw] rounded-full bg-text/10 overflow-hidden">
-                                    {cardWithProgress.progress.stability !== null && (
-                                        <div className={`h-full rounded-full ${PROGRESS_COLOR[status]}`}
-                                            style={{ width: `${cardWithProgress.progress.percent}%` }} />
-                                    )}
+                            {hasDeadline && (
+                                <div className="flex flex-row items-center gap-lessonG-regular">
+                                    <div className="w-[8cqw] h-[0.7cqw] rounded-full bg-text/10 overflow-hidden">
+                                        {cardWithProgress.progress.deadlineProgressPercent != null && (
+                                            <div
+                                                className={`h-full rounded-full ${PROGRESS_COLOR[status]}`}
+                                                style={{ width: `${deadlinePercent}%` }}
+                                            />
+                                        )}
+                                    </div>
+                                    <p className="text-lesson-small font-semibold">{deadlinePercent}%</p>
                                 </div>
-                                <p className="text-lesson-small font-semibold">{cardWithProgress.progress.percent}%</p>
-                            </div>
+                            )}
 
                             <p className={`text-lesson-small ${nextRepetitionAt ? isFutureRepetition ?
                                 "text-green-500 font-semibold" : "text-red-500 font-semibold" : "text-hint"}`}>
@@ -521,7 +538,7 @@ function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) 
                                     DateFormatter.toNearest(nextRepetitionAt) : "—"}
                             </p>
                         </div>
-                    )
+                    );
                 })}
 
                 {filtered.length === 0 && (
@@ -529,5 +546,5 @@ function CardsTable({ cardsWithProgress, lessonId, memorizationType }: CTProps) 
                 )}
             </div>
         </div>
-    )
+    );
 }

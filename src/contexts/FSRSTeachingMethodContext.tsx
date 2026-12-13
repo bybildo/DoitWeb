@@ -23,8 +23,8 @@ export function FSRSTeachingMethodsProvider({ children, contentType = "lesson" }
 
     const isCollection = contentType === "collection";
 
-    const { data: lessonSessionData } = useLessonFsrsCardsListLoader({ contentId: isCollection ? "" : id, isQuotaIgnored, });
-    const { data: collectionSessionData } = useCollectionFsrsCardsListLoader({ contentId: isCollection ? id : "", isQuotaIgnored, });
+    const { data: lessonSessionData } = useLessonFsrsCardsListLoader({ contentId: isCollection ? "" : id });
+    const { data: collectionSessionData } = useCollectionFsrsCardsListLoader({ contentId: isCollection ? id : ""});
 
     const sessionData = isCollection ? collectionSessionData : lessonSessionData;
     

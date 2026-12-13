@@ -38,12 +38,6 @@ export enum LessonSortType {
   Oldest = "Oldest",
 }
 
-export enum LearningMemorizationType {
-  Quick = "Quick",
-  Standard = "Standard",
-  Deep = "Deep",
-}
-
 export enum CardSideType {
   Term = "Term",
   Definition = "Definition",
@@ -152,12 +146,12 @@ export interface AiLessonGeneratorRequest {
 export interface CardForSearchResponse {
   card: CardResponse;
   hasStatistic?: boolean;
-  /** @format int32 */
-  progress?: number;
   /** @format date-time */
   due?: string;
   /** @format uuid */
   lessonId?: string | null;
+  /** @format int32 */
+  deadlineProgressPercent?: number | null;
 }
 
 export interface CardFsrsTeachingResponse {
@@ -175,7 +169,7 @@ export interface CardProgressResponse {
   /** @format date-time */
   nextRepetitionAt: string;
   /** @format int32 */
-  percent: number;
+  deadlineProgressPercent?: number | null;
 }
 
 export interface CardRequest {
@@ -221,7 +215,7 @@ export interface CollectionResponse {
   /** @minLength 1 */
   title: string;
   description: string | null;
-  masteryProgress: MasteryProgressPercentDto;
+  fsrsProgressPercent: FsrsProgressPercentDto;
   /** @format int32 */
   lessonCount: number;
   /** @format int32 */
@@ -250,6 +244,8 @@ export interface CollectionResponse {
   parentCollectionId: string | null;
   child: ShortCollectionResponse[] | null;
   lessons: LessonsShortListResponse[] | null;
+  /** @format date-time */
+  fsrsRecommendedTime?: string | null;
 }
 
 export interface CopyLessonRequest {
@@ -257,11 +253,27 @@ export interface CopyLessonRequest {
   lessonId?: string;
 }
 
+export interface DeadlineProgressPercentDto {
+  /** @format date */
+  deadline: string;
+  /** @format int32 */
+  progressPercent: number;
+}
+
 export interface DraftCard {
   term?: string | null;
   termImageUrl?: string | null;
   definition?: string | null;
   definitionImageUrl?: string | null;
+}
+
+export interface FsrsProgressPercentDto {
+  /** @format int32 */
+  fsrsReview: number;
+  /** @format int32 */
+  fsrsLearning: number;
+  /** @format int32 */
+  fsrsRelearning: number;
 }
 
 export interface FsrsSessionResponse {
@@ -319,10 +331,7 @@ export interface LessonResponse {
   teachingMethods: TeachingMethodsType[];
   /** @format date-time */
   createdAt: string;
-  /** @format int32 */
-  progress: number;
   tags: string[];
-  memorizationType: LearningMemorizationType;
   cards: CardWithProgressResponse[];
   isFavorite: boolean;
   isAuthor: boolean;
@@ -332,6 +341,13 @@ export interface LessonResponse {
   lessonImageUrl: string | null;
   /** @format date-time */
   lastRepetitionAt: string | null;
+  /** @format date-time */
+  fsrsRecommendedTime?: string | null;
+  fsrsProgressPercent?: FsrsProgressPercentDto;
+  deadlineProgressPercent?: DeadlineProgressPercentDto;
+  /** @format date */
+  deadlineDate?: string | null;
+  isEnergyIgnore?: boolean | null;
 }
 
 export interface LessonsShortListResponse {
@@ -349,23 +365,15 @@ export interface LessonsShortListResponse {
   updatedAt: string;
   /** @format date-time */
   openedAt?: string | null;
-  masteryProgressPercent?: MasteryProgressPercentDto;
   /** @format int32 */
   fsrsDueCount: number;
   /** @format int32 */
   fsrsNewCount: number;
   isHavePictures: boolean;
-}
-
-export interface MasteryProgressPercentDto {
-  /** @format int32 */
-  memorization?: number;
-  /** @format int32 */
-  fsrsReview?: number;
-  /** @format int32 */
-  fsrsLearning?: number;
-  /** @format int32 */
-  fsrsRelearning?: number;
+  fsrsProgressPercent?: FsrsProgressPercentDto;
+  deadlineProgressPercent?: DeadlineProgressPercentDto;
+  /** @format date */
+  deadlineDate?: string | null;
 }
 
 export interface MyUserInfoResponse {
@@ -518,7 +526,7 @@ export interface ShortCollectionResponse {
   isSubscribe: boolean;
   isAuthor?: boolean;
   privacyType?: PrivacyType;
-  masteryProgressPercent?: MasteryProgressPercentDto;
+  fsrsProgressPercent?: FsrsProgressPercentDto;
 }
 
 export interface ShortUserInfoResponse {
@@ -635,10 +643,13 @@ export interface UpdateFavoriteRequest {
   isFavorite: boolean;
 }
 
-export interface UpdateLearningMemorizationRequest {
+export interface UpdateLessonDeadlineRequest {
   /** @format uuid */
   lessonId: string;
-  memorizationType: LearningMemorizationType;
+  /** @format date */
+  deadline?: string | null;
+  /** @format boolean */
+  isEnergyIgnore?: boolean | null;
 }
 
 export interface UpdateLessonPasswordRequest {

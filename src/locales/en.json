@@ -178,6 +178,28 @@
             "Delete": "Delete lesson",
             "ConfirmDelete": "Click again to confirm",
             "RemoveLessonFromCollection": "Remove lesson from collection"
+        },
+        "LessonSettings": {
+            "Title": "Study Settings",
+            "Saving": "Saving...",
+            "Saved": "Saved",
+            "Error": "Failed to save",
+            "IgnoreEnergy": {
+                "Title": "Study without breaks",
+                "Description": "Hide rest reminders and daily limit notifications"
+            },
+            "Deadline": {
+                "Title": "Target Date",
+                "Description": "Set the date by which you need to know these words for sure",
+                "Clear": "Clear",
+                "DaysLeft": "{{count}} d.",
+                "Presets": {
+                    "Days3": "3 days",
+                    "Days7": "7 days",
+                    "Days14": "2 weeks",
+                    "Days30": "30 days"
+                }
+            }
         }
     },
     "AccessSettings": {
@@ -274,7 +296,7 @@
         "Title": "Import",
         "Soon": "Soon",
         "Methods": {
-            "Generate": "Generate a lesson with AI",
+            "Generate": "Generate a lessonf with AI",
             "Text": "Import from text",
             "File": "Import from file",
             "Quizlet": "Import from Quizlet"
@@ -330,24 +352,6 @@
             "AttachFile": "Attach a file",
             "FileTypeError": "Unsupported file type. Allowed: {{types}}",
             "FileSizeError": "File is too large. Max size is {{size}} MB."
-        }
-    },
-    "Memorization": {
-        "Title": "Memorization mode",
-        "Saving": "Saving...",
-        "Saved": "Saved",
-        "Error": "Couldn't save. Try again.",
-        "Quick": {
-            "Title": "Quick learning",
-            "Description": "Fewer repetitions, built for short-term memory — ideal for a quick refresh before a test."
-        },
-        "Standard": {
-            "Title": "Standard",
-            "Description": "The ideal balance between time spent and retention quality — best for most everyday lessons."
-        },
-        "Deep": {
-            "Title": "Deep mastery",
-            "Description": "Requires the most correct answers and reviews, but guarantees long-term retention of the hardest material."
         }
     },
     "Settings": {

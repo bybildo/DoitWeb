@@ -55,7 +55,6 @@ export default function CollectionPage() {
     const children = collection.child ?? [];
     const lessons = collection.lessons ?? [];
     const PrivacyIcon = privacyIcon(collection.privacyType);
-    const progress = collection.masteryProgress?.memorization ?? 0;
 
     const tagStyle = `text-lesson-small text-accent py-lessonSS-small px-lessonSS-medium gap-lessonG-regular
     rounded-lesson-small bg-accent/8 font-semibold select-none`;
@@ -131,7 +130,7 @@ export default function CollectionPage() {
                             <div className="shrink-0 mt-[1cqw]">
                                 <CircularProgressBar
                                     className="w-[10cqw] p-[0.6cqw]"
-                                    progress={progress}
+                                    fsrsProgress={collection?.fsrsProgressPercent}
                                     bgColor="#e5e7eb"
                                     fgColor="var(--color-accent)"
                                 />
