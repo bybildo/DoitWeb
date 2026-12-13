@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import AccountInformationSetting from "./AccountInformationSetting";
+import { FsrsSetting } from "./FsrsSettings";
 
 type SectionId =
-    | "account" | "privacy" | "learning" | "notifications"
+    | "account" | "privacy" | "fsrs" | "notifications"
     | "language" | "system" | "support";
 
 type SectionConfig = {
@@ -16,7 +17,7 @@ type SectionConfig = {
 const SECTIONS: SectionConfig[] = [
     { id: "account", labelKey: "Settings.Sections.Account.Label", descriptionKey: "Settings.Sections.Account.Description", Icon: PersonIcon },
     { id: "privacy", labelKey: "Settings.Sections.Privacy.Label", descriptionKey: "Settings.Sections.Privacy.Description", Icon: LockIcon },
-    { id: "learning", labelKey: "Settings.Sections.Learning.Label", descriptionKey: "Settings.Sections.Learning.Description", Icon: GraduationCapIcon },
+    { id: "fsrs", labelKey: "Settings.Sections.Fsrs.Label", descriptionKey: "Settings.Sections.Fsrs.Description", Icon: GraduationCapIcon },
     { id: "notifications", labelKey: "Settings.Sections.Notifications.Label", descriptionKey: "Settings.Sections.Notifications.Description", Icon: BellIcon },
     { id: "language", labelKey: "Settings.Sections.Language.Label", descriptionKey: "Settings.Sections.Language.Description", Icon: GlobeIcon },
     { id: "system", labelKey: "Settings.Sections.System.Label", descriptionKey: "Settings.Sections.System.Description", Icon: MonitorIcon },
@@ -69,7 +70,8 @@ export default function MenuSetingPage() {
 
                     <div className="flex-1 flex flex-col gap-lessonG-large">
                         {activeSection === "account" && <AccountInformationSetting />}
-                        {activeSection !== "account" && (
+                        {activeSection === "fsrs" && <FsrsSetting />}
+                        {activeSection !== "account" && activeSection !== "fsrs" && (
                             <div className="bg-primary rounded-lesson-large shadow-default p-lessonCS-large">
                                 <p className="text-lesson-default text-hint">
                                     {t("Settings.SectionPlaceholder")}

@@ -272,7 +272,6 @@ export interface FsrsSessionResponse {
 export interface GetFsrsCardsRequest {
   /** @format uuid */
   contentId: string;
-  isQuotaIgnored?: boolean;
 }
 
 export interface GetUserShortListRequest {
@@ -688,6 +687,14 @@ export interface UpdateUserAccessRequest {
   userIds?: string[] | null;
 }
 
+export interface UpdateUserSettingsRequest {
+  /** @format double */
+  dailyEnergy?: number | null;
+  isEnergyIgnoredAlways?: boolean | null;
+  isEnergyIgnoredToday?: boolean | null;
+  isShowNextSessionTime?: boolean | null;
+}
+
 export interface UpdateUsernameRequest {
   /**
    * @minLength 2
@@ -710,6 +717,16 @@ export interface UploadImageResponse {
   key: string;
   /** @minLength 1 */
   url: string;
+}
+
+export interface UserSettingsResponse {
+  /** @format double */
+  dailyEnergy: number;
+  /** @format double */
+  currentEnergy: number;
+  isEnergyIgnoredAlways: boolean;
+  isEnergyIgnoredToday: boolean;
+  isShowNextSessionTime: boolean;
 }
 
 export interface UsersAcessesResponse {

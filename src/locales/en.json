@@ -363,8 +363,8 @@
                 "Label": "Privacy Settings",
                 "Description": "Control who can see your content"
             },
-            "Learning": {
-                "Label": "Learning Preferences",
+            "Fsrs": {
+                "Label": "FSRS settings",
                 "Description": "Customize your learning experience"
             },
             "Notifications": {
@@ -405,6 +405,70 @@
                 "UsernameTooLong": "Username must be at most {{max}} characters long.",
                 "InvalidUsername": "Username can only contain English letters, numbers, and underscores (_).",
                 "UsernameAlreadyTaken": "Username {{username}} is already taken."
+            }
+        },
+        "FsrsSettings": {
+            "Title": "FSRS Spaced Repetition",
+            "Subtitle": "Configure your daily energy goal and session reminders. These settings apply exclusively to the FSRS mode.",
+            "EnergyExplanation": "Energy reflects your daily mental focus, not a restrictive currency. It helps pace your study load so you retain more without burning out from massive review queues.",
+            "TodayStudied": "Studied today: {{current}} / {{daily}} energy",
+            "TodayStudiedUnlimited": "Studied today: {{current}} energy",
+            "ShowNextSessionTime": "Show recommended time until next session",
+            "ShowNextSessionTimeHint": "Display a countdown or optimal time for your next FSRS review session.",
+            "IgnoreAlways": "Disable daily energy limit",
+            "IgnoreAlwaysHint": "Study without daily energy restrictions across all lessons and collections.",
+            "DailyEnergyLabel": "Daily energy goal",
+            "NewCardsBadge": "{{count}} new",
+            "DueCardsBadge": "{{count}} due",
+            "EstimatedTimeBadge": "{{min}}–{{max}} min",
+            "HelpToChooseButton": "Help me choose",
+            "Presets": {
+                "Title": {
+                    "1": "Light",
+                    "2": "Regular",
+                    "3": "Intensive",
+                    "4": "Sprint",
+                    "5": "Hardcore"
+                },
+                "Description": {
+                    "1": "When you only have 2–3 minutes to study while commuting or waiting in line. Great for gently maintaining your vocabulary.",
+                    "2": "The perfect balance for daily progress. Lets you steadily learn new material and review past cards without building up a backlog.",
+                    "3": "For a systematic approach to learning a language or course. Requires daily consistency — missing just 2–3 days will create a noticeable review backlog.",
+                    "4": "Best used before an exam, deadline, or interview. Keep in mind: after 3–4 days, most of your energy will go toward reviewing what you've already covered.",
+                    "5": "A short-term mode for quickly diving into a large amount of material. Over the long run, it puts a heavy strain on your memory, so it's best used for only a few days."
+                }
+            },
+            "HelpToChoose": {
+                "Title": "Find your optimal daily energy",
+                "Subtitle": "Answer 3 quick questions about your schedule so we can recommend a comfortable pace.",
+                "Back": "Back",
+                "Skip": "Skip for now",
+                "Decline": "No, keep current",
+                "Confirm": "Apply {{energy}} energy",
+                "ContinueOnboarding": "Start with {{energy}} energy",
+                "ResultBadge": "Recommended pace",
+                "ResultTitle": "{{preset}} — {{energy}} energy / day",
+                "ResultDescription": "Tailored to your schedule so you can stay consistent without getting overwhelmed by reviews.",
+                "NextSessionTimerOn": "Next session timer: enabled for multi-session pacing",
+                "NextSessionTimerOff": "Next session timer: disabled to fit your once-a-day schedule",
+                "Q1": {
+                    "Question": "Think about a typical busy weekday — how much uninterrupted time can you realistically dedicate to studying?",
+                    "A1": "2–4 minutes — just quick review bursts while commuting or waiting in line",
+                    "A2": "5–10 minutes — a short, consistent daily habit during a coffee break",
+                    "A3": "15–25 minutes — a dedicated study block with full focus",
+                    "A4": "30+ minutes — deep, intensive study sessions every day"
+                },
+                "Q2": {
+                    "Question": "How many times a day do you plan to open the app?",
+                    "A1": "Once a day",
+                    "A2": "2–3 short sessions throughout the day"
+                },
+                "Q3": {
+                    "Question": "What is your main learning priority right now?",
+                    "A1": "Keep knowledge fresh — steadily lock words into long-term memory without rushing",
+                    "A2": "Grow my vocabulary — actively learn new words every day alongside regular reviews",
+                    "A3": "Cram for an upcoming deadline — quickly absorb a lot of material for an exam or interview"
+                }
             }
         }
     },
@@ -581,5 +645,20 @@
         "ByLink": "By link",
         "ByPassword": "By password",
         "ByUsername": "By username"
+    },
+    "Common": {
+        "SaveChanges": "Save changes",
+        "Saving": "Saving...",
+        "Cancel": "Cancel",
+        "Save": "Save",
+        "Close": "Close",
+        "Delete": "Delete",
+        "Confirm": "Confirm",
+        "Edit": "Edit",
+        "Copy": "Copy",
+        "Copied": "Copied",
+        "Loading": "Loading...",
+        "Error": "An error occurred. Please try again.",
+        "Success": "Success"
     }
 }

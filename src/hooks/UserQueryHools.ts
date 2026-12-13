@@ -1,4 +1,4 @@
-import { getMyUserInfoAsync, getUserInfoAsync, updateNameAsync, updateUserImageAsync, updateUsernameAsync } from "@api/userApi";
+import { getMyUserInfoAsync, getUserInfoAsync, getUserSettings, updateNameAsync, updateUserImageAsync, updateUsernameAsync, updateUserSettings } from "@api/userApi";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export function useMyUserInfoLoader() {
@@ -69,4 +69,30 @@ export function useGetUserInfoAsync(userId: string) {
         refetchOnWindowFocus: false,
         refetchOnReconnect: false,
     });
+}
+
+export function useGetUserSettingsAsync() {
+  return useQuery({
+      queryKey: ['users', 'settings'],
+      queryFn: () => getUserSettings(),
+      retry: false,
+      staleTime: Infinity,
+      gcTime: 1000 * 60 * 10,
+      refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
+  });
+}
+
+export function useUpdateUserSettings(addError: (error: string) => void) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+      mutationFn: updateUserSettings,
+      onSuccess: () => {
+        queryClient.invalidateQueries({ queryKey: ['users', 'settings'] });
+      },
+      onError: (error) => {
+        addError(error.message);
+      }
+  });
 }
