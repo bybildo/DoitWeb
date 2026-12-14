@@ -1,16 +1,18 @@
-import type { ShortUserInfoResponse } from "@api/dtos";
+import type { EntryUserInfoResponse } from "@api/dtos";
 import type { InformationOutput } from "@app-types/types";
 import { useErrorBuilder, useSuccessBuilder } from "@hooks/InformationOutput";
-import { createContext, useContext, useState} from "react";
+import { createContext, useContext, useState } from "react";
 
 export function GlobalProvider({ children }: any) {
-    const {addError, removeError, allErrors} = useErrorBuilder();
-    const {addSuccess, removeSuccess, allSuccesses} = useSuccessBuilder();
-    const [userShortInfo, setUserShortInfo] = useState<ShortUserInfoResponse | null>(null);
+    const { addError, removeError, allErrors } = useErrorBuilder();
+    const { addSuccess, removeSuccess, allSuccesses } = useSuccessBuilder();
+    const [userEntryInfo, setUserEntryInfo] = useState<EntryUserInfoResponse | null>(null);
     const [isServerOffline, setIsServerOffline] = useState(false);
+    const [isEnergyUpdate, setIsEnergyUpdate] = useState(false);
 
     return (
-        <GlobalContext.Provider value={{allErrors, addError, removeError, allSuccesses, addSuccess, removeSuccess, userShortInfo, setUserShortInfo, isServerOffline, setIsServerOffline}}>
+        <GlobalContext.Provider value={{ allErrors, addError, removeError, allSuccesses, addSuccess, removeSuccess, userEntryInfo,
+         setUserEntryInfo, isServerOffline, setIsServerOffline, isEnergyUpdate, setIsEnergyUpdate }}>
             {children}
         </GlobalContext.Provider>
     );
@@ -30,8 +32,11 @@ type GlobalContextType = {
     isServerOffline: boolean;
     setIsServerOffline: (v: boolean) => void;
 
-    userShortInfo: ShortUserInfoResponse | null;
-    setUserShortInfo: (v: ShortUserInfoResponse | null) => void;
+    isEnergyUpdate: boolean;
+    setIsEnergyUpdate: (v: boolean) => void;
+
+    userEntryInfo: EntryUserInfoResponse | null;
+    setUserEntryInfo: (v: EntryUserInfoResponse | null) => void;
 };
 
 export const useGlobalBuild = () => {

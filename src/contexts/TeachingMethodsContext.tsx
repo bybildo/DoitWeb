@@ -10,6 +10,7 @@ import { useCardsListLoader as useCollectionCardsListLoader } from "@hooks/Colle
 import { shuffle } from "@utils/Shuffle";
 import { createContext, useContext, useEffect, useState } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { useGlobalBuild } from "./GlobalContext";
 
 export const TypeOptions = {
     Term: "term",
@@ -24,8 +25,10 @@ type ProviderProps = {
 };
 
 export function TeachingMethodsProvider({ children, contentType = "lesson" }: ProviderProps) {
-   const navigate = useNavigate();
+    const navigate = useNavigate();
     const { id } = useParams();
+
+    const { setIsEnergyUpdate } = useGlobalBuild();
 
     const [searchParams, setSearchParams] = useSearchParams();
     const type = searchParams.get("type");
@@ -135,7 +138,11 @@ export function TeachingMethodsProvider({ children, contentType = "lesson" }: Pr
     }
 
     async function save(newStatistics: UpdateCardStatisticsRequest): Promise<boolean> {
-        return await updateCard(newStatistics);
+        const isSuccess = await updateCard(newStatistics);
+
+        setIsEnergyUpdate(true);
+
+        return isSuccess;
     }
 
     return (

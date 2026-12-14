@@ -207,7 +207,7 @@ export default function LessonPage() {
                         <p className="textlesson-default font-normal text-hint">{t("Lesson.ListOfCardsDescription")}</p>
                     </div>
 
-                    <CardsTable cardsWithProgress={lesson?.cards} lessonId={lesson.id} сurrentDeadline={lesson?.deadlineDate} isEnergyIgnore={lesson?.isEnergyIgnore}/>
+                    <CardsTable cardsWithProgress={lesson?.cards} lessonId={lesson.id} сurrentDeadline={lesson?.deadlineDate} isEnergyIgnore={lesson?.isEnergyIgnore} />
                 </div>
             </div>
         </div >
@@ -254,6 +254,8 @@ type CTProps = {
     isEnergyIgnore?: boolean | null;
 }
 
+type FilterTab = "all" | "due" | CardProgressStatusType;
+
 function CardsTable({ cardsWithProgress, lessonId, сurrentDeadline, isEnergyIgnore }: CTProps) {
     const [query, setQuery] = useState("");
     const [isMemorizationOpen, setIsMemorizationOpen] = useState(false);
@@ -263,7 +265,7 @@ function CardsTable({ cardsWithProgress, lessonId, сurrentDeadline, isEnergyIgn
     const [visibleTerms, setVisibleTerms] = useState<Record<string, boolean>>({});
     const [visibleDefinitions, setVisibleDefinitions] = useState<Record<string, boolean>>({});
 
-    const [activeTab, setActiveTab] = useState<"all" | CardProgressStatusType>("all");
+    const [activeTab, setActiveTab] = useState<FilterTab>("all");
     const { t } = useTranslation();
 
     const hasDeadline = useMemo(
@@ -273,6 +275,7 @@ function CardsTable({ cardsWithProgress, lessonId, сurrentDeadline, isEnergyIgn
 
     const counts = useMemo(() => ({
         all: cardsWithProgress.length,
+        due: cardsWithProgress.filter(isCardDueNow).length,
         new: cardsWithProgress.filter(c => c.progress.status === CardProgressStatusType.New).length,
         learning: cardsWithProgress.filter(c => c.progress.status === CardProgressStatusType.Learning).length,
         relearning: cardsWithProgress.filter(c => c.progress.status === CardProgressStatusType.Relearning).length,
@@ -280,15 +283,20 @@ function CardsTable({ cardsWithProgress, lessonId, сurrentDeadline, isEnergyIgn
     }), [cardsWithProgress]);
 
     const filtered = useMemo(() => cardsWithProgress
-        .filter(c => activeTab === "all" || c.progress.status === activeTab)
+        .filter(c => {
+            if (activeTab === "all") return true;
+            if (activeTab === "due") return isCardDueNow(c);
+            return c.progress.status === activeTab;
+        })
         .filter(c => query === "" ||
             c.card?.term?.toLowerCase().includes(query.toLowerCase()) ||
             c.card?.definition?.toLowerCase().includes(query.toLowerCase())
         ),
         [cardsWithProgress, activeTab, query]);
 
-    const tabs: { key: "all" | CardProgressStatusType; isEnabled: boolean; label: string }[] = [
+    const tabs: { key: FilterTab; isEnabled: boolean; label: string }[] = [
         { key: "all", isEnabled: true, label: `${t("Lesson.All")} · ${counts.all}` },
+        { key: "due", isEnabled: counts.due > 0, label: `${t("Lesson.Due")} · ${counts.due}` },
         { key: CardProgressStatusType.Learning, isEnabled: counts.learning > 0, label: `${t("Lesson.Learning")} · ${counts.learning}` },
         { key: CardProgressStatusType.Relearning, isEnabled: counts.relearning > 0, label: `${t("Lesson.Relearning")} · ${counts.relearning}` },
         { key: CardProgressStatusType.Review, isEnabled: counts.review > 0, label: `${t("Lesson.Review")} · ${counts.review}` },
@@ -297,6 +305,11 @@ function CardsTable({ cardsWithProgress, lessonId, сurrentDeadline, isEnergyIgn
 
     const [imageSize, setImageSize] = useState<"small" | "medium" | "large" | "full">("small");
 
+    function isCardDueNow(cardWithProgress: CardWithProgressResponse): boolean {
+        const { status, nextRepetitionAt } = cardWithProgress.progress;
+        if (status === CardProgressStatusType.New || !nextRepetitionAt) return false;
+        return new Date(nextRepetitionAt) <= new Date();
+    }
     const handleImageLeftClick = () => {
         setImageSize(prev => {
             if (prev === "small") return "medium";

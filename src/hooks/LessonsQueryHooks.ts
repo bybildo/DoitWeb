@@ -11,7 +11,7 @@ export function useMyLessonShortListLoader(limit: number | null = null) {
         queryFn: () => getMyLessonsShortListAsync(limit),
 
         retry: false,                       // Кількість повторних спроб якщо сервер кидає помику
-        staleTime: 0,                       // Скільки мілісекунд дані вважаються "свіжими". Infinity - до перезавантаження сторінки
+        staleTime: 1000 * 60 * 5,           // Скільки мілісекунд дані вважаються "свіжими". Infinity - до перезавантаження сторінки
         gcTime: 1000 * 60 * 10,             // Скільки мілісекунд зберігається кеш
         placeholderData: keepPreviousData,  // Заванатження кешу до повторного запиту 
         refetchOnWindowFocus: false,        // При переміщенні між вікнами не виконується повторний запит
@@ -25,7 +25,7 @@ export function useMyLessonDraftShortListLoader(limit: number | null = null) {
         queryFn: () => getMyLessonsDraftShortListAsync(limit),
 
         retry: false,
-        staleTime: 0,
+        staleTime: 1000 * 60 * 5,
         gcTime: 1000 * 60 * 10,
         refetchOnWindowFocus: false,
         refetchOnReconnect: false,
@@ -38,7 +38,7 @@ export function useProfileShortListLoader(request: GetUserShortListRequest) {
         queryFn: () => getUserLessonShortListAsync(request),
 
         retry: false,
-        staleTime: 0,
+        staleTime: 1000 * 60 * 5,
         gcTime: 1000 * 60 * 10,
         placeholderData: keepPreviousData,
         refetchOnWindowFocus: false,
@@ -52,7 +52,7 @@ export function useFavoriteLessonShortListLoader(limit: number | null = null) {
         queryFn: () => getFavoriteLessonsShortListAsync(limit),
 
         retry: false,
-        staleTime: 0,
+        staleTime: 1000 * 60 * 5,
         gcTime: 1000 * 60 * 10,
         placeholderData: keepPreviousData,
         refetchOnWindowFocus: false,
@@ -66,7 +66,7 @@ export function useLatestLessonShortListLoader(limit: number | null = null) {
         queryFn: () => getLatestLessonsShortListAsync(limit),
 
         retry: false,
-        staleTime: 0,
+        staleTime: 1000 * 60 * 5,
         gcTime: 1000 * 60 * 10,
         placeholderData: keepPreviousData,
         refetchOnWindowFocus: false,
@@ -80,7 +80,7 @@ export function useAllPopularLessonsShortListLoader(limit: number | null = null)
         queryFn: () => getAllPopularShortListAsync(limit),
 
         retry: false,
-        staleTime: 0,
+        staleTime: 1000 * 60 * 10,
         gcTime: 1000 * 60 * 10,
         placeholderData: keepPreviousData,
         refetchOnWindowFocus: false,
@@ -94,7 +94,7 @@ export function useWeekPopularLessonsShortListLoader(limit: number | null = null
         queryFn: () => getWeekPopularShortListAsync(limit),
 
         retry: false,
-        staleTime: 0,
+        staleTime: 1000 * 60 * 10,
         gcTime: 1000 * 60 * 10,
         placeholderData: keepPreviousData,
         refetchOnWindowFocus: false,
@@ -108,8 +108,8 @@ export function useCreateLesson(addError: (message: string) => void) {
     return useMutation({
         mutationFn: createLessonAsync,
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['lessons', 'shortList'] }); 
-            queryClient.invalidateQueries({queryKey: ["search", "lessons"],});
+            queryClient.invalidateQueries({ queryKey: ['lessons', 'shortList'] });
+            queryClient.invalidateQueries({ queryKey: ["search", "lessons"], });
         },
 
         onError: (error) => {
@@ -126,7 +126,7 @@ export function useUpdateLesson(id: string, addError: (message: string) => void)
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['lessons', 'shortList'] });
             queryClient.invalidateQueries({ queryKey: ['lessons', id] });
-            queryClient.invalidateQueries({queryKey: ["search", "lessons"],});
+            queryClient.invalidateQueries({ queryKey: ["search", "lessons"], });
         },
 
         onError: (error) => {
@@ -143,7 +143,7 @@ export function useDeleteLesson(id: string, addError: (message: string) => void)
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['lessons', 'shortList'] });
             queryClient.invalidateQueries({ queryKey: ['lessons', id] });
-            queryClient.invalidateQueries({queryKey: ["search", "lessons"],});
+            queryClient.invalidateQueries({ queryKey: ["search", "lessons"], });
         },
 
         onError: (error) => {
@@ -167,7 +167,7 @@ export function useUpdateLessonImage(addError: (message: string) => void) {
                 queryKey: ['lessons', variables.lessonId],
             });
 
-            queryClient.invalidateQueries({queryKey: ["search", "lessons"],});
+            queryClient.invalidateQueries({ queryKey: ["search", "lessons"], });
         },
 
         onError: (error) => {
@@ -183,7 +183,7 @@ export function useUpdateCardsAudio(addError: (message: string) => void) {
         mutationFn: updateCardsAudioAsync,
 
         onSuccess: (_, variables) => {
-            queryClient.invalidateQueries({queryKey: ['lessons', variables.lessonId]});
+            queryClient.invalidateQueries({ queryKey: ['lessons', variables.lessonId] });
         },
 
         onError: (error) => {
@@ -222,7 +222,7 @@ export function useCardsListLoader(lessonId: string) {
 
 export function useFsrsCardsListLoader(request: GetFsrsCardsRequest) {
     return useQuery({
-        queryKey: ["fsrs-cards", request.contentId], 
+        queryKey: ["fsrs-cards", request.contentId],
         queryFn: () => getFsrsCardsListAsync(request),
 
         enabled: !!request.contentId,
@@ -289,7 +289,7 @@ export function useLessonsDraftLoader(id: string, enabled: boolean) {
         queryKey: ['lessonsDrafts', id],
         queryFn: () => getLessonDraftAsync(id),
 
-        staleTime: 0,
+        staleTime: 1000 * 60 * 5,
         gcTime: 0,
 
         enabled: enabled,
@@ -330,7 +330,7 @@ export function useCopyLesson(addError: (message: string) => void) {
                 queryKey: ['lessons', 'shortList'],
             });
 
-            queryClient.invalidateQueries({queryKey: ["search", "lessons"],});
+            queryClient.invalidateQueries({ queryKey: ["search", "lessons"], });
         },
 
         onError: (error) => {

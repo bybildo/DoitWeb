@@ -14,7 +14,7 @@ function App() {
     const { i18n } = useTranslation();
     const { data: shortUserInfo, isLoading, isSuccess, isError, error } = useAuthCheck();
 
-    const { setUserShortInfo, setIsServerOffline, addError } = useGlobalBuild();
+    const { setUserEntryInfo: setUserShortInfo, setIsServerOffline, addError } = useGlobalBuild();
 
     useEffect(() => {
         if (isSuccess && shortUserInfo)

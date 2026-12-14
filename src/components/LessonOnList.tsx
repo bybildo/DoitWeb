@@ -4,7 +4,7 @@ import CardsIcon from "./icons/cards";
 import type { LessonsShortListResponse } from "@api/dtos";
 import ImageIcon from "./icons/image";
 import { DateFormatter } from "@utils/DateFormatter";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import CollectionItemToolbar from "./CollectionItemToolbar";
 import { DotsIcon } from "./CardsToolbar";
 
@@ -16,16 +16,58 @@ type Props = {
     onCollectionDelete?: () => void;
 };
 
-export default function LessonOnList({ className = "", onCollectionDelete, lessonsList, type = "lesson", orientation = "vertical" }: Props) {
+export default function LessonOnList({
+    className = "",
+    onCollectionDelete,
+    lessonsList,
+    type = "lesson",
+    orientation = "vertical",
+}: Props) {
     const { t } = useTranslation();
     const navigate = useNavigate();
 
     const [isToolbarOpen, setIsToolbarOpen] = useState(false);
+    const [isProgressHovered, setIsProgressHovered] = useState(false);
 
     const total = lessonsList.cardsCount ?? 0;
-    const fresh = total > 0 ? Math.min(100, Math.round((lessonsList.fsrsNewCount ?? 0) / total * 100)) : 0;
-    const inProgress = total > 0 ? Math.min(100 - fresh, Math.round((lessonsList.fsrsDueCount ?? 0) / total * 100)) : 0;
-    const mastered = total > 0 ? Math.max(0, 100 - fresh - inProgress) : 0;
+
+    // FSRS відсотки з DTO (зелені = Review, сині = Learning + Relearning)
+    const fsrs = lessonsList.fsrsProgressPercent;
+    const mastered = Math.max(0, Math.min(100, fsrs?.fsrsReview ?? 0));
+    const inProgress = Math.max(
+        0,
+        Math.min(100 - mastered, (fsrs?.fsrsLearning ?? 0) + (fsrs?.fsrsRelearning ?? 0))
+    );
+    const hasFsrsData = type === "lesson" && fsrs != null && (mastered > 0 || inProgress > 0 || total > 0);
+
+    // Дедлайн
+    const deadlineData = type === "lesson" ? lessonsList.deadlineProgressPercent : undefined;
+    const hasDeadline = deadlineData != null;
+    const deadlinePercent = Math.max(0, Math.min(100, deadlineData?.progressPercent ?? 0));
+
+    // Чи показувати блок прогресу взагалі
+    const showProgressBlock = type === "lesson" && (hasDeadline || (fsrs != null && total > 0));
+    const showFsrsView = !hasDeadline || isProgressHovered;
+
+    // Розрахунок днів до дедлайну
+    const deadlineInfo = useMemo(() => {
+        const rawDate = lessonsList.deadlineDate ?? deadlineData?.deadline;
+        if (!rawDate || type !== "lesson") return null;
+
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        const target = new Date(rawDate);
+        target.setHours(0, 0, 0, 0);
+
+        const diffDays = Math.round((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+        const isUrgent = diffDays <= 3;
+
+        return {
+            label: DateFormatter.toNearest(rawDate),
+            isUrgent,
+        };
+    }, [lessonsList.deadlineDate, deadlineData?.deadline, type]);
 
     const dueCount = type === "lesson" ? (lessonsList.fsrsDueCount ?? 0) : 0;
     const newCount = type === "lesson" ? (lessonsList.fsrsNewCount ?? 0) : 0;
@@ -39,13 +81,59 @@ export default function LessonOnList({ className = "", onCollectionDelete, lesso
         navigate(`/drafts/${lessonsList.id}`);
     }
 
-    const onClick = type === "lesson" ? handleLessonClick : handleDraftClick;
+    const progressSection = showProgressBlock && (
+        <div
+            onMouseEnter={() => hasDeadline && setIsProgressHovered(true)}
+            onMouseLeave={() => hasDeadline && setIsProgressHovered(false)}
+            className="flex flex-col gap-[4px]"
+        >
+            <div className="flex flex-row items-center justify-between gap-[6px]">
+                <div className="flex items-center gap-[5px] min-w-0">
+                    <p className="text-[12px] leading-none text-text/60  min-w-0">
+                        {hasDeadline && !showFsrsView
+                            ? t("Collection.Target")
+                            : t("Collection.Progress")}:
+                        {deadlineInfo  && !showFsrsView && (
+                            <span
+                                className={`ml-[5px] ${deadlineInfo.isUrgent
+                                        ? "text-error/85 font-semibold"
+                                        : "text-text/60"
+                                    }`}
+                            >
+                                {deadlineInfo.label}
+                            </span>
+                        )}
+                    </p>
+                </div>
 
-    const progressBar = (
-        <div className="flex flex-row w-full h-[6px] gap-[2px] rounded-full overflow-hidden bg-hint/20">
-            {mastered > 0 && <div className="h-full bg-emerald-500" style={{ width: `${mastered}%` }} />}
-            {inProgress > 0 && <div className="h-full bg-accent" style={{ width: `${inProgress}%` }} />}
-            {fresh > 0 && <div className="h-full bg-hint/40" style={{ width: `${fresh}%` }} />}
+                <span className="text-[12px] text-text/60 tabular-nums shrink-0">
+                    {showFsrsView ? `${mastered}%` : `${deadlinePercent}%`}
+                </span>
+            </div>
+
+            {showFsrsView ? (
+                <div className="flex flex-row w-full h-[6px] gap-[2px] rounded-full overflow-hidden bg-hint/20">
+                    {mastered > 0 && (
+                        <div
+                            className="h-full bg-emerald-500 transition-all duration-300"
+                            style={{ width: `${mastered}%` }}
+                        />
+                    )}
+                    {inProgress > 0 && (
+                        <div
+                            className="h-full bg-accent transition-all duration-300"
+                            style={{ width: `${inProgress}%` }}
+                        />
+                    )}
+                </div>
+            ) : (
+                <div className="flex flex-row w-full h-[6px] rounded-full overflow-hidden bg-hint/20">
+                    <div
+                        className="h-full bg-emerald-500 transition-all duration-300"
+                        style={{ width: `${deadlinePercent}%` }}
+                    />
+                </div>
+            )}
         </div>
     );
 
@@ -70,7 +158,7 @@ export default function LessonOnList({ className = "", onCollectionDelete, lesso
         return (
             <div
                 className={`group relative select-none card-style w-full h-[136px] p-0 cursor-pointer flex flex-row ${className}`}
-                onClick={onClick}>
+                onClick={type === "lesson" ? handleLessonClick : handleDraftClick}>
                 <div className="relative w-[200px] shrink-0 bg-blue-950 overflow-hidden rounded-l-[inherit]">
                     {lessonsList.imageUrl && (
                         <img
@@ -117,10 +205,7 @@ export default function LessonOnList({ className = "", onCollectionDelete, lesso
                     </div>
 
                     <div className="flex flex-col gap-homeGap-small">
-                        <div className="flex flex-col gap-[4px]">
-                            <p className="text-[12px] text-text/60">{t("Collection.Progress")}</p>
-                            {progressBar}
-                        </div>
+                        {progressSection}
 
                         <div className="flex flex-row items-center justify-between gap-homeGap-small">
                             <div className="flex flex-row items-center gap-[5px] min-w-0">
@@ -140,7 +225,7 @@ export default function LessonOnList({ className = "", onCollectionDelete, lesso
     return (
         <div
             className={`relative select-none card-style min-w-[300px] flex flex-col p-0 overflow-hidden cursor-pointer ${className}`}
-            onClick={onClick}>
+            onClick={type === "lesson" ? handleLessonClick : handleDraftClick}>
             <div className="relative flex justify-end items-start p-cardSpacing-small bg-blue-950 overflow-hidden h-[135px] shrink-0">
                 {lessonsList.imageUrl && (
                     <img
@@ -158,12 +243,7 @@ export default function LessonOnList({ className = "", onCollectionDelete, lesso
             <div className="flex-1 flex flex-col justify-between gap-homeGap-small p-5">
                 <p className="text-home-title truncate">{lessonsList.title}</p>
 
-                <div className="flex flex-col gap-[4px]">
-                    <div className="flex flex-row justify-between">
-                        <p className="text-[12px] text-text/60">{t("Collection.Progress")}:</p>
-                    </div>
-                    {progressBar}
-                </div>
+                {progressSection}
 
                 <div className="flex flex-row items-center justify-between">
                     <div className="flex flex-row items-center gap-[5px]">

@@ -1,9 +1,22 @@
 import SiteCap from "@components/SiteCap";
+import { useGlobalBuild } from "@contexts/GlobalContext";
+import { useInvalidateAuth } from "@hooks/AuthQueryHooks";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
 import { Outlet } from "react-router-dom";
 
 export default function HomeCapLayout() {
+    const queryClient = useQueryClient();
+    const { userEntryInfo, isEnergyUpdate, setIsEnergyUpdate } = useGlobalBuild();
+
+    useEffect(() => {
+        if (userEntryInfo == null || userEntryInfo.currentEnergy == null || !isEnergyUpdate) return;
+
+        setIsEnergyUpdate(false);
+        useInvalidateAuth();
+    }, [isEnergyUpdate, setIsEnergyUpdate, queryClient]);
+
     const [headerOffset, setHeaderOffset] = useState(0);
 
     useEffect(() => {

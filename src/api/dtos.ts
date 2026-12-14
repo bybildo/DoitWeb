@@ -267,6 +267,20 @@ export interface DraftCard {
   definitionImageUrl?: string | null;
 }
 
+export interface EntryUserInfoResponse {
+  /** @format uuid */
+  id: string;
+  /** @minLength 1 */
+  name: string;
+  /** @format int32 */
+  streak: number;
+  pictureUrl?: string | null;
+  /** @format double */
+  maxEnergy?: number | null;
+  /** @format double */
+  currentEnergy?: number | null;
+}
+
 export interface FsrsProgressPercentDto {
   /** @format int32 */
   fsrsReview: number;
@@ -347,7 +361,7 @@ export interface LessonResponse {
   deadlineProgressPercent?: DeadlineProgressPercentDto;
   /** @format date */
   deadlineDate?: string | null;
-  isEnergyIgnore?: boolean | null;
+  isEnergyIgnore?: boolean;
 }
 
 export interface LessonsShortListResponse {
@@ -643,15 +657,6 @@ export interface UpdateFavoriteRequest {
   isFavorite: boolean;
 }
 
-export interface UpdateLessonDeadlineRequest {
-  /** @format uuid */
-  lessonId: string;
-  /** @format date */
-  deadline?: string | null;
-  /** @format boolean */
-  isEnergyIgnore?: boolean | null;
-}
-
 export interface UpdateLessonPasswordRequest {
   /**
    * @minLength 1
@@ -696,6 +701,14 @@ export interface UpdateNameRequest {
 
 export interface UpdateUserAccessRequest {
   userIds?: string[] | null;
+}
+
+export interface UpdateUserLessonSettingsRequest {
+  /** @format uuid */
+  lessonId: string;
+  /** @format date */
+  deadline?: string | null;
+  isEnergyIgnore?: boolean | null;
 }
 
 export interface UpdateUserSettingsRequest {

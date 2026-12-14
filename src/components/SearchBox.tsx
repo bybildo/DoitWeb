@@ -205,7 +205,7 @@ export default function SearchBox({ className = "" }: Props) {
                             {has("collections") && <CollectionsSection query={collectionsQuery} />}
                             {has("topics") && <TopicsSection query={topicsQuery} />}
                             {has("tags") && <TagsSection query={tagsQuery} />}
-                            {has("users") && <UsersSection query={usersQuery} />}
+                            {has("users") && <UsersSection query={usersQuery} onUserClick={() => setIsOpen(false)} />}
                             {has("collocations") && <CollocationsSection query={collocationsQuery} />}
                         </div>
                     )}
@@ -382,7 +382,7 @@ function TagsSection({ query }: { query: ReturnType<typeof useSearchTags> }) {
     );
 }
 
-function UsersSection({ query }: { query: ReturnType<typeof useSearchUsers> }) {
+function UsersSection({ query, onUserClick }: { query: ReturnType<typeof useSearchUsers>; onUserClick: () => void; }) {
     const { t } = useTranslation();
     const navigate = useNavigate();
     const users = query.data ?? [];
@@ -397,7 +397,10 @@ function UsersSection({ query }: { query: ReturnType<typeof useSearchUsers> }) {
                     {users.map((user: ShortUserInfoResponse) => (
                         <div
                             key={user.username}
-                            onClick={() => navigate(`/profile/${user.username}`)}
+                            onClick={() => {
+                                onUserClick();
+                                navigate(`/profile/${user.id}`);
+                            }}
                             className="flex items-center gap-cardSpacing-small rounded-large border border-hint/12 p-cardSpacing-small
                             hover:border-accent/30 hover:bg-accent/[0.03] transition-colors cursor-pointer"
                         >

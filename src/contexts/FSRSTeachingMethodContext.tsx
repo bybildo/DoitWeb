@@ -4,6 +4,7 @@ import { CardSideType, type CardFsrsTeachingResponse, type CardResponse, type Up
 import { useFsrsCardsListLoader as useLessonFsrsCardsListLoader, useFsrsCardStatisticsUpdate } from "@hooks/LessonsQueryHooks";
 import { useFsrsCardsListLoader as useCollectionFsrsCardsListLoader } from "@hooks/CollectionQueryHooks";
 import { shuffle } from "@utils/Shuffle";
+import { useGlobalBuild } from "./GlobalContext";
 
 export const FSRSTeachingMethodContext = createContext<FSRSTeachingMethodContextType | null>(null);
 
@@ -15,7 +16,8 @@ type FSRSProviderProps = {
 export function FSRSTeachingMethodsProvider({ children, contentType = "lesson" }: FSRSProviderProps) {
     const navigate = useNavigate();
     const { id } = useParams();
-    const [isQuotaIgnored, setIsQuotaIgnored] = useState(false);
+
+    const { setIsEnergyUpdate } = useGlobalBuild();
 
     if (!id) {
         throw new Error("FSRSTeachingMethodsProvider must be used within a route with id");
@@ -24,10 +26,10 @@ export function FSRSTeachingMethodsProvider({ children, contentType = "lesson" }
     const isCollection = contentType === "collection";
 
     const { data: lessonSessionData } = useLessonFsrsCardsListLoader({ contentId: isCollection ? "" : id });
-    const { data: collectionSessionData } = useCollectionFsrsCardsListLoader({ contentId: isCollection ? id : ""});
+    const { data: collectionSessionData } = useCollectionFsrsCardsListLoader({ contentId: isCollection ? id : "" });
 
     const sessionData = isCollection ? collectionSessionData : lessonSessionData;
-    
+
     const { mutateAsync: updateCard } = useFsrsCardStatisticsUpdate(id);
 
     const fsrsCardsResponse = sessionData?.queue;
@@ -61,12 +63,16 @@ export function FSRSTeachingMethodsProvider({ children, contentType = "lesson" }
     }
 
     async function save(newStatistics: UpdateCardStatisticsRequest): Promise<boolean> {
-        return await updateCard(newStatistics);
+        const isSuccess = await updateCard(newStatistics);
+
+        setIsEnergyUpdate(true);
+
+        return isSuccess;
     }
 
     return (
         <FSRSTeachingMethodContext.Provider value={{
-            fsrsCardsResponse, cards, currentIndex, setCurrentCardIndex, save, getOptionCardsSet, setIsQuotaIgnored
+            fsrsCardsResponse, cards, currentIndex, setCurrentCardIndex, save, getOptionCardsSet
         }}>
             <div className="absolute ml-[1vw] mt-[0.5vw] flex items-baseline text-[26px] select-none">
                 <>
@@ -91,7 +97,6 @@ type FSRSTeachingMethodContextType = {
     setCurrentCardIndex: (index: number | ((prev: number) => number)) => void
     save: (newStatistics: UpdateCardStatisticsRequest) => Promise<boolean>
     getOptionCardsSet: (length: number) => { card: CardResponse, isCorrect: boolean }[]
-    setIsQuotaIgnored: (value: boolean) => void
 };
 
 

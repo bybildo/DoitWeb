@@ -1,11 +1,11 @@
 import { apiClient } from './client';
-import type { GoogleTokenRequest, ShortUserInfoResponse } from './dtos';
+import type { EntryUserInfoResponse, GoogleTokenRequest } from './dtos';
 
 // @api/authApi.ts
 
-export const authorizeMeAsync = async (): Promise<ShortUserInfoResponse> => {
+export const authorizeMeAsync = async (): Promise<EntryUserInfoResponse> => {
     try {
-        const response = await apiClient.get<ShortUserInfoResponse>(`/auth/me`);
+        const response = await apiClient.get<EntryUserInfoResponse>(`/auth/me`);
         return response.data;
     } catch (error: any) {
         if (error.response) {

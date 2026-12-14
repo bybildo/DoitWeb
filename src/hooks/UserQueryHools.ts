@@ -90,6 +90,7 @@ export function useUpdateUserSettings(addError: (error: string) => void) {
       mutationFn: updateUserSettings,
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ['users', 'settings'] });
+        queryClient.invalidateQueries({ queryKey: ['users', 'me', 'auth'] });
       },
       onError: (error) => {
         addError(error.message);

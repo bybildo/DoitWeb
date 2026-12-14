@@ -136,20 +136,6 @@ export const FsrsSetting: React.FC = () => {
             {t('Settings.FsrsSettings.Subtitle')}
           </p>
         </div>
-
-        {settings.currentEnergy > 0 && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-3 py-1 text-xs font-semibold text-accent">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-            {isEnergyDisabled
-              ? t('Settings.FsrsSettings.TodayStudiedUnlimited', {
-                current: settings.currentEnergy,
-              })
-              : t('Settings.FsrsSettings.TodayStudied', {
-                current: settings.currentEnergy,
-                daily: dailyEnergy,
-              })}
-          </span>
-        )}
       </div>
 
       {/* Перемикачі FSRS */}
