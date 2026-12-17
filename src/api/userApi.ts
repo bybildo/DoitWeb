@@ -1,6 +1,6 @@
 import type { UploadUserImageRequest } from '@app-types/types';
 import { apiClient } from './client';
-import type { MyUserInfoResponse, ProfileUserInfoResponse, UpdateNameRequest, UpdateUsernameRequest, UpdateUserSettingsRequest, UserSettingsResponse } from './dtos';
+import type { FlameToolbarResponse, MyUserInfoResponse, ProfileUserInfoResponse, UpdateNameRequest, UpdateUsernameRequest, UpdateUserSettingsRequest, UserSettingsResponse } from './dtos';
 
 export const getMyUserInfoAsync = async (): Promise<MyUserInfoResponse> => {
     const response = await apiClient.get('/user/myInfo');
@@ -47,5 +47,10 @@ export const getUserSettings = async (): Promise<UserSettingsResponse> => {
 
 export const updateUserSettings = async (data: UpdateUserSettingsRequest) => {
     const response = await apiClient.patch(`/user/settings`, data);
+    return response.data;
+}
+
+export const getStreakToolbarInfo = async () : Promise<FlameToolbarResponse> => {
+    const response = await apiClient.get(`/user/streak/toolbar`);
     return response.data;
 }

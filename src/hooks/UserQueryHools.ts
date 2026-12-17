@@ -1,4 +1,4 @@
-import { getMyUserInfoAsync, getUserInfoAsync, getUserSettings, updateNameAsync, updateUserImageAsync, updateUsernameAsync, updateUserSettings } from "@api/userApi";
+import { getMyUserInfoAsync, getStreakToolbarInfo, getUserInfoAsync, getUserSettings, updateNameAsync, updateUserImageAsync, updateUsernameAsync, updateUserSettings } from "@api/userApi";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export function useMyUserInfoLoader() {
@@ -95,5 +95,18 @@ export function useUpdateUserSettings(addError: (error: string) => void) {
       onError: (error) => {
         addError(error.message);
       }
+  });
+}
+
+export function useStreakToolbarInfoAsync(addError: (error: string) => void, enabled: boolean) {
+   return useQuery({
+    queryKey: ['users', 'me', 'streak'],
+    queryFn: () => getStreakToolbarInfo(),
+    enabled,
+    retry: false,
+    staleTime: Infinity,
+    gcTime: 1000 * 60 * 5,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   });
 }

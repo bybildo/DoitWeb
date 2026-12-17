@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import BellIcon from "./icons/bell";
-import FireSeries from "./ui/FireSeries";
+import Streak from "./Streack";
 import ArrowShortIcon from "./icons/arrowShort";
 import { useGlobalBuild } from "@contexts/GlobalContext";
 import { useQueryClient } from "@tanstack/react-query";
@@ -85,8 +85,8 @@ export default function SiteCap({ className = "", headerOffset = 0 }: Props) {
                             </div>
                         );
                     })()}
-                    {userShortInfo?.streak > 2 &&
-                        <FireSeries className="hover:border-white/20 transition-colors duration-200" streak={userShortInfo?.streak} />}
+                    {(userShortInfo?.streak ?? 0) >= 0 &&
+                        <Streak className="hover:border-white/20 transition-colors duration-200" streak={userShortInfo?.streak!} />}
                     <BellIcon className="h-[45%] w-[1.5vw] text-text/55 hover:text-text/70 transition-colors duration-200" isActive={true} />
                     <div className="flex flex-row items-center gap-[0.5vw] cursor-pointer" onClick={() => setIsUserMenuOpen(true)}>
                         <div className="w-[2.2vw] aspect-square bg-blue-950 overflow-hidden rounded-[20%]">

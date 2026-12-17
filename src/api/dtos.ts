@@ -291,6 +291,22 @@ export interface EntryUserInfoResponse {
   wasYesterdayFrozen?: boolean;
 }
 
+export interface FlameToolbarResponse {
+  /** @format double */
+  sparkMinEnergy: number;
+  /** @format double */
+  flameMinEnergy: number;
+  /** @format double */
+  maxFlameMinEnergy: number;
+  weekStatuses: FlameStatus[];
+  /** @format int32 */
+  currentFreezes: number;
+  /** @format int32 */
+  maxFreezes: number;
+  /** @format int32 */
+  daysToFreeze: number;
+}
+
 export interface FsrsProgressPercentDto {
   /** @format int32 */
   fsrsReview: number;

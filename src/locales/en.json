@@ -666,5 +666,33 @@
         "Loading": "Loading...",
         "Error": "An error occurred. Please try again.",
         "Success": "Success"
+    },
+    "Streak": {
+        "LoadError": "Failed to load streak data",
+        "DaysLabel": "day streak",
+        "DaysLabel_plural": "days streak",
+        "Freezes": "Freezes",
+        "MaxFreezes": "Max freezes reached",
+        "DaysToFreeze": "{{count}} day until next freeze",
+        "DaysToFreeze_plural": "{{count}} days until next freeze",
+        "NextFlame": "{{count}} energy left to reach {{name}}",
+        "MaxReached": "Blaze reached today!",
+        "Details": "View details",
+        "Flames": {
+            "None": "No flame",
+            "Spark": "Spark",
+            "Flame": "Flame",
+            "MaxFlame": "Blaze",
+            "Frozen": "Frozen"
+        },
+        "WeekDays": {
+            "Mon": "Mon",
+            "Tue": "Tue",
+            "Wed": "Wed",
+            "Thu": "Thu",
+            "Fri": "Fri",
+            "Sat": "Sat",
+            "Sun": "Sun"
+        }
     }
 }
