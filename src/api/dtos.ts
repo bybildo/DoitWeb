@@ -38,6 +38,14 @@ export enum LessonSortType {
   Oldest = "Oldest",
 }
 
+export enum FlameStatus {
+  None = "None",
+  Spark = "Spark",
+  Flame = "Flame",
+  MaxFlame = "MaxFlame",
+  Frozen = "Frozen",
+}
+
 export enum CardSideType {
   Term = "Term",
   Definition = "Definition",
@@ -272,13 +280,15 @@ export interface EntryUserInfoResponse {
   id: string;
   /** @minLength 1 */
   name: string;
-  /** @format int32 */
-  streak: number;
   pictureUrl?: string | null;
   /** @format double */
   maxEnergy?: number | null;
   /** @format double */
   currentEnergy?: number | null;
+  /** @format int32 */
+  streak?: number | null;
+  flameStatus?: FlameStatus;
+  wasYesterdayFrozen?: boolean;
 }
 
 export interface FsrsProgressPercentDto {
