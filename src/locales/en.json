@@ -702,5 +702,87 @@
             "Sat": "Sat",
             "Sun": "Sun"
         }
+    },
+    "Statistics": {
+        "EmptyState": "Start your first review session to see your progress and retention charts.",
+        "Period": {
+            "Week": "7 days",
+            "Month": "30 days",
+            "AllTime": "All time"
+        },
+        "Sections": {
+            "Activity": "Learning activity"
+        },
+        "Kpi": {
+            "CardsInteracted": "Cards studied",
+            "LearnedSuffix": "learned",
+            "TotalEnergy": "Energy spent",
+            "SessionsSuffix": "FSRS sessions",
+            "ActiveDays": "Active days",
+            "MaxStreak": "Best streak",
+            "Lessons": "Lessons viewed",
+            "CreatedSuffix": "created"
+        },
+        "Cards": {
+            "Title": "Card deck progress",
+            "TotalShort": "cards",
+            "Learned": "Learned",
+            "Learning": "Learning",
+            "New": "New"
+        },
+        "Forecast": {
+            "Title": "Upcoming reviews",
+            "Tomorrow": "Tomorrow",
+            "Week": "Next 7 days",
+            "Month": "Next 30 days"
+        },
+        "Retention": {
+            "Badge": "Retention"
+        },
+        "Flames": {
+            "TotalLabel": "Streak days"
+        },
+        "Charts": {
+            "CardsTitle": "Cards studied",
+            "CardsSubtitle": "New cards and reviews",
+            "NewCards": "New",
+            "ReviewedCards": "Reviewed",
+            "EnergyTitle": "Energy spent",
+            "EnergySubtitle": "Compared to daily goal",
+            "EnergySpent": "Spent",
+            "EnergyGoal": "Daily goal",
+            "RetentionTitle": "Recall accuracy (FSRS)",
+            "RetentionSubtitle": "Correct answer rate, %",
+            "RetentionRate": "Retention",
+            "AnswersCount": "Answers",
+            "StudyTimeTitle": "Net study time",
+            "StudyTimeSubtitle": "Active answer duration in sessions",
+            "StudyTime": "Time"
+        },
+        "Habits": {
+            "WeekdaysTitle": "Most active days of the week",
+            "WeekdaysSubtitle": "Total cards across all time",
+            "Cards": "Cards",
+            "Energy": "Energy",
+            "HoursTitle": "Most active study hours",
+            "PeakHour": "Peak activity",
+            "ReviewsCount": "Reviews"
+        },
+        "TopLessons": {
+            "Title": "Top lessons by energy spent",
+            "Sessions": "FSRS sessions"
+        },
+        "BestDay": {
+            "Badge": "Personal record",
+            "Title": "Most active day",
+            "Cards": "cards",
+            "Energy": "energy",
+            "Time": "time"
+        },
+        "Duration": {
+            "HoursShort": "h",
+            "MinutesShort": "m",
+            "SecondsShort": "s"
+        }
     }
 }

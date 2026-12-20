@@ -7,6 +7,7 @@ import { FlameStatus, LessonSortType, type CalendarFlameStatusResponse, type Fla
 import { useProfileShortListLoader } from "@hooks/LessonsQueryHooks";
 import { useGetUserInfoAsync, useStreakCalendarInfoAsync, useStreakProfileInfoAsync, } from "@hooks/UserQueryHools";
 import { useGlobalBuild } from "@contexts/GlobalContext";
+import UserStatisticsSection from "@components/UserStatisticsSection";
 
 const SORT_OPTIONS: { value: LessonSortType; labelKey: string }[] = [
     { value: LessonSortType.Newest, labelKey: "Profile.Lessons.Sort.Newest" },
@@ -55,11 +56,14 @@ export default function ProfilePage({ type }: ProfilePageProps) {
         Boolean(userId)
     );
 
-    const { data: recentLessons } = useProfileShortListLoader({
-        userId: userId!,
-        sortType,
-        limit: 8,
-    }, type === "other" && !!userId);
+    const { data: recentLessons } = useProfileShortListLoader(
+        {
+            userId: userId!,
+            sortType,
+            limit: 8,
+        },
+        type === "other" && !!userId
+    );
 
     if (isUserError) {
         return (
@@ -82,9 +86,14 @@ export default function ProfilePage({ type }: ProfilePageProps) {
                 />
 
                 {type === "me" && (
-                    <StreakCalendarCard initialStatuses={streakProfile?.calendarStatuses ?? undefined} />
+                    <UserStatisticsSection
+                        calendarSlot={
+                            <StreakCalendarCard
+                                initialStatuses={streakProfile?.calendarStatuses ?? undefined}
+                            />
+                        }
+                    />
                 )}
-
 
                 {type === "other" && (
                     <div className="flex flex-col gap-lessonG-medium">
@@ -323,7 +332,7 @@ function StreakCalendarCard({
     };
 
     return (
-        <div className="w-full max-w-[330px] bg-primary rounded-lesson-large shadow-default p-[16px] flex flex-col gap-[10px]">
+        <div className="w-full max-w-[330px] h-full bg-primary rounded-lesson-large shadow-default p-[16px] flex flex-col justify-between gap-[10px]">
             <div className="flex items-center justify-between px-[2px]">
                 <h2 className="text-[14px] font-semibold text-text capitalize">
                     {monthTitle}

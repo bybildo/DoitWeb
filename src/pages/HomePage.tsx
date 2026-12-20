@@ -6,8 +6,6 @@ import { useLessonListLoader } from "@hooks/useLessonListLoader";
 export default function HomePage() {
     const { userLessonsList, favoriteLessonsList, latestLessonsList, userLessonsDraftList, allPopularLessonsList, weekPopularLessonsList, userCollectionList} = useLessonListLoader();
 
-    console.log(userCollectionList);
-
     return (
         <div className="@container flex flex-row w-full">
             <div className="w-[80%] flex flex-col py-[1.5vw] px-[3vw] gap-[2.2vw]">

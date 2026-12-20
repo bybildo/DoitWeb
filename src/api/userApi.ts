@@ -1,6 +1,6 @@
 import type { UploadUserImageRequest } from '@app-types/types';
 import { apiClient } from './client';
-import type { CalendarFlameStatusResponse, FlameProfileResponse, FlameToolbarResponse, MyUserInfoResponse, ProfileUserInfoResponse, UpdateNameRequest, UpdateUsernameRequest, UpdateUserSettingsRequest, UserSettingsResponse } from './dtos';
+import type { CalendarFlameStatusResponse, FlameProfileResponse, FlameToolbarResponse, MyUserInfoResponse, ProfileUserInfoResponse, StatisticsActivityResponse, StatisticsOverviewResponse, StatisticsPeriodType, UpdateNameRequest, UpdateUsernameRequest, UpdateUserSettingsRequest, UserSettingsResponse } from './dtos';
 
 export const getMyUserInfoAsync = async (): Promise<MyUserInfoResponse> => {
     const response = await apiClient.get('/user/myInfo');
@@ -63,5 +63,15 @@ export const getStreakProfileInfo = async (publicUserId?: string): Promise<Flame
 
 export const getStreakCalendarInfo = async (date: string /*формат 2026-12-01*/): Promise<CalendarFlameStatusResponse[]> => {
   const response = await apiClient.get(`/user/streak/calendar`, {params: { date },});
+  return response.data;
+};
+
+export const getOverviewStatistics = async () : Promise<StatisticsOverviewResponse> => {
+    const response = await apiClient.get(`/statistics/overview`);
+    return response.data;
+}
+
+export const getActivityStatistics = async (period: StatisticsPeriodType): Promise<StatisticsActivityResponse> => {
+  const response = await apiClient.get(`/statistics/activity`, {params: { period } });
   return response.data;
 };

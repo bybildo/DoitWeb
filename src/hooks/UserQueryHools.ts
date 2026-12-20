@@ -1,4 +1,5 @@
-import { getMyUserInfoAsync, getStreakCalendarInfo, getStreakProfileInfo, getStreakToolbarInfo, getUserInfoAsync, getUserSettings, updateNameAsync, updateUserImageAsync, updateUsernameAsync, updateUserSettings } from "@api/userApi";
+import type { StatisticsPeriodType } from "@api/dtos";
+import { getActivityStatistics, getMyUserInfoAsync, getOverviewStatistics, getStreakCalendarInfo, getStreakProfileInfo, getStreakToolbarInfo, getUserInfoAsync, getUserSettings, updateNameAsync, updateUserImageAsync, updateUsernameAsync, updateUserSettings } from "@api/userApi";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 export function useMyUserInfoLoader() {
@@ -63,6 +64,7 @@ export function useGetUserInfoAsync(userId: string) {
     return useQuery({
         queryKey: ['users', userId],
         queryFn: () => getUserInfoAsync(userId),
+        enabled: !!userId,
         retry: false,
         staleTime: Infinity,
         gcTime: 1000 * 60 * 10,
@@ -128,6 +130,32 @@ export function useStreakCalendarInfoAsync(date: string, enabled: boolean = true
   return useQuery({
     queryKey: ["users", "me", "streak", "calendar", date.slice(0, 7)],
     queryFn: () => getStreakCalendarInfo(date),
+    enabled,
+    retry: false,
+    staleTime: Infinity,
+    gcTime: 1000 * 60 * 5,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+}
+
+export function useOverviewStatisticsAsync(enabled: boolean = true) {
+  return useQuery({
+    queryKey: ["users", "me", "statistics", "overview"],
+    queryFn: () => getOverviewStatistics(),
+    enabled,
+    retry: false,
+    staleTime: Infinity,
+    gcTime: 1000 * 60 * 5,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  });
+}
+
+export function useActivityStatisticsAsync(period: StatisticsPeriodType, enabled: boolean = true) {
+  return useQuery({
+    queryKey: ["users", "me", "statistics", "activity", period],
+    queryFn: () => getActivityStatistics(period),
     enabled,
     retry: false,
     staleTime: Infinity,

@@ -24,6 +24,12 @@ export enum TeachingMethodsType {
   CompleteSentence = "CompleteSentence",
 }
 
+export enum StatisticsPeriodType {
+  Week = "Week",
+  Month = "Month",
+  AllTime = "AllTime",
+}
+
 export enum PrivacyType {
   Public = "Public",
   Private = "Private",
@@ -223,6 +229,15 @@ export interface CardWithProgressResponse {
   progress: CardProgressResponse;
 }
 
+export interface CardsProgressDistributionDto {
+  /** @format int32 */
+  newCount: number;
+  /** @format int32 */
+  learningCount: number;
+  /** @format int32 */
+  learnedCount: number;
+}
+
 export interface CollectionResponse {
   /** @format uuid */
   id: string;
@@ -265,6 +280,40 @@ export interface CollectionResponse {
 export interface CopyLessonRequest {
   /** @format uuid */
   lessonId?: string;
+}
+
+export interface DailyCardsBarDto {
+  /** @format date */
+  date: string;
+  /** @format int32 */
+  newCardsCount: number;
+  /** @format int32 */
+  reviewedCardsCount: number;
+}
+
+export interface DailyEnergyPointDto {
+  /** @format date */
+  date: string;
+  /** @format double */
+  energySpent: number;
+  /** @format double */
+  dailyEnergyGoal: number;
+}
+
+export interface DailyRetentionPointDto {
+  /** @format date */
+  date: string;
+  /** @format double */
+  retentionRate: number;
+  /** @format int32 */
+  totalAnswersCount: number;
+}
+
+export interface DailyStudyTimePointDto {
+  /** @format date */
+  date: string;
+  /** @format int32 */
+  studyTimeSeconds: number;
 }
 
 export interface DeadlineProgressPercentDto {
@@ -326,6 +375,17 @@ export interface FlameToolbarResponse {
   daysToFreeze: number;
 }
 
+export interface FlameTotalsDto {
+  /** @format int32 */
+  sparkCount: number;
+  /** @format int32 */
+  flameCount: number;
+  /** @format int32 */
+  maxFlameCount: number;
+  /** @format int32 */
+  frozenCount: number;
+}
+
 export interface FsrsProgressPercentDto {
   /** @format int32 */
   fsrsReview: number;
@@ -338,6 +398,15 @@ export interface FsrsProgressPercentDto {
 export interface FsrsSessionResponse {
   queue: CardFsrsTeachingResponse[];
   allCards: CardResponse[];
+}
+
+export interface FutureDueForecastDto {
+  /** @format int32 */
+  tomorrowCount: number;
+  /** @format int32 */
+  nextWeekCount: number;
+  /** @format int32 */
+  nextMonthCount: number;
 }
 
 export interface GetFsrsCardsRequest {
@@ -356,6 +425,13 @@ export interface GetUserShortListRequest {
 export interface GoogleTokenRequest {
   /** @minLength 1 */
   googleToken: string;
+}
+
+export interface HourlyActivityDto {
+  /** @format int32 */
+  hour: number;
+  /** @format int32 */
+  cardsCount: number;
 }
 
 export interface LessonDraftResponse {
@@ -433,6 +509,17 @@ export interface LessonsShortListResponse {
   deadlineProgressPercent?: DeadlineProgressPercentDto;
   /** @format date */
   deadlineDate?: string | null;
+}
+
+export interface MostActiveDayDto {
+  /** @format date */
+  date: string;
+  /** @format int32 */
+  cardsCount: number;
+  /** @format double */
+  energySpent: number;
+  /** @format int32 */
+  studyTimeSeconds: number;
 }
 
 export interface MyUserInfoResponse {
@@ -598,6 +685,42 @@ export interface ShortUserInfoResponse {
   username?: string | null;
 }
 
+export interface StatisticsActivityResponse {
+  cardsHistory: DailyCardsBarDto[];
+  energyHistory: DailyEnergyPointDto[];
+  studyTimeHistory: DailyStudyTimePointDto[];
+  retentionHistory: DailyRetentionPointDto[];
+  isMonthlyGrouped: boolean;
+}
+
+export interface StatisticsOverviewResponse {
+  /** @format int32 */
+  viewedLessonsCount: number;
+  /** @format int32 */
+  createdLessonsCount: number;
+  /** @format int32 */
+  interactedCardsCount: number;
+  /** @format int32 */
+  learnedCardsCount: number;
+  /** @format int32 */
+  totalFsrsSessionsCount: number;
+  /** @format double */
+  totalEnergySpent: number;
+  /** @format int32 */
+  longestStreak: number;
+  /** @format int32 */
+  activeDaysCount: number;
+  cardsProgress: CardsProgressDistributionDto;
+  futureDue: FutureDueForecastDto;
+  flameTotals: FlameTotalsDto;
+  /** @format double */
+  retentionRate: number;
+  weekdayActivity: WeekdayActivityDto[];
+  hourlyActivity: HourlyActivityDto[];
+  mostActiveDay?: MostActiveDayDto;
+  topLessons: TopLessonStatisticDto[];
+}
+
 export interface TagResponse {
   /** @minLength 1 */
   text: string;
@@ -617,6 +740,17 @@ export interface TitleGuidResponse {
   title: string;
   /** @format uuid */
   guid: string;
+}
+
+export interface TopLessonStatisticDto {
+  /** @format uuid */
+  lessonPublicId: string;
+  /** @minLength 1 */
+  title: string;
+  /** @format double */
+  totalEnergySpent: number;
+  /** @format int32 */
+  totalSessionsCount: number;
 }
 
 export interface TopicResponse {
@@ -809,4 +943,13 @@ export interface UsersAcessesResponse {
   pictureUrl: string;
   /** @format date-time */
   addedAt?: string | null;
+}
+
+export interface WeekdayActivityDto {
+  /** @format int32 */
+  dayOfWeek: number;
+  /** @format int32 */
+  cardsCount: number;
+  /** @format double */
+  energySpent: number;
 }
