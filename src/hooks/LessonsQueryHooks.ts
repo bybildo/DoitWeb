@@ -32,9 +32,9 @@ export function useMyLessonDraftShortListLoader(limit: number | null = null) {
     });
 }
 
-export function useProfileShortListLoader(request: GetUserShortListRequest) {
+export function useProfileShortListLoader(request: GetUserShortListRequest, enabled: boolean = true) {
     return useQuery({
-        queryKey: ['lessons', 'shortList', request.userId, request.sortType, request.limit],
+        queryKey: ['lessons', 'shortList', request],
         queryFn: () => getUserLessonShortListAsync(request),
 
         retry: false,
@@ -43,6 +43,7 @@ export function useProfileShortListLoader(request: GetUserShortListRequest) {
         placeholderData: keepPreviousData,
         refetchOnWindowFocus: false,
         refetchOnReconnect: false,
+        enabled,
     });
 }
 

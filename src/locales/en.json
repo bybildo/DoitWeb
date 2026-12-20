@@ -487,6 +487,14 @@
                 "Popular": "Popular",
                 "Oldest": "Oldest"
             }
+        },
+        "Streak": {
+            "DaysLabel": "day streak",
+            "DaysLabel_plural": "days streak",
+            "BreakdownTitle": "In current streak",
+            "CalendarTitle": "Activity calendar",
+            "PrevMonth": "Previous month",
+            "NextMonth": "Next month"
         }
     },
     "Search": {

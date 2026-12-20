@@ -151,6 +151,12 @@ export interface AiLessonGeneratorRequest {
   pictureUrl?: string | null;
 }
 
+export interface CalendarFlameStatusResponse {
+  /** @format date */
+  date: string;
+  flameStatus: FlameStatus;
+}
+
 export interface CardForSearchResponse {
   card: CardResponse;
   hasStatistic?: boolean;
@@ -289,6 +295,19 @@ export interface EntryUserInfoResponse {
   streak?: number | null;
   flameStatus?: FlameStatus;
   wasYesterdayFrozen?: boolean;
+}
+
+export interface FlameProfileResponse {
+  currentStatusType: FlameStatus;
+  /** @format int32 */
+  currentStreakCount: number;
+  /** @format int32 */
+  sparkCount: number;
+  /** @format int32 */
+  flameCount: number;
+  /** @format int32 */
+  maxFlameCount: number;
+  calendarStatuses?: CalendarFlameStatusResponse[] | null;
 }
 
 export interface FlameToolbarResponse {

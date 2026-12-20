@@ -29,7 +29,8 @@ export default function AppRouter() {
                         <Route path="Folders" element={<FolderPage />} />
                         <Route path="Achievement" element={<AchievementPage />} />
                         <Route path="Settings" element={<MenuSetingPage />} />
-                        <Route path="Profile/:userId" element={<ProfilePage />} />
+                        <Route path="Profile" element={<ProfilePage type="me" />} />
+                        <Route path="Profile/:userId" element={<ProfilePage type="other" />} />
                     </Route>
                     <Route element={<AddLessonCapLayout />}>
                         <Route path="AddLesson" element={<AddLessonPage />} />

@@ -10,16 +10,9 @@ const WEEK_DAY_KEYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const
 type Props = {
   className?: string;
   streak: number;
-  onOpenDetails?: () => void;
 };
 
 type Stage = { status: FlameStatus; key: string; value: number };
-
-function getStatusByEnergy(energy: number, stages: Stage[]): FlameStatus {
-  let result = FlameStatus.None;
-  for (const s of stages) if (energy >= s.value) result = s.status;
-  return result;
-}
 
 function getStatusKey(status?: FlameStatus): string {
   switch (status) {
@@ -36,14 +29,14 @@ function getStatusKey(status?: FlameStatus): string {
   }
 }
 
-export default function Streak({ className = "", streak, onOpenDetails }: Props) {
+export default function Streak({ className = "", streak}: Props) {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const { addError, userEntryInfo } = useGlobalBuild();
+  const { userEntryInfo } = useGlobalBuild();
   const currentEnergy = userEntryInfo?.currentEnergy ?? 0;
 
-  const { data, isLoading, isError } = useStreakToolbarInfoAsync(addError, isOpen);
+  const { data, isLoading, isError } = useStreakToolbarInfoAsync(isOpen);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -158,19 +151,6 @@ export default function Streak({ className = "", streak, onOpenDetails }: Props)
                     : t("Streak.DaysToFreeze", { count: data.daysToFreeze })}
                 </span>
               </div>
-
-              {/* Кнопка "Детальніше" */}
-              <button
-                type="button"
-                onClick={() => {
-                  setIsOpen(false);
-                  onOpenDetails?.();
-                }}
-                className="w-full py-[0.45vw] rounded-[0.6vw] border border-text/15 text-text/80
-                 hover:bg-text/5 hover:text-text transition-colors text-[0.8vw] font-medium cursor-pointer"
-              >
-                {t("Streak.Details")}
-              </button>
             </div>
           )}
         </div>

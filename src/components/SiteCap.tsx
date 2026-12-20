@@ -1,4 +1,3 @@
-import { useTranslation } from "react-i18next";
 import BellIcon from "./icons/bell";
 import Streak from "./Streack";
 import ArrowShortIcon from "./icons/arrowShort";
@@ -19,7 +18,6 @@ type Props = {
 };
 
 export default function SiteCap({ className = "", headerOffset = 0 }: Props) {
-    const { t } = useTranslation();
     const navigate = useNavigate();
     const { userEntryInfo: userShortInfo, isServerOffline } = useGlobalBuild();
     const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
@@ -42,7 +40,7 @@ export default function SiteCap({ className = "", headerOffset = 0 }: Props) {
     };
 
     const handleProfileClick = () => {
-        navigate('/profile/' + userShortInfo?.id);
+        navigate('/profile/');
     };
 
     return (
@@ -85,7 +83,7 @@ export default function SiteCap({ className = "", headerOffset = 0 }: Props) {
                             </div>
                         );
                     })()}
-                    {(userShortInfo?.streak ?? 0) >= 0 &&
+                    {(userShortInfo?.streak ?? 0) > 0 &&
                         <Streak className="hover:border-white/20 transition-colors duration-200" streak={userShortInfo?.streak!} />}
                     <BellIcon className="h-[45%] w-[1.5vw] text-text/55 hover:text-text/70 transition-colors duration-200" isActive={true} />
                     <div className="flex flex-row items-center gap-[0.5vw] cursor-pointer" onClick={() => setIsUserMenuOpen(true)}>
