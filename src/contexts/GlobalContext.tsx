@@ -1,10 +1,12 @@
 import type { EntryUserInfoResponse } from "@api/dtos";
-import type { InformationOutput } from "@app-types/types";
+import type { AchievementOutput, InformationOutput, UnlockedAchievementPayload } from "@app-types/types";
 import { useErrorBuilder, useSuccessBuilder } from "@hooks/InformationOutput";
+import { useAchievementBuilder } from "@hooks/useAchievementBuilder";
 import { createContext, useContext, useState } from "react";
 
 export function GlobalProvider({ children }: any) {
     const { addError, removeError, allErrors } = useErrorBuilder();
+    const { addAchievements, removeAchievement, allAchievements } = useAchievementBuilder();
     const { addSuccess, removeSuccess, allSuccesses } = useSuccessBuilder();
     const [userEntryInfo, setUserEntryInfo] = useState<EntryUserInfoResponse | null>(null);
     const [isServerOffline, setIsServerOffline] = useState(false);
@@ -12,7 +14,7 @@ export function GlobalProvider({ children }: any) {
 
     return (
         <GlobalContext.Provider value={{ allErrors, addError, removeError, allSuccesses, addSuccess, removeSuccess, userEntryInfo,
-         setUserEntryInfo, isServerOffline, setIsServerOffline, isEnergyUpdate, setIsEnergyUpdate }}>
+         setUserEntryInfo, isServerOffline, setIsServerOffline, isEnergyUpdate, setIsEnergyUpdate, allAchievements, addAchievements, removeAchievement }}>
             {children}
         </GlobalContext.Provider>
     );
@@ -37,6 +39,10 @@ type GlobalContextType = {
 
     userEntryInfo: EntryUserInfoResponse | null;
     setUserEntryInfo: (v: EntryUserInfoResponse | null) => void;
+
+    allAchievements: AchievementOutput[];
+    addAchievements: (items: UnlockedAchievementPayload[]) => void;
+    removeAchievement: (id: string) => void;
 };
 
 export const useGlobalBuild = () => {

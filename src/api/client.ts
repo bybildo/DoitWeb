@@ -1,3 +1,4 @@
+import type { AchievementListener, UnlockedAchievementPayload } from '@app-types/types';
 import axios from 'axios';
 
 /*Оновлення dtos:
@@ -11,3 +12,30 @@ export const apiClient = axios.create({
     },
     withCredentials: true
 });
+
+let onAchievementsUnlocked: AchievementListener | null = null;
+export const setAchievementListener = (listener: AchievementListener | null) => {
+    onAchievementsUnlocked = listener;
+};
+
+apiClient.interceptors.response.use(
+    (response) => {
+        const rawHeader = response.headers['x-unlocked-achievements'];
+
+        if (rawHeader && onAchievementsUnlocked) {
+            try {
+                const jsonString = atob(rawHeader);
+                const unlocked: UnlockedAchievementPayload[] = JSON.parse(jsonString);
+
+                if (Array.isArray(unlocked) && unlocked.length > 0) {
+                    onAchievementsUnlocked(unlocked);
+                }
+            } catch (error) {
+                console.error('Failed to parse X-Unlocked-Achievements header:', error);
+            }
+        }
+
+        return response;
+    },
+    (error) => Promise.reject(error)
+);

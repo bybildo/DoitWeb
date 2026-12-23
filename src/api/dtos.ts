@@ -69,6 +69,18 @@ export enum AddableCollectionSourceType {
   InteractedCollections = "InteractedCollections",
 }
 
+export enum AchievementCodeType {
+  FirstLessonCreated = "FirstLessonCreated",
+  ReviewCardsCount = "ReviewCardsCount",
+  NetworkExplorer = "NetworkExplorer",
+}
+
+export enum AchievementCategoryType {
+  Creation = "Creation",
+  Fsrs = "Fsrs",
+  Secret = "Secret",
+}
+
 export interface AddCollectionRequest {
   /** @maxLength 200 */
   title?: string | null;
@@ -920,6 +932,24 @@ export interface UploadImageResponse {
   key: string;
   /** @minLength 1 */
   url: string;
+}
+
+export interface UserAchievementResponse {
+  code: AchievementCodeType;
+  category: AchievementCategoryType;
+  isSecret: boolean;
+  isUnlocked: boolean;
+  /** @format int32 */
+  currentProgress: number;
+  /** @format int32 */
+  unlockedLevel: number;
+  /** @format int32 */
+  maxLevel: number;
+  /** @format int32 */
+  nextThreshold: number;
+  thresholds: number[];
+  /** @format date-time */
+  lastUnlockedAt: string;
 }
 
 export interface UserSettingsResponse {

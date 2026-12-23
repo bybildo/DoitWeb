@@ -784,5 +784,62 @@
             "MinutesShort": "m",
             "SecondsShort": "s"
         }
+    },
+    "Achievements": {
+        "Page": {
+            "Title": "Achievements",
+            "Subtitle": "Track your learning milestones, mastery tiers, and hidden challenges.",
+            "UnlockedCount": "Unlocked {{unlocked}} of {{total}}",
+            "TotalProgress": "Total completion",
+            "LoadError": "Failed to load achievements. Please try again later.",
+            "Empty": "No achievements found for this filter.",
+            "Progress": "Progress",
+            "MaxLevelReached": "Max tier reached",
+            "UnlockedAt": "Unlocked on {{date}}",
+            "TierLabel": "Tier {{current}} / {{max}}",
+            "Filters": {
+                "All": "All",
+                "Unlocked": "Unlocked",
+                "Locked": "Locked"
+            },
+            "Status": {
+                "Unlocked": "Unlocked",
+                "Locked": "Locked"
+            }
+        },
+        "Notification": {
+            "Unlocked": "Achievement Unlocked!",
+            "Level": "Lvl {{level}}"
+        },
+        "Secret": {
+            "Title": "Secret Achievement",
+            "Description": "Complete a hidden condition to unlock this achievement."
+        },
+        "FirstLessonCreated": {
+            "Title": "First Step",
+            "Description": "Created your very first study lesson."
+        },
+        "ReviewCardsCount": {
+            "Title": "Memory Master",
+            "Description": "Reviewed flashcards using spaced repetition.",
+            "Levels": {
+                "1": {
+                    "Title": "Novice Reviewer",
+                    "Description": "Reviewed 100 flashcards."
+                },
+                "2": {
+                    "Title": "Dedicated Learner",
+                    "Description": "Reviewed 500 flashcards."
+                },
+                "3": {
+                    "Title": "Spaced Repetition Legend",
+                    "Description": "Reviewed 5,000 flashcards."
+                }
+            }
+        },
+        "NetworkManipulation": {
+            "Title": "Packet Inspector",
+            "Description": "Discovered and triggered a hidden request parameter in DevTools."
+        }
     }
 }

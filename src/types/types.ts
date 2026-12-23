@@ -32,6 +32,18 @@ export type OptionalCard = {
 
 export type AddLessonCreationType = "new" | "draft" | "lesson";
 
+export interface AchievementOutput {
+    id: string;
+    code: string;
+    level: number;
+}
+
+export type AchievementListener = (achievements: UnlockedAchievementPayload[]) => void;
+export interface UnlockedAchievementPayload {
+    code: string;
+    level: number;
+}
+
 //Свагер не бачить схему, тому пишу тут
 export interface AiLessonGeneratorWithFileRequest {
     topic: string;
@@ -47,6 +59,7 @@ export interface UpdateLessonImageRequest {
     lessonId: string;
     imageFile: File;
 }
+
 
 export interface UploadCardsAudioUpdate {
     lessonId: string;
