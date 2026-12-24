@@ -9,7 +9,7 @@ import { MAX_LETTER_IN_CARD_LENGTH } from "@constants/length";
 import { getImageSrc, isValidImageUrl } from "@utils/imageUtils";
 import ImageIcon from "./icons/image";
 import CardContentRenderer from "./CardContentRenderer";
-import { AudioControl } from "./AudioControl";
+import { AudioControl } from "./MicroControl";
 import { AudioPreview } from "./AudioPreview";
 
 type Props = {

@@ -1,7 +1,9 @@
 import type { CardResponse, QuizletExportRequest } from "@api/dtos";
+import { AchievementCodeType } from "@api/dtos";
 import { exportFromQuizlet } from "@api/importApi";
 import ClipboardIcon from "@components/icons/clipboard";
 import Spinner from "@components/ui/Spinner";
+import { useUnlockAchievementMutation } from "@hooks/AchievementQueryHooks";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -12,6 +14,7 @@ type Props = {
 
 export default function ImportFromQuizlet({ onCancel, onImport }: Props) {
     const { t } = useTranslation();
+    const { unlock } = useUnlockAchievementMutation();
     const [url, setUrl] = useState("");
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
@@ -25,6 +28,11 @@ export default function ImportFromQuizlet({ onCancel, onImport }: Props) {
         try {
             const request: QuizletExportRequest = { quizletPath: link.trim() };
             const cards: CardResponse[] = await exportFromQuizlet(request);
+
+            if (cards.length > 0) {
+                unlock(AchievementCodeType.FirstQuizletImport);
+            }
+
             onImport(cards);
         } catch (err: any) {
             setError(err.message);

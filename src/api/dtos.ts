@@ -73,6 +73,9 @@ export enum AchievementCodeType {
   FirstLessonCreated = "FirstLessonCreated",
   ReviewCardsCount = "ReviewCardsCount",
   NetworkExplorer = "NetworkExplorer",
+  FirstQuizletImport = "FirstQuizletImport",
+  AudioObsessed = "AudioObsessed",
+  TrophyTapper = "TrophyTapper",
 }
 
 export enum AchievementCategoryType {
@@ -806,6 +809,10 @@ export interface TranslatePhrasesListRequest {
    * @maxLength 2
    */
   toLanguage: string;
+}
+
+export interface UnclockAchievementRequest {
+  code: AchievementCodeType;
 }
 
 export interface UpdateCardStatisticsRequest {

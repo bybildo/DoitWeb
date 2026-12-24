@@ -11,13 +11,18 @@ import SettingIcon from "./icons/setting"
 import AccentLightButton from "./ui/AccentLightButton"
 import LogoIcon from "./icons/logo"
 import TooltipDefault from "./ui/TooltipDefault"
+import { AchievementCodeType } from "@api/dtos"
+import { useUnlockAchievementMutation } from "@hooks/AchievementQueryHooks"
+
+let achievementClicksCount = 0;
 
 export default function MenuVertical({ className = "" }) {
     const navigate = useNavigate();
     const location = useLocation();
     const { t } = useTranslation();
+    const { unlock } = useUnlockAchievementMutation();
 
-    const buttonStyle = "w-[80%]!"
+    const buttonStyle = "w-[80%]!";
 
     const menuItems = [
         { id: 0, tooltip: t("Menu.Home"), icon: HouseIcon, address: "/" },
@@ -29,6 +34,18 @@ export default function MenuVertical({ className = "" }) {
 
     const currentItem = menuItems.find(item => item.address.toLowerCase() === location.pathname.toLowerCase());
     const activeId = location.pathname.toLowerCase() === "/addlesson".toLowerCase() ? -1 : (currentItem?.id ?? 0);
+
+    const handleMenuClick = (address: string) => {
+        if (address === "/Achievement") {
+            achievementClicksCount += 1;
+
+            if (achievementClicksCount === 10) {
+                unlock(AchievementCodeType.TrophyTapper);
+            }
+        }
+
+        navigate(address);
+    };
 
     return (
         <div className={`fixed left-0 top-0 bg-primary h-screen border-r-[0.1vw]
@@ -52,12 +69,12 @@ export default function MenuVertical({ className = "" }) {
                                 iconStyle="w-[48%]! h-[48%]!"
                                 icon={item.icon}
                                 isActive={activeId === item.id}
-                                onClick={() => { navigate(item.address); }}
+                                onClick={() => handleMenuClick(item.address)}
                             />
                         </TooltipDefault>
                     ))}
                 </div>
             </div>
         </div>
-    )
+    );
 }

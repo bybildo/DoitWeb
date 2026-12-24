@@ -1,4 +1,4 @@
-import type { UserAchievementResponse } from "@api/dtos";
+import { AchievementCodeType, type UserAchievementResponse } from "@api/dtos";
 import type { UnlockedAchievementPayload } from "@app-types/types";
 import FirstLessonIcon from "@components/icons/achievements/firstLesson";
 import NetworkManipulationIcon from "@components/icons/achievements/networkManipulation";
@@ -6,6 +6,9 @@ import ReviewLvl1Icon from "@components/icons/achievements/reviewLvl1";
 import ReviewLvl2Icon from "@components/icons/achievements/reviewLvl2";
 import ReviewLvl3Icon from "@components/icons/achievements/reviewLvl3";
 import SecretPlaceholderIcon from "@components/icons/achievements/secretPlaceholder";
+import FirstQuizletImportIcon from "@components/icons/achievements/firstQuizletImport";
+import AudioObsessedIcon from "@components/icons/achievements/audioObsessed";
+import TrophyTapperIcon from "@components/icons/achievements/trophyTapper";
 
 export interface AchievementLevelMeta {
     icon?: React.ComponentType<React.SVGProps<SVGSVGElement>>;
@@ -36,13 +39,13 @@ export const SECRET_ACHIEVEMENT_META: ResolvedAchievementView = {
     hasLevelDescription: false,
 };
 
-export const ACHIEVEMENTS_CONFIG: Record<string, AchievementMetaConfig> = {
-    FirstLessonCreated: {
+export const ACHIEVEMENTS_CONFIG: Record<AchievementCodeType, AchievementMetaConfig> = {
+    [AchievementCodeType.FirstLessonCreated]: {
         icon: FirstLessonIcon,
         titleKey: 'Achievements.FirstLessonCreated.Title',
         descriptionKey: 'Achievements.FirstLessonCreated.Description',
     },
-    ReviewCardsCount: {
+    [AchievementCodeType.ReviewCardsCount]: {
         icon: ReviewLvl1Icon,
         titleKey: 'Achievements.ReviewCardsCount.Title',
         descriptionKey: 'Achievements.ReviewCardsCount.Description',
@@ -64,23 +67,34 @@ export const ACHIEVEMENTS_CONFIG: Record<string, AchievementMetaConfig> = {
             },
         },
     },
-    NetworkManipulation: {
+    [AchievementCodeType.NetworkExplorer]: {
         icon: NetworkManipulationIcon,
-        titleKey: 'Achievements.NetworkManipulation.Title',
-        descriptionKey: 'Achievements.NetworkManipulation.Description',
+        titleKey: 'Achievements.NetworkExplorer.Title',
+        descriptionKey: 'Achievements.NetworkExplorer.Description',
+    },
+    [AchievementCodeType.FirstQuizletImport]: {
+        icon: FirstQuizletImportIcon, 
+        titleKey: 'Achievements.FirstQuizletImport.Title',
+        descriptionKey: 'Achievements.FirstQuizletImport.Description',
+    },
+    [AchievementCodeType.AudioObsessed]: {
+        icon: AudioObsessedIcon,
+        titleKey: 'Achievements.AudioObsessed.Title',
+        descriptionKey: 'Achievements.AudioObsessed.Description',
+    },
+    [AchievementCodeType.TrophyTapper]: {
+        icon: TrophyTapperIcon,
+        titleKey: 'Achievements.TrophyTapper.Title',
+        descriptionKey: 'Achievements.TrophyTapper.Description',
     },
 };
 
-function resolveAchievementMeta(code: string | null, level: number): ResolvedAchievementView {
-    if (!code) {
+function resolveAchievementMeta(code: AchievementCodeType | string | null | undefined, level: number): ResolvedAchievementView {
+    if (!code || !(code in ACHIEVEMENTS_CONFIG)) {
         return SECRET_ACHIEVEMENT_META;
     }
 
-    const base = ACHIEVEMENTS_CONFIG[code];
-    if (!base) {
-        return SECRET_ACHIEVEMENT_META;
-    }
-
+    const base = ACHIEVEMENTS_CONFIG[code as AchievementCodeType];
     const targetLevel = level > 0 ? level : 1;
     const levelOverride = base.levels?.[targetLevel];
     const resolvedDescription = levelOverride?.descriptionKey ?? base.descriptionKey;

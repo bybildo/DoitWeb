@@ -797,6 +797,8 @@
             "MaxLevelReached": "Max tier reached",
             "UnlockedAt": "Unlocked on {{date}}",
             "TierLabel": "Tier {{current}} / {{max}}",
+            "SecretBadge": "Secret",
+            "SecretHint": "Unlock this secret achievement to reveal its details.",  
             "Filters": {
                 "All": "All",
                 "Unlocked": "Unlocked",
@@ -837,9 +839,21 @@
                 }
             }
         },
-        "NetworkManipulation": {
+        "NetworkExplorer": {
             "Title": "Packet Inspector",
             "Description": "Discovered and triggered a hidden request parameter in DevTools."
+        },
+        "FirstQuizletImport": {
+            "Title": "New Home",
+            "Description": "Why type flashcards yourself when you can borrow someone else's work from Quizlet."
+        },
+        "AudioObsessed": {
+            "Title": "Broken Record",
+            "Description": "Played the exact same audio 10 times in a row. Surely you've memorized it by now... right?"
+        },
+        "TrophyTapper": {
+            "Title": "Seen This Before",
+            "Description": "If an app has an achievements tab and doesn't reward 10 clicks on it, is it even a real app?"
         }
     }
 }

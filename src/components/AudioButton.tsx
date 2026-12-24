@@ -1,15 +1,29 @@
 import { useRef, useState, useCallback, useEffect } from "react";
 import SpeakerIcon from "./icons/speaker";
+import { AchievementCodeType } from "@api/dtos";
+import { useUnlockAchievementMutation } from "@hooks/AchievementQueryHooks";
+
+let audioStreakTracker: { src: string | null; count: number } = {
+    src: null,
+    count: 0,
+};
 
 export default function AudioButton({ src }: { src: string }) {
     const audioRef = useRef<HTMLAudioElement | null>(null);
     const [isPlaying, setIsPlaying] = useState(false);
+    const { unlock } = useUnlockAchievementMutation();
 
     useEffect(() => {
+        if (audioRef.current) {
+            audioRef.current.pause();
+            audioRef.current = null;
+            setIsPlaying(false);
+        }
+
         return () => {
             audioRef.current?.pause();
         };
-    }, []);
+    }, [src]);
 
     const handlePlay = useCallback((e: React.MouseEvent) => {
         e.stopPropagation();
@@ -26,10 +40,20 @@ export default function AudioButton({ src }: { src: string }) {
             return;
         }
 
+        if (audioStreakTracker.src === src) {
+            audioStreakTracker.count += 1;
+        } else {
+            audioStreakTracker = { src, count: 1 };
+        }
+
+        if (audioStreakTracker.count === 10) {
+            unlock(AchievementCodeType.AudioObsessed);
+        }
+
         audioRef.current.currentTime = 0;
         audioRef.current.play();
         setIsPlaying(true);
-    }, [isPlaying, src]);
+    }, [isPlaying, src, unlock]);
 
     return (
         <button

@@ -1,3 +1,4 @@
+// client.ts
 import type { AchievementListener, UnlockedAchievementPayload } from '@app-types/types';
 import axios from 'axios';
 
@@ -13,10 +14,19 @@ export const apiClient = axios.create({
     withCredentials: true
 });
 
+apiClient.interceptors.request.use(
+    (config) => {
+        config.headers['X-Timezone'] = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        return config;
+    },
+    (error) => Promise.reject(error)
+);
+
 let onAchievementsUnlocked: AchievementListener | null = null;
 export const setAchievementListener = (listener: AchievementListener | null) => {
     onAchievementsUnlocked = listener;
 };
+
 
 apiClient.interceptors.response.use(
     (response) => {

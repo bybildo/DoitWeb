@@ -40,7 +40,7 @@ export interface AchievementOutput {
 
 export type AchievementListener = (achievements: UnlockedAchievementPayload[]) => void;
 export interface UnlockedAchievementPayload {
-    code: string;
+    code: AchievementCodeType;
     level: number;
 }
 

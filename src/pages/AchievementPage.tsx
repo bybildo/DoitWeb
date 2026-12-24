@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Lock, CheckCircle2, Trophy, Sparkles } from "lucide-react";
+import { Lock, CheckCircle2, Trophy, Sparkles, EyeOff } from "lucide-react";
 import { getAchievementCardMeta } from "@constants/achievements.config";
 import type { UserAchievementResponse } from "@api/dtos";
 import { DateFormatter } from "@utils/DateFormatter";
@@ -163,27 +163,35 @@ function AchievementCard({ item }: { item: UserAchievementResponse }) {
             className={`relative overflow-hidden flex flex-col justify-between rounded-large transition-all ${
                 item.isUnlocked
                     ? "bg-primary border border-primary-200/55 shadow-default-light"
-                    : "bg-primary/75 border border-slate-200/80 shadow-default"
+                    : item.isSecret
+                        ? "bg-primary/65 border border-dashed border-primary-300/60 shadow-default"
+                        : "bg-primary/75 border border-slate-200/80 shadow-default"
             }`}
         >
             {/* Верхня декоративна смужка */}
             <div
                 className={`h-1.5 w-full ${
                     item.isUnlocked
-                        ? "bg-gradient-to-r from-primary-200 via-accent to-primary-200"
-                        : "bg-slate-200/70"
+                        ? item.isSecret
+                            ? "bg-gradient-to-r from-accent via-primary-300 to-accent"
+                            : "bg-gradient-to-r from-primary-200 via-accent to-primary-200"
+                        : item.isSecret
+                            ? "bg-primary-200/35"
+                            : "bg-slate-200/70"
                 }`}
             />
 
             <div className="p-5 flex-1 flex flex-col justify-between">
                 <div>
-                    {/* Шапка картки: медальйон з рівнем біля іконки + статус */}
+                    {/* Шапка картки: медальйон + бейджі статусу */}
                     <div className="flex items-start justify-between gap-3 mb-4">
                         <div
                             className={`relative flex items-center justify-center w-15 h-15 rounded-2xl border shrink-0 ${
                                 item.isUnlocked
                                     ? "bg-gradient-to-br from-primary-negative-400 to-primary-negative-500/50 border-primary-200/60"
-                                    : "bg-slate-100/90 border-slate-200"
+                                    : item.isSecret
+                                        ? "bg-primary-negative-400/25 border-dashed border-primary-300/50"
+                                        : "bg-slate-100/90 border-slate-200"
                             }`}
                         >
                             <Icon
@@ -206,18 +214,34 @@ function AchievementCard({ item }: { item: UserAchievementResponse }) {
                             )}
                         </div>
 
-                        <div className="flex flex-col items-end gap-2">
-                            {item.isUnlocked ? (
-                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-primary-negative-400 text-primary-700 border border-primary-200/45">
-                                    <CheckCircle2 className="w-3.5 h-3.5 text-accent" />
-                                    {t("Achievements.Page.Status.Unlocked")}
-                                </span>
-                            ) : (
-                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-hint">
-                                    <Lock className="w-3 h-3" />
-                                    {t("Achievements.Page.Status.Locked")}
-                                </span>
-                            )}
+                        <div className="flex flex-col items-end gap-1.5">
+                            <div className="flex flex-wrap justify-end items-center gap-1.5">
+                                {/* Позначка секретного досягнення */}
+                                {item.isSecret && (
+                                    <span
+                                        className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-semibold border ${
+                                            item.isUnlocked
+                                                ? "bg-accent/10 text-accent border-accent/25"
+                                                : "bg-primary-negative-400/40 text-primary-600 border-primary-200/40"
+                                        }`}
+                                    >
+                                        <EyeOff className="w-3 h-3" />
+                                        {t("Achievements.Page.SecretBadge")}
+                                    </span>
+                                )}
+
+                                {item.isUnlocked ? (
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-primary-negative-400 text-primary-700 border border-primary-200/45">
+                                        <CheckCircle2 className="w-3.5 h-3.5 text-accent" />
+                                        {t("Achievements.Page.Status.Unlocked")}
+                                    </span>
+                                ) : (
+                                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-medium bg-slate-100 text-hint">
+                                        <Lock className="w-3 h-3" />
+                                        {t("Achievements.Page.Status.Locked")}
+                                    </span>
+                                )}
+                            </div>
 
                             {/* Візуальні сегменти рівнів для багаторівневих ачівок */}
                             {item.maxLevel > 1 && !isSecretLocked && (
@@ -267,7 +291,7 @@ function AchievementCard({ item }: { item: UserAchievementResponse }) {
 
                 {/* Нижня частина: прогрес до наступного порогу та дата */}
                 <div className="mt-4 pt-3 border-t border-slate-100">
-                    {!isSecretLocked && (
+                    {!isSecretLocked ? (
                         <div className="space-y-1.5">
                             <div className="flex items-center justify-between text-[11px] font-medium">
                                 <span className="text-hint">
@@ -293,6 +317,10 @@ function AchievementCard({ item }: { item: UserAchievementResponse }) {
                                 />
                             </div>
                         </div>
+                    ) : (
+                        <p className="text-[11px] italic text-hint">
+                            {t("Achievements.Page.SecretHint")}
+                        </p>
                     )}
 
                     {item.isUnlocked && item.lastUnlockedAt && (
