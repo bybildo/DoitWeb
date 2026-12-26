@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { LessonResponse } from "@api/dtos";
+import { AchievementCodeType, type LessonResponse } from "@api/dtos";
 import type { ParsedLessonExport } from "@app-types/types";
+import { useUnlockAchievementMutation } from "@hooks/AchievementQueryHooks";
 
 type ExportFormat = "csv" | "json";
 type SeparatorOption = "default" | "custom";
@@ -13,6 +14,8 @@ type Props = {
 
 export default function ExportLesson({ lesson, onClose }: Props) {
     const { t } = useTranslation();
+    const { unlock } = useUnlockAchievementMutation();
+
     const containerRef = useRef<HTMLDivElement>(null);
     const wordSeparatorInputRef = useRef<HTMLInputElement>(null);
     const cardSeparatorInputRef = useRef<HTMLInputElement>(null);
@@ -137,6 +140,9 @@ export default function ExportLesson({ lesson, onClose }: Props) {
             await navigator.clipboard.writeText(output);
             setCopied(true);
             setTimeout(() => setCopied(false), 1500);
+
+            if (lesson.isAuthor)
+                unlock(AchievementCodeType.LessonExporter);
         } catch {
             // ігноруємо — кнопка просто не покаже "Copied"
         }

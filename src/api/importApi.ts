@@ -1,18 +1,18 @@
 import type { AiLessonGeneratorWithFileRequest } from "@app-types/types";
 import { apiClient } from "./client";
-import type { AiLessonGeneratorRequest, CardResponse, QuizletExportRequest } from "./dtos";
+import type { AiGeneratedLessonResponse, AiLessonGeneratorRequest, CardResponse, QuizletExportRequest } from "./dtos";
 
 export async function exportFromQuizlet(data: QuizletExportRequest): Promise<CardResponse[]> {
     const response = await apiClient.post<CardResponse[]>(`quizletExport`, data);
     return response.data;
 }
 
-export async function generateLesson(data: AiLessonGeneratorRequest): Promise<CardResponse[]> {
-    const response = await apiClient.post<CardResponse[]>(`generateLesson`, data);
+export async function generateLesson(data: AiLessonGeneratorRequest): Promise<AiGeneratedLessonResponse> {
+    const response = await apiClient.post<AiGeneratedLessonResponse>(`generateLesson`, data);
     return response.data;
 }
 
-export async function generateLessonWithFile(data: AiLessonGeneratorWithFileRequest): Promise<CardResponse[]> {
+export async function generateLessonWithFile(data: AiLessonGeneratorWithFileRequest): Promise<AiGeneratedLessonResponse> {
     const formData = new FormData();
 
     formData.append('Topic', data.topic);

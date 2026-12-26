@@ -76,11 +76,26 @@ export enum AchievementCodeType {
   FirstQuizletImport = "FirstQuizletImport",
   AudioObsessed = "AudioObsessed",
   TrophyTapper = "TrophyTapper",
+  NightOwl = "NightOwl",
+  NumberOfLesson = "NumberOfLesson",
+  WelcomeBack = "WelcomeBack",
+  LessonExporter = "LessonExporter",
+  LessonCreationError = "LessonCreationError",
+  OverchargedEnergy = "OverchargedEnergy",
+  MaxFlameStreak = "MaxFlameStreak",
+  OverdueReview = "OverdueReview",
+  DuplicateLessonTitle = "DuplicateLessonTitle",
+  OnlyTitleEdit = "OnlyTitleEdit",
+  EarlyBirdDeadline = "EarlyBirdDeadline",
+  Polyglot = "Polyglot",
+  AccuracyStreak = "AccuracyStreak",
+  LessonGenerated = "LessonGenerated",
 }
 
 export enum AchievementCategoryType {
   Creation = "Creation",
   Fsrs = "Fsrs",
+  Discipline = "Discipline",
   Secret = "Secret",
 }
 
@@ -137,6 +152,7 @@ export interface AddLessonRequest {
   accessUsers?: string[] | null;
   /** @format uuid */
   fromDraftId?: string | null;
+  generationToken?: string | null;
 }
 
 export interface AddTopicRequest {
@@ -153,6 +169,11 @@ export interface AddableLessonShortListResponse {
   cardsCount: number;
   isAdded: boolean;
   imageUrl?: string | null;
+}
+
+export interface AiGeneratedLessonResponse {
+  cards?: CardResponse[] | null;
+  creationToken?: string | null;
 }
 
 export interface AiLessonGeneratorRequest {

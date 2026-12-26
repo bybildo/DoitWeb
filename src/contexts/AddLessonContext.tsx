@@ -26,6 +26,7 @@ export function AddLessonProvider({ children }: any) {
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [privacy, setPrivacy] = useState(PrivacyType.Private);
+    const [generatedToken, setGeneratedToken] = useState<string | null>(null);
 
     const [password, setPassword] = useState("");
     const [userNames, setUserNames] = useState<UsersAcessesResponse[]>([]);
@@ -108,6 +109,7 @@ export function AddLessonProvider({ children }: any) {
         const addLessonRequestData: AddLessonRequest = {
             ...preparedData.baseRequestData,
             ...(id && type === "draft" && { fromDraftId: id }),
+            ...(generatedToken && { generationToken: generatedToken }),
         };
 
         const lessonId = await createLesson(addLessonRequestData);
@@ -589,7 +591,7 @@ export function AddLessonProvider({ children }: any) {
             removeEmptyCards, removeAllCards, removeDuplicates, sortAlphabetically, privacy, setPrivacy, errors, setErrors, swapCards: onSwapCards, tags, addTag, removeTag,
             topic, setTopic, termLanguageCode, setTermLanguageCode, definitionLanguageCode, setDefinitionLanguageCode, saveDraft, deleteDraft, imageState, handleSetImageState,
             imageGeneratorRef, setUploadedImage, uploadedImage, translatePhrase: translate, translateAll, setCardImage, uploadCardsImagesIsPending,
-            updateLesson: updateLessonFunc, deleteLesson: deleteLessonFunc, moveCard, expandedImport, password, setPassword, userNames, setUserNames, setCardAudio
+            updateLesson: updateLessonFunc, deleteLesson: deleteLessonFunc, moveCard, expandedImport, password, setPassword, userNames, setUserNames, setCardAudio, setGeneratedToken
         }}>
             {children}
         </AddLessonContext.Provider>
@@ -665,6 +667,8 @@ type AddLessonContextType = {
     deleteLesson: () => Promise<boolean>;
     saveDraft: () => Promise<boolean>;
     deleteDraft: () => Promise<void>;
+
+    setGeneratedToken: (token: string) => void;
 };
 
 export const useAddLessonBuild = () => {

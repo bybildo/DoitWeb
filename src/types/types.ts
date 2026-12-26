@@ -36,12 +36,14 @@ export interface AchievementOutput {
     id: string;
     code: string;
     level: number;
+    isSecret: boolean;
 }
 
 export type AchievementListener = (achievements: UnlockedAchievementPayload[]) => void;
 export interface UnlockedAchievementPayload {
     code: AchievementCodeType;
     level: number;
+    isSecret: boolean;
 }
 
 //Свагер не бачить схему, тому пишу тут

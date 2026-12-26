@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { setAchievementListener } from "@api/client";
 import { useQueryClient } from "@tanstack/react-query";
 
-const DEFAULT_DURATION_MS = 5000;
+const DEFAULT_DURATION_MS = 7000;
 const STAGGER_DELAY_MS = 400;
 
 export function useAchievementBuilder(durationMs = DEFAULT_DURATION_MS) {
@@ -38,6 +38,7 @@ export function useAchievementBuilder(durationMs = DEFAULT_DURATION_MS) {
                 id,
                 code: item.code,
                 level: item.level,
+                isSecret: item.isSecret,
             };
         });
 

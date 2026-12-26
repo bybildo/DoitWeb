@@ -35,7 +35,7 @@ type Props = {
 export default function GenerateFromAI({ onCancel, onImport }: Props) {
     const { t } = useTranslation();
     const { tags, topic, setTopic, termLanguageCode, setTermLanguageCode,
-        definitionLanguageCode, setDefinitionLanguageCode } = useAddLessonBuild();
+        definitionLanguageCode, setDefinitionLanguageCode, setGeneratedToken } = useAddLessonBuild();
 
     const { topicSearch, setTopicSearch, topicSearchElements, languageCodes,
         termLanguageCodeSearch, setTermLanguageCodeSearch,
@@ -115,7 +115,12 @@ export default function GenerateFromAI({ onCancel, onImport }: Props) {
                     toLanguage: definitionLanguageCode ?? null,
                     file: attachedFile,
                 };
-                cards = await generateLessonWithFile(request);
+                const response = await generateLessonWithFile(request);
+                cards = response.cards!;
+
+                if (response.creationToken) {
+                    setGeneratedToken(response.creationToken);
+                }
             } else {
                 const request: AiLessonGeneratorRequest = {
                     topic: topic ?? null,
@@ -124,7 +129,12 @@ export default function GenerateFromAI({ onCancel, onImport }: Props) {
                     fromLanguage: termLanguageCode,
                     toLanguage: definitionLanguageCode,
                 };
-                cards = await generateLesson(request);
+                const response = await generateLesson(request);
+                cards = response.cards!;
+
+                if (response.creationToken) {
+                    setGeneratedToken(response.creationToken);
+                }
             }
 
             onImport(cards);

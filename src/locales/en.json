@@ -798,7 +798,7 @@
             "UnlockedAt": "Unlocked on {{date}}",
             "TierLabel": "Tier {{current}} / {{max}}",
             "SecretBadge": "Secret",
-            "SecretHint": "Unlock this secret achievement to reveal its details.",  
+            "SecretHint": "Unlock this secret achievement to reveal its details.",
             "Filters": {
                 "All": "All",
                 "Unlocked": "Unlocked",
@@ -811,6 +811,7 @@
         },
         "Notification": {
             "Unlocked": "Achievement Unlocked!",
+            "SecretUnlocked": "Secret Achievement Unlocked!",
             "Level": "Lvl {{level}}"
         },
         "Secret": {
@@ -819,7 +820,8 @@
         },
         "FirstLessonCreated": {
             "Title": "First Step",
-            "Description": "Created your very first study lesson."
+            "Description": "Created your first study lesson.",
+            "Notification": "Your learning adventure starts here."
         },
         "ReviewCardsCount": {
             "Title": "Memory Master",
@@ -841,19 +843,136 @@
         },
         "NetworkExplorer": {
             "Title": "Packet Inspector",
-            "Description": "Discovered and triggered a hidden request parameter in DevTools."
+            "Description": "Discovered and triggered a hidden request parameter in DevTools.",
+            "Notification": "You weren't supposed to find that. Or were you?"
         },
         "FirstQuizletImport": {
             "Title": "New Home",
-            "Description": "Why type flashcards yourself when you can borrow someone else's work from Quizlet."
+            "Description": "Imported your first study set from Quizlet.",
+            "Notification": "Welcome aboard! Hope you like it here."
         },
         "AudioObsessed": {
             "Title": "Broken Record",
-            "Description": "Played the exact same audio 10 times in a row. Surely you've memorized it by now... right?"
+            "Description": "Played the exact same audio 10 times in a row.",
+            "Notification": "Surely you've memorized it by now... right?"
         },
         "TrophyTapper": {
             "Title": "Seen This Before",
-            "Description": "If an app has an achievements tab and doesn't reward 10 clicks on it, is it even a real app?"
+            "Description": "Tapped on the achievements tab 10 times.",
+            "Notification": "If an app has an achievements tab and doesn't reward 10 clicks on it, is it even a real app?"
+        },
+        "NightOwl": {
+            "Title": "Night Owl",
+            "Description": "Reviewed flashcards between midnight and 5:00 AM.",
+            "Notification": "Some count sheep. You count flashcards."
+        },
+        "NumberOfLesson": {
+            "Title": "Lesson Architect",
+            "Description": "Created custom study lessons to organize your knowledge.",
+            "Levels": {
+                "1": {
+                    "Title": "Deck Builder",
+                    "Description": "Created 5 study lessons."
+                },
+                "2": {
+                    "Title": "Serial Creator",
+                    "Description": "Created 25 study lessons."
+                },
+                "3": {
+                    "Title": "Knowledge Factory",
+                    "Description": "Created 100 study lessons."
+                }
+            }
+        },
+        "WelcomeBack": {
+            "Title": "I'll Be Back",
+            "Description": "Returned to review flashcards after 30 or more days away.",
+            "Notification": "We kept your seat warm!"
+        },
+        "LessonExporter": {
+            "Title": "I'm Moving",
+            "Description": "Exported one of your study lessons.",
+            "Notification": "Where is it going? Should we be concerned?"
+        },
+        "LessonCreationError": {
+            "Title": "Task Failed Successfully",
+            "Description": "Encountered an error while trying to create a lesson.",
+            "Notification": "Something went wrong—but hey, at least you got an achievement instead."
+        },
+        "OverchargedEnergy": {
+            "Title": "Charged Up",
+            "Description": "Spent 100 energy in a single day.",
+            "Notification": "Looks like someone woke up fully charged."
+        },
+        "MaxFlameStreak": {
+            "Title": "Maximum Overdrive",
+            "Description": "Held your streak at maximum flame level day after day.",
+            "Levels": {
+                "1": {
+                    "Title": "7-Day Surge",
+                    "Description": "7 consecutive days at maximum flame."
+                },
+                "2": {
+                    "Title": "Monthly Burn",
+                    "Description": "30 consecutive days at maximum flame."
+                },
+                "3": {
+                    "Title": "Half-Year Marathon",
+                    "Description": "183 consecutive days at maximum flame."
+                },
+                "4": {
+                    "Title": "Year-Round Inferno",
+                    "Description": "365 consecutive days at maximum flame."
+                }
+            }
+        },
+        "OverdueReview": {
+            "Title": "Time Capsule",
+            "Description": "Reviewed a flashcard after letting it sit overdue for 14 or more days.",
+            "Notification": "It took you a little while, but you finally made it back to this card!"
+        },
+        "DuplicateLessonTitle": {
+            "Title": "Déjà vu",
+            "Description": "Created a lesson with the exact same title as an existing one.",
+            "Notification": "Wait... haven't we seen this lesson before?"
+        },
+        "OnlyTitleEdit": {
+            "Title": "Major Update",
+            "Description": "Edited a lesson and changed only its title.",
+            "Notification": "Guess the original title wasn't good enough."
+        },
+        "EarlyBirdDeadline": {
+            "Title": "Ahead of Schedule",
+            "Description": "Reviewed a flashcard way before its due date.",
+            "Notification": "One less reason to worry."
+        },
+        "Polyglot": {
+            "Title": "Tower of Babel",
+            "Description": "Created lessons in 3 different languages.",
+            "Notification": "Three languages in and still going."
+        },
+        "AccuracyStreak": {
+            "Title": "Sharpshooter",
+            "Description": "Answered consecutive flashcards correctly without a single mistake.",
+            "Levels": {
+                "1": {
+                    "Title": "Steady Aim",
+                    "Description": "Answered 10 flashcards in a row without a mistake."
+                },
+                "2": {
+                    "Title": "Deadeye",
+                    "Description": "Answered 25 flashcards in a row without a mistake."
+                },
+                "3": {
+                    "Title": "Unstoppable Combo",
+                    "Description": "Answered 50 flashcards in a row without a mistake."
+                }
+            }
+        },
+        "LessonGenerated": {
+            "Title": "Prompt Engineer",
+            "Description": "Created a lesson using the AI flashcard generator.",
+            "Notification": "Jarvis, prepare my study materials."
         }
     }
 }

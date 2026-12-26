@@ -163,9 +163,7 @@ function AchievementCard({ item }: { item: UserAchievementResponse }) {
             className={`relative overflow-hidden flex flex-col justify-between rounded-large transition-all ${
                 item.isUnlocked
                     ? "bg-primary border border-primary-200/55 shadow-default-light"
-                    : item.isSecret
-                        ? "bg-primary/65 border border-dashed border-primary-300/60 shadow-default"
-                        : "bg-primary/75 border border-slate-200/80 shadow-default"
+                    : "bg-primary/75 border border-slate-200/80 shadow-default"
             }`}
         >
             {/* Верхня декоративна смужка */}
@@ -175,9 +173,7 @@ function AchievementCard({ item }: { item: UserAchievementResponse }) {
                         ? item.isSecret
                             ? "bg-gradient-to-r from-accent via-primary-300 to-accent"
                             : "bg-gradient-to-r from-primary-200 via-accent to-primary-200"
-                        : item.isSecret
-                            ? "bg-primary-200/35"
-                            : "bg-slate-200/70"
+                        : "bg-slate-200/70"
                 }`}
             />
 
@@ -189,9 +185,7 @@ function AchievementCard({ item }: { item: UserAchievementResponse }) {
                             className={`relative flex items-center justify-center w-15 h-15 rounded-2xl border shrink-0 ${
                                 item.isUnlocked
                                     ? "bg-gradient-to-br from-primary-negative-400 to-primary-negative-500/50 border-primary-200/60"
-                                    : item.isSecret
-                                        ? "bg-primary-negative-400/25 border-dashed border-primary-300/50"
-                                        : "bg-slate-100/90 border-slate-200"
+                                    : "bg-slate-100/90 border-slate-200"
                             }`}
                         >
                             <Icon
