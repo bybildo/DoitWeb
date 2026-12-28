@@ -14,6 +14,7 @@
       "@contexts/*": ["contexts/*"],
       "@api/*": ["api/*"],
       "@constants/*": ["constants/*"],
+      "@config/*": ["config/*"],
       "@routes/*": ["routes/*"],
       "@app/*": ["app/*"],
       "@app-types/*": ["types/*"],

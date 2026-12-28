@@ -32,6 +32,7 @@ export default defineConfig({
       '@domain': path.resolve(__dirname, 'src/domain'),
       '@api': path.resolve(__dirname, 'src/api'),
       '@constants': path.resolve(__dirname, 'src/constants'),
+      'config': path.resolve(__dirname, 'src/config'),
       '@routes': path.resolve(__dirname, 'src/routes'),
       '@contexts': path.resolve(__dirname, 'src/contexts'),
       '@layout': path.resolve(__dirname, 'src/layout'),

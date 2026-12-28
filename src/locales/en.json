@@ -974,5 +974,23 @@
             "Description": "Created a lesson using the AI flashcard generator.",
             "Notification": "Jarvis, prepare my study materials."
         }
+    },
+    "Notifications": {
+        "Title": "Notifications",
+        "Tabs": {
+            "Unread": "Unread",
+            "All": "All"
+        },
+        "Empty": {
+            "Unread": "No new notifications",
+            "All": "No notifications yet"
+        },
+        "Actions": {
+            "Delete": "Delete",
+            "MarkAsRead": "Mark as read"
+        },
+        "Loading": "Loading...",
+        "DefaultTitle": "Message",
+        "SelectPrompt": "Select a notification to read"
     }
 }

@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Lock, CheckCircle2, Trophy, Sparkles, EyeOff } from "lucide-react";
-import { getAchievementCardMeta } from "@constants/achievements.config";
 import type { UserAchievementResponse } from "@api/dtos";
 import { DateFormatter } from "@utils/DateFormatter";
 import { useAchievementsLoader } from "@hooks/AchievementQueryHooks";
+import { getAchievementCardMeta } from "config/achievements.config";
 
 type FilterType = "All" | "Unlocked" | "Locked";
 

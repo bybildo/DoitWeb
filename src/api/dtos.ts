@@ -38,6 +38,10 @@ export enum PrivacyType {
   ByUsername = "ByUsername",
 }
 
+export enum NotificationType {
+  CustomMessage = "CustomMessage",
+}
+
 export enum LessonSortType {
   Newest = "Newest",
   Popular = "Popular",
@@ -380,6 +384,8 @@ export interface EntryUserInfoResponse {
   streak?: number | null;
   flameStatus?: FlameStatus;
   wasYesterdayFrozen?: boolean;
+  /** @format int32 */
+  messageCount?: number;
 }
 
 export interface FlameProfileResponse {
@@ -448,6 +454,14 @@ export interface FutureDueForecastDto {
 export interface GetFsrsCardsRequest {
   /** @format uuid */
   contentId: string;
+}
+
+export interface GetMyNotificationRequest {
+  /** @format int32 */
+  skip?: number;
+  /** @format int32 */
+  take?: number;
+  unreadOnly?: boolean;
 }
 
 export interface GetUserShortListRequest {
@@ -567,6 +581,16 @@ export interface MyUserInfoResponse {
   email: string;
   /** @minLength 1 */
   imageUrl: string;
+}
+
+export interface NotificationResponse {
+  /** @format int64 */
+  id?: number;
+  type?: NotificationType;
+  payload?: any;
+  isRead?: boolean;
+  /** @format date-time */
+  createdAt?: string;
 }
 
 export interface PaginationRequest {

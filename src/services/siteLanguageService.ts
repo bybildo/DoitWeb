@@ -3,10 +3,10 @@ import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 
 import en from '../locales/en.json';
-import ua from '../locales/ua.json';
+import uk from '../locales/uk.json';
 
 const resources = {
-  ua: { translation: ua },
+  uk: { translation: uk },
   en: { translation: en },
 };
 
@@ -16,8 +16,9 @@ i18n
   .init({
     resources,
     fallbackLng: 'en',
-    supportedLngs: ['en', 'ua'],
-    
+    supportedLngs: ['en', 'uk'],
+    load: 'languageOnly',
+
     interpolation: {
       escapeValue: false,
     },

@@ -2,7 +2,7 @@ import { Outlet, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Sparkles, EyeOff } from "lucide-react";
 import { useGlobalBuild } from "@contexts/GlobalContext";
-import { getAchievementNotification } from "@constants/achievements.config";
+import { getAchievementNotification } from "config/achievements.config";
 
 export default function AchievementLayout() {
     const { allAchievements, removeAchievement } = useGlobalBuild();
